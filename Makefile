@@ -12,6 +12,7 @@ examples:
 	$(PYTHON) check/walks.py growth 1 2 3 4 5 6 7 8 9 10 --rows
 	$(PYTHON) check/walks.py peaks 1 2 3 4 5
 	$(PYTHON) check/placement.py
+	$(PYTHON) check/ranks.py
 
 paper:
 	mkdir -p build
@@ -19,6 +20,7 @@ paper:
 	tectonic --keep-logs --outdir build paper/quadratic.tex
 	tectonic --keep-logs --outdir build paper/walks.tex
 	tectonic --keep-logs --outdir build paper/placement.tex
+	tectonic --keep-logs --outdir build paper/envelopes.tex
 
 formal:
 	cd lean && lake build && lake env lean Check.lean

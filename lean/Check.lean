@@ -138,3 +138,59 @@ import Erdos892
 /-- info: 'PrimitiveGrowth.limit_placement' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms PrimitiveGrowth.limit_placement
+
+#check PrimitiveGrowth.RankLabels.primitive_selected
+#check PrimitiveGrowth.RankLabels.periodic_transfer
+#check PrimitiveGrowth.RankLabels.periodic_weighted
+
+/-- info: 'PrimitiveGrowth.RankLabels.primitive_selected' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.RankLabels.primitive_selected
+
+/-- info: 'PrimitiveGrowth.RankLabels.mul_mem' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.RankLabels.mul_mem
+
+/-- info: 'PrimitiveGrowth.RankLabels.product_unique' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.RankLabels.product_unique
+
+/-- info: 'PrimitiveGrowth.RankLabels.marked_count' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.RankLabels.marked_count
+
+/-- info: 'PrimitiveGrowth.RankLabels.regroup' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.RankLabels.regroup
+
+/-- info: 'PrimitiveGrowth.RankLabels.transfer' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.RankLabels.transfer
+
+/-- info: 'PrimitiveGrowth.RankLabels.periodic_counts' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.RankLabels.periodic_counts
+
+/-- info: 'PrimitiveGrowth.RankLabels.periodic_interval' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.RankLabels.periodic_interval
+
+/-- info: 'PrimitiveGrowth.RankLabels.weighted_prefix' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.RankLabels.weighted_prefix
+
+/-- info: 'PrimitiveGrowth.RankLabels.periodic_weighted' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.RankLabels.periodic_weighted
+
+/-- info: 'PrimitiveGrowth.RankLabels.slot_count' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.RankLabels.slot_count
+
+/-- info: 'PrimitiveGrowth.RankLabels.segment_lower' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.RankLabels.segment_lower
+
+/-- info: 'PrimitiveGrowth.RankLabels.periodic_transfer' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.RankLabels.periodic_transfer

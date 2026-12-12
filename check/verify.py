@@ -7,12 +7,31 @@ from random import Random
 
 from criteria import clip_growth, compressed, ordinary, profiles, require
 from walks import compare
+from ranks import example as rank_example, factors
 from placement import example as placement_example, grid, is_prime, place
 
 
 def primitive(values):
     s = sorted(values)
     return all(b % a for i, a in enumerate(s) for b in s[i+1:])
+
+
+def check_ranks():
+    omega, div = factors(211)
+    for n in range(1, 212):
+        d = [q for q in range(2, n + 1) if n % q == 0 and is_prime(q)]
+        multiplicity = sum(n % q**a == 0 for q in d
+                           for a in range(1, n.bit_length()+1))
+        require(div[n] == d and omega[n] == multiplicity, "factor sieve")
+    result = rank_example()
+    require(result["lower"] == Q(6115, 7) and result["products"] == 3982
+            and result["chosen"] == 5559, "periodic example")
+    for lo, hi, shift in [(0, 20000, 1), (2001, 40000, 3)]:
+        row = rank_example(lo, hi, shift)
+        require(row["partial"] and row["repeated"] and row["lower"] > 0,
+                "missed an incomplete period or a repeated prime")
+    require(not any(rank_example(13521, 13521, 2).values()), "empty interval")
+    print("Periodic allocation, unique products and regrouping agree.")
 
 
 def check_ordinary():
@@ -233,3 +252,4 @@ if __name__ == "__main__":
     check_cube()
     check_profiles()
     check_digits()
+    check_ranks()

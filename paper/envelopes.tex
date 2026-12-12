@@ -1,0 +1,858 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hmargin=1.09in,vmargin=1.02in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{13,68,99}
+\usepackage[unicode,colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\hypersetup{pdftitle={Sharp lower bounds for counting functions of primitive sets},
+ pdfsubject={Counting functions of primitive sets and Erdos problem 892},
+ pdfauthor={Codex research project}}
+\urlstyle{same}
+\usepackage{enumitem}
+\setlist{leftmargin=*,itemsep=3pt,topsep=5pt}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Pp}{\mathcal P}
+\newcommand{\B}{\mathcal B}
+\newcommand{\D}{\mathcal D}
+\newcommand{\U}{\mathcal U}
+\newcommand{\G}{\mathcal G}
+\newcommand{\T}{\mathcal T}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\logt}{\log_2}
+\newcommand{\sm}{\setminus}
+\DeclareMathOperator{\lcm}{lcm}
+\newcommand{\code}[1]{\texttt{\small #1}}
+
+\newcommand{\Pt}{\mathcal P}
+
+\newcommand{\M}{\mathcal M}
+
+\newcommand{\jset}{\mathcal J}
+
+
+\newcommand{\sB}{\mathcal B}
+\newcommand{\LL}[1]{\log^{(#1)}}
+\begin{document}
+\title{\bfseries Sharp lower bounds for counting functions\\[3pt] of primitive sets}
+\author{\normalsize Codex research project}
+\date{\small December 2026}
+\maketitle
+
+\begin{abstract}
+Let $f$ be nonincreasing, $0\le f\le1/T$ on $[T,\infty)$.
+For a single primitive set to satisfy $A(x)\ge x f(x)$ at every
+$x\ge T$, the threshold for $\int_T^\infty f(x)\,dx/(x\log x)$ is
+$1+o(1)$ as $T\to\infty$, uniformly in $f$. We give error bounds on
+both sides. For increasing integer deadlines $b_1,\ldots,b_h$ with
+$b_i/i$ nondecreasing, this gives the minimum dilation needed to
+realize them, to leading constant one whenever the minimum tends
+to infinity. In particular the worst case over all $h$ deadlines is
+asymptotic to $\log\log h$. In the infinite setting we obtain exact
+asymptotic counting functions from a single integral condition. The
+lower construction marks primes periodically by the number of prime
+factors. It needs no local limit theorem or linear programming.
+\end{abstract}
+
+\section{The threshold}
+
+A set of positive integers is \emph{primitive} if no two distinct
+members divide one another. Put $A(x)=\card{A\cap[1,x]}$.
+All logarithms are natural. For real $T>1$ write
+\[
+             I_T(f)=\int_T^\infty \frac{f(t)}{t\log t}\,dt .
+\]
+\begin{theorem}\label{th:env}
+There are absolute constants $C>0$ and $T_0>1$ such that, for
+every $T\ge T_0$ and every nonincreasing
+$f\colon[T,\infty)\to[0,1/T]$, the following hold.
+\begin{enumerate}[label=(\alph*)]
+\item If $I_T(f)\le1-C T^{-1/10}$, some primitive set $A$ satisfies
+$A(x)\ge x f(x)$ for every real $x\ge T$.
+\item If such a set exists, then $I_T(f)\le1+C(\log T)/T$.
+\end{enumerate}
+\end{theorem}
+
+No regularity at jumps is assumed. The function $x f(x)$ need not
+increase. Theorem~\ref{th:env} determines the threshold to first order,
+without classifying the shrinking interval between the two bounds.
+Its necessary direction does not require monotonicity, only measurability
+and the stated pointwise bounds.
+
+For a finite list $b_1<\cdots<b_h$ of positive integers define
+\begin{align}
+ D_h&=\min\{d\in\N:\ \exists\text{ primitive }a_1<\cdots<a_h,\quad
+                                a_i\le d b_i\ (1\le i\le h)\},\label{eq:D}\\
+ S_h&=\sum_{i\le h}\frac{1}{b_i\log(2b_i)} .\label{eq:S}
+\end{align}
+Here $\N=\{1,2,\ldots\}$. The minimum exists using $h+1,\ldots,2h$.
+
+\begin{theorem}\label{th:sharp}
+For arbitrary such lists,
+\[
+              D_h\ge S_h-O\big(\log(2+S_h)\big).
+\]
+If $b_i/i$ is nondecreasing then, uniformly in $h$ and in the list,
+\[
+              D_h=S_h+O\big((1+S_h)^{9/10}\big).
+\]
+In particular, as $h\to\infty$,
+\[
+         \max_{b_1<\cdots<b_h}D_h
+                 =\log\log h+O\big((\log\log h)^{9/10}\big).
+\]
+\end{theorem}
+
+The maximum is attained at $b_i=i$ by monotonicity. The finite list
+length matters. No single primitive sequence can satisfy
+$a_i\ll i\log\log i$ for all sufficiently large $i$, by the convergence
+of the Erd\H{o}s sum \cite{E35}. The scale in the theorem may be
+chosen anew for each prefix.
+
+Call a positive integer sequence $b_1<b_2<\cdots$ \emph{admissible}
+if some increasing primitive sequence satisfies $a_i\ll b_i$ with
+one constant for all $i$. Our infinite consequences include the
+following.
+
+\begin{theorem}\label{th:asymp}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+\item Suppose $b_i/i\le C_0 b_j/j$ whenever $i\le j$, with $C_0$
+fixed. The following are equivalent.
+\begin{enumerate}[label=(\roman*)]
+\item $\sum_i1/(b_i\log(2b_i))<\infty$.
+\item $b$ is admissible.
+\item There is an increasing primitive sequence $a$ with
+$a_i\ge b_i$ for all $i$ and $a_i/b_i\to1$.
+\end{enumerate}
+\item Let $G$ be positive, unbounded and nondecreasing on a half-line
+$[x_0,\infty)$, $x_0>1$, with $G(x)/x$ nonincreasing there. Then
+\[
+              \int_{x_0}^\infty\frac{G(t)}{t^2\log t}\,dt<\infty
+\]
+if and only if a primitive set $A$ exists with $A(x)\sim G(x)$ and
+$A(x)\le G(x)$ for all sufficiently large $x$.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Relation to earlier work.}
+The unrestricted growth problem is due to Erd\H{o}s, S\'ark\"ozy
+and Szemer\'edi \cite{ESS,E,EP}. Erd\H{o}s \cite{E} also asks for a
+classification of prescribed positive density peaks. The hypotheses of
+Theorem~\ref{th:asymp} are important. A decreasing relative lower bound
+cannot describe arbitrary such peaks. For the general questions see
+the enumeration proposal \cite{Enum}, the gcd case of Phal and Gemini
+\cite{PG}, Davis's work on peaks \cite{Davis} and the different tests
+in \cite{LP,Q}. Here the aim is a sharp dilation and an integral
+criterion in the indicated classes.
+
+
+For each $\eta>0$, Ahlswede, Khachatrian and S\'ark\"ozy \cite{AKS}
+constructed a primitive set with
+\[
+             A(x)\gg\frac{x}{\LL{2}x\,(\LL{3}x)^{1+\eta}}
+\]
+for large $x$, where $\LL{j}$ means $j$ iterated natural logarithms.
+Martin and Pomerance \cite[Theorem 1]{MP} proved two-sided bounds
+up to constant factors for a family involving a slowly varying
+function. Both use primes associated to numbers of prime factors.
+We use a related minimum-label construction. The new feature here
+is the allocation of primes in proportions depending on the
+\emph{remaining} integral, combined with a change of order of counting
+that needs only concentration about the normal order. The same rule
+works for profiles with arbitrarily many jumps. The necessity of the
+leading constant one comes from \cite[Theorem 1.1]{Chains}.
+
+\section{Preliminaries and the upper limit on the integral}
+
+For $n\ge1$ put $\Omega(n)=\sum_{p^a\mid n,\ a\ge1}1$, counting prime
+factors with multiplicities. Throughout, $p$ and $q$ denoting factors
+in prime sums run over primes. We use the prime number theorem and
+the Mertens estimate
+\[
+                 \sum_{p\le z}\frac1p=\log\log z+c+O(1/\log z),
+                 \qquad z\ge3 ,
+\]
+for which \cite[Theorems 6.9 and 6.10]{Dusart} suffices.
+
+\begin{lemma}\label{lem:counts}
+For a set $\Pt$ of primes at most $x^{1/4}$, put
+$\lambda=\sum_{q\in\Pt}1/q$ and
+$r(n)=\#\{q\in\Pt:q\mid n\}$. Then
+\[
+   \sum_{n\le x}(r(n)-\lambda)^2\ll x(1+\lambda).
+\]
+For $x$ large, $u=\log\log x$ and $z\ge1$ we have
+\begin{equation}\label{eq:omega}
+   \#\{n\le x:|\Omega(n)-u|>z\}\ll
+                      x\left(\frac{1+u}{z^2}+\frac1z\right).
+\end{equation}
+Also $\sum_{n\le x}\Omega(n)\le x(\log\log x+O(1))$ for $x\ge3$.
+\end{lemma}
+\begin{proof}
+The first moment of $r$ is $x\lambda+O(\card\Pt)$ and the second is at
+most $x(\lambda^2+\lambda)$, by counting multiples of each prime and
+of each product of two distinct primes. Use $\card\Pt\le x^{1/4}$.
+Taking all primes through $x^{1/4}$ gives $\lambda=u+O(1)$.
+At most three larger prime factors can occur. Write
+$e(n)=\sum_{p^a\mid n,\ a\ge2}1$. Thus $\Omega(n)-u=r(n)-\lambda+
+e(n)+O(1)$ and $\sum_{n\le x} e(n)\le x\sum_p1/(p(p-1))\ll x$.
+For sufficiently large $z$ the exceptional integers satisfy either
+$|r(n)-\lambda|>z/3$ or $e(n)>z/3$. Apply the second moment bound
+to the former and Markov's inequality to the latter. For bounded
+$z$ enlarge the implied constant. The last assertion
+follows by counting multiples of all prime powers through $x$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:env}(b)]
+Put $Y=e^T$. The interval $[T,Y]$ contributes at most $(\log T)/T$.
+Above $Y$ use $f(t)\le A(t)/t$. The terms of $A$ below $Y$ contribute
+at most $Y\int_Y^\infty dt/(t^2\log t)\le1/T$. By Tonelli's theorem
+the remaining contribution is at most
+\[
+ \sum_{\substack{a\in A\\a\ge Y}}\int_a^\infty\frac{dt}{t^2\log t}
+ \le \sum_{\substack{a\in A\\a\ge Y}}\frac1{a\log a}
+ \le 1+O(1/T)
+\]
+by Alexeev et al.\ \cite[Theorem 1.1]{Chains} applied to
+$A\cap[Y,\infty)$. The result follows.
+\end{proof}
+
+\section{Allocating primes to ranks}\label{sec:ranks}
+
+This section proves the construction. The rank of $n$ is $\Omega(n)$.
+With $T$ large set
+\begin{equation}\label{eq:par}
+  \eps=T^{-1/10},\qquad k_0=\ceil{T^{7/10}},\qquad
+  X_0=\exp(\exp(2k_0)),\qquad \rho=\eps^2,\qquad
+  L=\ceil{100\eps^{-6}}.
+\end{equation}
+The parameters are chosen for slack in the estimates. All implied
+constants below are absolute.
+
+\begin{proposition}\label{prop:ranks}
+Suppose $w_k$, $k\ge k_0$, is nonincreasing, with
+\[
+      \frac{1}{T(k+1)^2}\le w_k\le\frac3T,\qquad
+                         \sum_{k\ge k_0} w_k\le1-\eps .
+\]
+There is a single primitive set $A$ with
+\begin{align}
+       A(x)&\ge \frac{4x}{\eps T} &&(T\le x\le X_0),\label{eq:early}\\
+       A(x)&\ge (1-O(\eps)) x\,w_{\floor{(1+\eps)\log\log x}}
+                                     &&(x\ge X_0).\label{eq:late}
+\end{align}
+\end{proposition}
+
+\subsection{One marking rule}
+
+Give certain primes positive integer labels. Write $A$ for the set of
+all positive integers $n$ with at least one labelled prime divisor
+and with
+\[
+             \Omega(n)=\min_{q\mid n,\ q\ \mathrm{labelled}}
+                                     \mathrm{label}(q) .
+\]
+This set is primitive for \emph{any} assignment of labels. Under
+proper divisibility the rank strictly increases, whereas the least
+label, once present, cannot increase. We will use this one rule even
+for the first terms.
+
+Take $J=\ceil{20 k_0}$ and $M=\ceil{J/\eps}$. Choose distinct primes
+$p_0,\ldots,p_J$ in $(M,2M]$, possible by the prime number theorem
+since $(1/\eps)/\log M\to\infty$. Give $p_j$ the label $j+1$.
+We call these the initial primes.
+
+\subsection{The other labels}
+
+Partition the integers $k\ge k_0$ into consecutive ranges $I=[K,K')$,
+starting at $K=k_0$ and taking $K'=\ceil{(1+\rho)K}$ as the next
+starting point. Use the natural ordering of these ranges. Put
+\[
+ m_I=\sum_{k\in I}w_k,\qquad R_I=1-\sum_{I'<I}m_{I'} .
+\]
+Associate to $I$ the following set of primes and its reciprocal sum.
+\[
+ \Pt_I=\{q:\ q\text{ prime},\ \exp(K^L)<q\le\exp((K')^L)\},\qquad
+ \lambda_I=\sum_{q\in\Pt_I}1/q .
+\]
+Here $R_I\ge\eps$ and $m_I\ll\rho$. Indeed $w_K\le 2/K$ if
+$K\ge2k_0$ by monotonicity and summability. For smaller $K$ use
+$w_K\le3/T$ and $k_0/T=o(1)$. Since $1/K=o(\rho)$ uniformly,
+Mertens' estimate gives
+\begin{equation}\label{eq:lambda}
+    \lambda_I=L\log(K'/K)+O(1/K^L)
+                  =(100+o(1))\eps^{-4}
+\end{equation}
+uniformly in $I$. No prime in these ranges is an initial prime.
+
+
+Within $\Pt_I$ take the primes in increasing order. Use a periodic
+assignment with period $N_I=\ceil{\exp(3K)}$. Allocate to each $j\in I$
+exactly
+\[
+                s_j=\floor{\frac{N_I w_j}{R_I\lambda_I}}
+\]
+distinct positions of the period. Use disjoint positions, in increasing
+order of $j$, and leave the others unmarked. This is possible since
+$m_I/(R_I\lambda_I)<1$. Call $\M_j$ the primes in $\Pt_I$ labelled $j$, and
+$\M_I^*=\bigcup_{j\in I}\M_j$. Thus $\M_j\subset\Pt_I$.
+
+For an interval $B$ of real numbers, the primes in $B\cap\Pt_I$
+form a consecutive segment in that list. Split this segment, starting
+at its first prime, into full periods and one remainder. Each full
+period has exactly $s_j$ occurrences regardless of its starting
+position. Hence
+\begin{equation}\label{eq:period}
+    \card{B\cap\M_j}\ge
+     (1-\eps)\frac{w_j}{R_I\lambda_I}\card{B\cap\Pt_I}-N_I .
+\end{equation}
+Indeed, rounding down the number of positions costs a relative fraction
+at most $R_I\lambda_I/(N_I w_j)\ll\eps^{-4}T(K'+1)^2 e^{-3K}=o(\eps)$.
+For the entire marked part the count in any initial segment of length
+$l$ is at most $l m_I/(R_I\lambda_I)+N_I$. Summation by parts with
+the decreasing prime reciprocals gives
+\begin{equation}\label{eq:spent}
+               \sum_{q\in\M_I^*}\frac1q
+           \le\frac{m_I}{R_I}+N_I\exp(-K^L).
+\end{equation}
+The sum over ranges of the last error term is smaller than any fixed
+negative power of $T$, by comparison with the sum over all $K\ge k_0$.
+
+\subsection{Checking the first cutoffs}
+
+This finishes the assignment. All other primes are unmarked.
+Let $A_0=A\cap[1,X_0]$ and $A_1=A\cap(X_0,\infty)$.
+The reciprocal sum of primes of label at most $J+1$ is $O(\eps)$.
+Indeed this holds for the initial primes. For the rest, sum
+\eqref{eq:spent} over ranges beginning at $K\le J+1$. The total
+$m_I$ in these ranges is $O(J/T)$ since they end by $2(J+1)$ and
+$w_j\le3/T$. As $R_I\ge\eps$, their contribution is
+$O(J/(T\eps))=O(\eps^2)$.
+
+For $T\le x\le X_0$ take the integers $m\le x/(2M)$ with $\Omega(m)\le J$
+avoiding all primes of label at most $J+1$. Then $p_{\Omega(m)}m$
+belongs to $A_0$ and is at most $x$. The rank is $\Omega(m)+1$,
+which is the least label present. The representation is unique since
+there is exactly one prime factor with label at most $J+1$, of exponent
+one. At most a fraction $O(\eps)$ is lost to the excluded multiples,
+and at most $1/4$ to $\Omega(m)>J$ for large $T$, by
+Lemma~\ref{lem:counts} and $\log\log X_0=2k_0$.
+The floor errors are harmless since $T/M\to\infty$. Thus
+$A_0(x)\gg x/M$, giving \eqref{eq:early} since $M=o(\eps T)$.
+
+\subsection{Counting at an arbitrary point}
+
+Fix $x\ge X_0$ and put
+\[
+ u=\log\log x,\qquad
+ \jset=\{j\in\N: |j-u|\le\rho u/10\},\qquad
+ w_* =w_{\floor{(1+\eps)u}}.
+\]
+Call the ranges meeting $\jset$ relevant. They consist of one or two
+consecutive ranges. Indeed their starting points are between $u/2$
+and $2u$, and a whole intervening range would already have length
+at least $\rho u/2$. Write $I_0,I_1$ for the first and last relevant
+ranges, possibly equal, and put $R=R_{I_0}$.
+For $j\in\jset\cap I$ we have $w_j\ge w_*$ and $R_I\le R$.
+
+Let $\sB$ be the set of initial primes $p_j$ and all marked primes
+from ranges through $I_1$. This auxiliary set depends on $x$, while
+the definition of $A$ is fixed. All these primes and all primes in relevant
+ranges are bounded by
+\[
+            Z=\exp((2u)^L).
+\]
+For large $T$ the right endpoints $K'$ of relevant ranges are below
+$2u$. Although $L$ grows, $L\log(2u)=o(u)$ uniformly for
+$u\ge2k_0$, since $T^{6/10}\log T=o(T^{7/10})$. Consequently,
+for $d\le 2\eps^{-2}+4$ we have $(2Z)^d\le x^{1/4}$,
+using $\log x=e^u$.
+
+\begin{lemma}\label{lem:avoid}
+At least $(1-O(\eps))R x$ integers $n\le x$ simultaneously satisfy
+\[
+ \begin{gathered}
+   q\nmid n\quad(q\in\sB),\qquad \Omega(n)\in\jset ,\\
+   r_I(n):=\card{\{q\in\Pt_I:q\mid n\}}\ge(1-\eps)\lambda_I
+                  \quad\text{for each relevant }I .
+ \end{gathered}
+\]
+\end{lemma}
+\begin{proof}
+First consider avoiding $\sB$. Its reciprocal sum is $O(1/\eps)$
+by \eqref{eq:spent} and $\sum m_I<1$. The initial primes have sum
+$O(\eps)$. Within each range the product of $1-1/q$ over marked primes
+is at least one minus their reciprocal sum. Dropping the errors from
+\eqref{eq:spent} changes the resulting product by at most their sum.
+The remaining product telescopes, since $R_I-m_I$ is the next value of
+$R_I$. Hence
+\[
+ \prod_{q\in\sB}\left(1-\frac1q\right)
+  \ge (1-O(\eps))\Big(R-\sum_{I_0\le I\le I_1}m_I\Big)-o(\eps^2)
+  \ge(1-O(\eps))R ,
+\]
+where we used $m_I\ll\eps^2$ and $R\ge\eps$.
+
+For clarity this product is valid for the count through $x$ to
+additive error $O(\eps^2 x)$ after multiplication by $x$. Use the
+two consecutive Bonferroni truncations of inclusion--exclusion at
+orders $d=\ceil{\eps^{-2}}$ and $d+1$. Replacing all floors by their
+arguments costs $O((2Z)^{d+1})$. The difference of the two resulting
+expressions is at most
+\[
+                \frac{x}{(d+1)!}\left(\sum_{q\in\sB}\frac1q\right)^{d+1}
+                   =o(\eps^2 x).
+\]
+The product lies between the corresponding normalized truncations.
+
+By \eqref{eq:omega} at most $O(x/(\rho^2 u))=O(\eps^3 x)$ integers
+miss the rank requirement. For each of the at most two relevant ranges,
+Lemma~\ref{lem:counts} and \eqref{eq:lambda} bound the exceptions to
+the last inequality by $O(x/(\eps^2\lambda_I))=O(\eps^2 x)$.
+These errors are absorbed since $R\ge\eps$.
+\end{proof}
+
+\begin{proof}[Completion of Proposition~\ref{prop:ranks}]
+Count products $q m$ as follows. Require $m$ to avoid $\sB$ and
+$j=\Omega(m)+1\in\jset$. For the range $I$ of $j$ take
+\[
+               q\in\M_j\cap(X_0/m,x/m].
+\]
+Every such product is in $A_1$. It has exactly one prime factor
+from $\sB$, namely $q$, of exponent one. Any marked prime factor
+from a later range has a larger label. The representations are unique
+by the same reasoning.
+
+For each fixed $m$ with nonempty intersection of the interval with
+$\Pt_I$, apply \eqref{eq:period}. For an empty intersection both
+counts are zero and there is no subtraction. In the
+positive term we can count \emph{all} primes of $\Pt_I$ in it, with
+coefficient $(1-\eps)w_* /(R\lambda_I)$. The total subtraction is
+at most
+\[
+          x\sum_{I\ \mathrm{relevant}} N_I e^{-K^L}=o(\eps x w_*).
+\]
+Indeed only $m\le x\exp(-K^L)$ can contribute for $I$ and
+$w_*\gg 1/(T u^2)$, with $K\ge u/2$.
+
+Now count the positive term by $n=q m$. For every
+$n\in(X_0,x]$ satisfying Lemma~\ref{lem:avoid}, let $I$ contain
+$j=\Omega(n)$. Every one of its $r_I(n)$ distinct prime divisors from
+$\Pt_I$ contributes, since $m=n/q$ avoids $\sB$ and $\Omega(m)+1=j$.
+There is no requirement at this point that $q$ be marked. This
+change of order is why we need no estimate for the number of integers
+of one specified rank subject to a specified marked divisor.
+We obtain
+\[
+ \begin{split}
+ A_1(x)&\ge \frac{(1-\eps)^2 w_*}{R}
+                 \big((1-O(\eps))R x-X_0\big)-o(\eps x w_*)\\
+       &\ge (1-O(\eps))x w_*-\frac{3X_0}{\eps T}.
+ \end{split}
+\]
+The estimate also holds when the parenthesis in the first line is
+negative, since then the trivial lower bound zero suffices.
+The last loss is covered by $A_0(X_0)$ in \eqref{eq:early}, completing
+the construction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:env}(a)]
+Choose $C_1$ twice the absolute loss constant plus two in
+\eqref{eq:late}. Set, for $k\ge k_0$,
+\[
+    w_k=(1+C_1\eps) f\left(\exp\left(\exp(k/(1+\eps))\right)\right)
+                         +\frac{1}{T(k+1)^2}.
+\]
+The terms are nonincreasing and satisfy the pointwise conditions of
+Proposition~\ref{prop:ranks} for large $T$. By integrating over the
+unit intervals immediately preceding the integer arguments, we have
+\[
+ \sum_{k\ge k_0}w_k
+   \le (1+C_1\eps)(1+\eps) I_T(f)+O(1/T).
+\]
+Here $\exp(\exp((k_0-1)/(1+\eps)))\ge T$ and the substitution is
+$v=\log\log t$. This upper bound is at most $1-\eps$ when the
+absolute $C$ in Theorem~\ref{th:env}(a) is sufficiently large.
+At $x\ge X_0$ the floor in \eqref{eq:late} ensures
+$w_{\floor{(1+\eps)\log\log x}}\ge(1+C_1\eps)f(x)$, even at a
+discontinuity. For $T\le x\le X_0$ use \eqref{eq:early} and
+$f(x)\le1/T$.
+\end{proof}
+
+\section{From the integral to finite deadlines}\label{sec:deadlines}
+
+For a given finite list define
+\[
+      B(t)=\#\{i\le h:b_i\le t\},\qquad
+      R(t)=\sup_{y\ge t} B(y)/y\qquad(t>0).
+\]
+Here $R$ is nonincreasing and at most one. For $D\ge2$ the profile
+$f_D(x)=R(x/D)/D$ is bounded by $1/D$ and satisfies
+$D b_i f_D(D b_i)\ge i$. Its integral equals
+\begin{equation}\label{eq:reduced}
+          D I_D(f_D)=\int_1^\infty\frac{R(t)}{t\log(Dt)}\,dt .
+\end{equation}
+Consequently Theorem~\ref{th:env}(a) at $T=D$ produces one primitive
+set with at least $i$ elements through $D b_i$ simultaneously, as
+soon as $D$ is sufficiently large and the right side is at most
+$D-C D^{9/10}$. Taking the first $h$ members suffices.
+
+We need the following estimates. First,
+\begin{equation}\label{eq:sumint}
+          \int_1^\infty\frac{B(t)}{t^2\log(2t)}\,dt=S_h+O(1)
+                     \quad\text{and is at most } S_h .
+\end{equation}
+Indeed, integrating from $b_i$ to infinity gives
+$1/(b_i\log(2b_i))$ minus a nonnegative error at most
+$1/(b_i\log^2(2b_i))$ by integration by parts. These errors sum to a
+bounded quantity since $b_i\ge i$.
+
+Second, suppose $b_i/i\le C_0 b_j/j$ whenever $i\le j$, with $C_0\ge1$.
+Then
+\begin{equation}\label{eq:envelope}
+             R(t)\le C_0\,\frac{B(t)+1}{t}.
+\end{equation}
+In fact, if $i=B(t)<h$ then for $j\ge i+1$ we have
+$j/b_j\le C_0(i+1)/b_{i+1}<C_0(i+1)/t$. Before the next jump
+the ratio is at most $i/t$. When $i=h$, only this last bound is needed.
+Equations \eqref{eq:reduced}--\eqref{eq:envelope} show that
+\begin{equation}\label{eq:upper}
+ D_h\le C_0 S_h+ O\big((1+C_0+C_0 S_h)^{9/10}+C_0\big).
+\end{equation}
+To see the choice explicitly, the integral in \eqref{eq:reduced} is
+at most $M=C_0(S_h+1/\log 2)$. Take the ceiling of
+$M+C_2(1+M)^{9/10}$ with $C_2$ an absolute constant sufficiently
+large to ensure $D-C D^{9/10}\ge M$ and the threshold on $D$.
+The ratio $D/(1+M)$ is at most $2+C_2$, so such a choice works
+uniformly.
+
+\begin{proof}[Proof of Theorem~\ref{th:sharp}]
+For the lower bound put $D=D_h$ and fix a witness $a_1,\ldots,a_h$.
+Omit the first $\ceil{e^D}$ indices from $S_h$ or the whole list if
+shorter. This costs $O(\log(2+D))$, by $b_i\ge i$ and integral
+comparison. Every remaining $a_i$ satisfies $a_i\ge i>e^D$.
+For each such $i$,
+\[
+   \frac1{b_i\log(2b_i)}
+    \le\frac{D}{a_i\log a_i}\frac{\log(D b_i)}{\log(2b_i)}
+    \le\frac{D+O(\log(2+D))}{a_i\log a_i}.
+\]
+Use \cite[Theorem 1.1]{Chains} at $e^D$ (its stated range is
+$x\ge 2$, and $D\ge1$) to get
+$S_h\le D+O(\log(2+D))$. If $D>S_h$ the desired bound is immediate,
+and otherwise replace $D$ by $S_h$ in the error.
+Setting $C_0=1$ in \eqref{eq:upper} gives the other side in the
+monotone case. For $b_i=i$ we have $S_h=\log\log h+O(1)$
+as $h\to\infty$. This proves the maximum assertion as well.
+\end{proof}
+
+The power $9/10$ in the remainder is not asserted to be optimal.
+The argument also applies when $b_i/i$ is approximately
+nondecreasing on a tail.
+
+\begin{corollary}\label{cor:tail}
+For an infinite input with $S_h\to\infty$ and
+\[
+               \lim_{l\to\infty}\sup_{j\ge i\ge l}
+                          \frac{b_i/i}{b_j/j}=1,
+\]
+we have $D_h\sim S_h$.
+\end{corollary}
+\begin{proof}
+For any fixed $\eta>0$ use
+\eqref{eq:envelope} with $C_0=1+\eta$ at $t\ge b_l$ for suitable $l$.
+For smaller $t$ use $R(t)\le1$, adding a bounded amount depending
+only on $b_l$ to the integral estimate. The right side of
+\eqref{eq:reduced} is then bounded by $M=(1+\eta) S_h+O_{\eta,b_l}(1)$
+uniformly for $D\ge2$. Using the same ceiling as above gives
+$\limsup D_h/S_h\le1+\eta$, while Theorem~\ref{th:sharp} gives
+$\liminf D_h/S_h\ge1$. Letting $\eta$ decrease to zero proves the claim.
+\end{proof}
+
+\section{Asymptotic equality on infinite inputs}\label{sec:infinite}
+
+For completeness we include a proof of the encoding step. It is a
+one-index version of \cite[Theorem 4.1]{Place}, based on the prime
+assignment method of Phal and Gemini \cite{PG}. See \cite{Q} for a
+version with explicit constants and Lean verification.
+
+\begin{lemma}\label{lem:code}
+There is a map $E$ from the positive integers to squarefree positive
+integers such that $E(n)\ll n$ and $E(n)\mid E(m)$ implies $n\mid m$.
+\end{lemma}
+\begin{proof}
+Fix a large constant $H$. For a set of primes $Q$ let $\D(Q)$ consist
+of those integers $d$ for which every prime occurring to exponent
+exactly one in $d$ belongs to $Q$. Starting with $Q$ empty, consider
+the integers $d=1,2,\ldots$ in turn. Whenever $d\in\D(Q)$, assign a
+fresh prime $q_d\in(Hd,2Hd]$ and add it to $Q$. Since $q_d>d$,
+membership through $d$ is unchanged by this or any later assignment.
+
+To justify the recursion let $B=\prod_p(1+1/(p(p-1)))<\infty$.
+The reciprocal sum over $\D(Q)$ is bounded by
+$B\exp(\sum_{q\in Q}1/q)$ by Euler products. Just before any stage
+it is at most $2B$, by induction. Indeed after the new assignment the
+sum of the reciprocals of all assigned primes is bounded by
+$H^{-1}\sum_{r\in\D(Q)}1/r\le 2B/H$, using the \emph{old} $Q$, since
+all indices assigned through that stage already belong to $\D(Q)$.
+Choose $H$ so that $\exp(2B/H)\le2$.
+
+Uniformly at each stage the number of $r\in\D(Q)$ through $z\ge1$
+is $O(z/\log(2z))$. To see this, sum $\log r$ over them. Contributions
+from exponents $a\ge2$ total at most
+$z\sum_p\sum_{a\ge2}a(\log p)/p^a\ll z$, where the prime $p$ is unrestricted.
+For a prime $q$ of exponent one, removal leaves $r/q\in\D(Q)$.
+Chebyshev's bound therefore bounds this contribution by
+\[
+       \sum_{\substack{u\le z\\u\in\D(Q)}}\ \sum_{q\le z/u}\log q
+                  \ll z\sum_{u\in\D(Q)}1/u\ll z .
+\]
+Count $r\le\sqrt z$ trivially and use $\log r>\tfrac12\log z$ for
+the rest. This proves the count. By the prime number theorem there are
+$\gg Hd/\log(2Hd)$ primes in $(Hd,2Hd]$, exceeding the entire count
+through $d$ once $H$ is large, since
+$\log(2Hd)/\log(2d)\le1+\log H/\log2$. Thus a fresh prime always exists.
+
+With $Q$ now the final set, factor $n=dv$ by putting all prime powers
+of exponent at least two and all primes in $Q$ into $d$, the rest into
+$v$. Then $d\in\D(Q)$, so $E(n)=q_d v$ is defined. It is squarefree
+and at most $2H n$. Its only prime in $Q$ is $q_d$, so divisibility
+forces equal $d$ and then divisibility of the remaining factors.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:asymp}(a)]
+A common bound on $D_h$ for all $h$ is equivalent to admissibility.
+In one direction take the ceiling of a common constant. In the other,
+each position has finitely many choices under the common bound.
+Successive subsequences stabilize the first position, then the second,
+and so on. Each required inequality and each forbidden divisibility
+involves only finitely many positions. The lower bound of
+Theorem~\ref{th:sharp} and \eqref{eq:upper} thus prove the equivalence of
+(i) and (ii).
+
+Suppose (i). Put $L_i=b_i/i$ and $W_i=\inf_{j\ge i}L_j$. Then $W_i$
+is nondecreasing and $1\le W_i\le L_i\le C_0 W_i$. We have
+\begin{equation}\label{eq:W}
+                  \sum_{i\ge1}\frac{1}{i W_i\log(2i)}<\infty .
+\end{equation}
+For $L_i\le i$, use $\log(2b_i)\le2\log(2i)$ and (i). For $L_i>i$,
+use $1/W_i\le C_0/i$. In particular $W_i\to\infty$.
+
+Choose positive numbers $t_i\to\infty$ so slowly that
+\eqref{eq:W} still converges when each summand is multiplied by $t_i$.
+For example take successive tails of size at most $2^{-j}$ and
+use $t_i=j$ between successive starting indices, using 1 initially.
+Let
+\[
+             V_i=\max_{j\le i} W_j/t_j,\qquad d_i=i\ceil{V_i}.
+\]
+Then $V_i/W_i\to0$. For any fixed $l$ the terms $j<l$ have bounded
+numerator, and the remaining ratios are at most $\sup_{j\ge l}1/t_j$.
+Thus $d_i=o(b_i)$. The integers $d_i$ increase strictly, their ratios
+$d_i/i$ are nondecreasing, and
+\[
+        \sum_i\frac1{d_i\log(2d_i)}
+                 \le \sum_i\frac{t_i}{iW_i\log(2i)}<\infty .
+\]
+The equivalence just proved supplies an increasing primitive sequence
+$c_i\ll d_i$. Hence $b_i/c_i\to\infty$.
+
+We recall the short argument from \cite[Theorem 1.1]{Place}
+for matching the faster target. With $E$ as in Lemma~\ref{lem:code}
+take the least prime $p_i>\sqrt{b_i/E(c_i)}$. The
+quantities under the square roots tend to infinity, so by the prime
+number theorem
+\[
+                    z_i=p_i^2 E(c_i)> b_i,\qquad z_i\sim b_i.
+\]
+Divisibility of $z_i$ into $z_j$ forces $p_i=p_j$ by squarefreeness,
+hence $c_i\mid c_j$. Thus the $z_i$ are distinct and incomparable.
+Their sorted enumeration $a$ satisfies $a_i\ge b_i$ since at most
+$i-1$ of them can be below $b_i$. For any $\eta>0$, eventually
+all $z_j$ with $j\le i$ are at most $(1+\eta)b_i$, as the finitely
+many exceptions to $z_j\le(1+\eta)b_j$ are absorbed. This proves
+(iii). The implication (iii) to (ii) is immediate.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:asymp}(b)]
+Necessity follows as in Theorem~\ref{th:env}(b), splitting off a fixed
+finite interval and using $G(x)\le2A(x)$ eventually.
+Suppose the integral is finite. Then $G(x)/x\to0$, since this
+nonincreasing ratio would otherwise be bounded away from zero.
+The two monotonicities give continuity in the interior of the half-line.
+In fact for $x_0\le u<v$ they say
+\[
+                    1\le G(v)/G(u)\le v/u.
+\]
+For integers $m>G(x_0)$ let $y_m$ be the first point with $G(y_m)=m$.
+Then $y_m/m$ is nondecreasing and tends to infinity. In particular
+$y_{m+1}-y_m\ge y_m/m>1$ eventually. Choose a fixed positive
+integer $m_0$ sufficiently large and set $b_i=\ceil{y_{i+m_0}}$.
+These are increasing and for $i\le j$ we have
+\[
+      b_i/i\le 2(1+m_0)y_{i+m_0}/(i+m_0)
+                \le2(1+m_0)b_j/j .
+\]
+Since $\#\{i:b_i\le t\}\le G(t)$ for $t\ge x_0$, Tonelli and
+integration on each $[b_i,2b_i]$ give
+\[
+        \sum_i\frac1{2b_i\log(2b_i)}
+              \le \int_{x_0}^\infty \frac{G(t)}{t^2\log t}\,dt .
+\]
+Apply part (a) to obtain $a_i\ge b_i$ with $a_i/b_i\to1$. For the set
+of these $a_i$, the upper bound $A(x)\le G(x)$ holds for $x\ge x_0$.
+For any fixed $\eta>0$ and large $x$, put $v=x/(1+\eta)-1$.
+All indices with $i+m_0\le G(v)$ have $b_i\le x/(1+\eta)$, hence
+$a_i\le x$ after absorbing the finitely many exceptional terms.
+Therefore
+\[
+        A(x)\ge \floor{G(v)}-m_0\ge \frac vx G(x)-1-m_0 .
+\]
+First let $x\to\infty$, then $\eta\downarrow0$. This proves the
+asymptotic.
+\end{proof}
+
+\subsection{Examples and comparison}
+
+For every $\eta>0$ the function
+\[
+                 G(x)=\frac{x}{\LL{2}x\,(\LL{3}x)^{1+\eta}}
+\]
+satisfies the hypotheses on a tail and the integral converges. Thus a
+primitive counting function can be asymptotic to this expression and
+stay below it eventually. If $\eta=0$, the integral diverges and
+even a constant-factor lower bound is impossible.
+More generally, in the notation of Martin and Pomerance
+\cite[Theorem 1]{MP}, let $L(t)$ be positive nondecreasing for
+$t\ge2$, with $L(2t)\sim L(t)$ and
+\[
+                \int_2^\infty\frac{dt}{t\log t\,L(t)}<\infty .
+\]
+Then there exists a primitive counting function satisfying
+\begin{equation}\label{eq:MP}
+     A(x)\sim\frac{x}{\LL{2}x\,\LL{3}x\,L(\LL{2}x)} .
+\end{equation}
+It can again be chosen below the displayed expression eventually.
+To allow discontinuous $L$, replace it temporarily by
+$L_0(t)=(\log 2)^{-1}\int_t^{2t}L(v)\,dv/v$. This is nondecreasing,
+locally absolutely continuous and asymptotic to $L(t)$, and
+$t L_0'(t)=(L(2t)-L(t))/\log 2=o(L_0(t))$ almost everywhere.
+Writing $s=\log\log x$ and $H(s)=s\log s\,L_0(s)$, we have
+$H'(s)/H(s)=O(1/s)$ almost everywhere. Thus $x/H(\log\log x)$ is
+increasing eventually, by logarithmic differentiation and absolute
+continuity. Its ratio to $x$ decreases. Substitution $s=\log\log x$
+gives the required finite integral. Theorem~\ref{th:asymp}(b) for this
+smoothed expression proves \eqref{eq:MP}. The upper bound follows
+as well since $L_0(t)\ge L(t)$.
+
+\paragraph{Scope and verification.}
+The accompanying Lean development proves primitivity for every
+assignment, the interval and weighted discrepancies, and the finite
+change of order including the periodic loss. See
+\code{primitive\_selected}, \code{periodic\_interval},
+\code{periodic\_weighted} and \code{periodic\_transfer} in
+\code{PrimitiveGrowth.RankLabels}. For the final placement step
+in Theorem~\ref{th:asymp}(a) see \code{PrimitiveGrowth.limit\_placement}
+in \cite{Place}. The analytic estimates, integral threshold and
+consequences in their entirety are written proofs. The proof uses neither a numerical estimate of
+a finite optimum nor the simultaneous rounding theorem of \cite{LP}.
+OpenAI Codex developed the argument in a project directed by the
+repository owner. Claude Fable was consulted for mathematical criticism.
+
+\begin{thebibliography}{15}
+\setlength{\itemsep}{3pt}
+\bibitem{ESS}
+P.~Erd\H{o}s, A.~S\'ark\"ozy and E.~Szemer\'edi,
+\href{https://users.renyi.hu/~p_erdos/1970-09.pdf}{On divisibility
+properties of sequences of integers}, in \emph{Number Theory,
+Debrecen 1968}, Colloq. Math. Soc. J\'anos Bolyai \textbf{2} (1970),
+35--49. See pp.~37--38 and 41--42.
+\bibitem{E}
+P.~Erd\H{o}s,
+\href{https://users.renyi.hu/~p_erdos/1980-03.pdf#page=13}{A survey
+of problems in combinatorial number theory}, \emph{Ann. Discrete Math.}
+\textbf{6} (1980), 89--115, p.~101.
+\bibitem{EP}
+T.~F.~Bloom, \href{https://www.erdosproblems.com/892}{Erd\H{o}s
+Problem \#892}, accessed 12 December 2026 (UTC).
+\bibitem{Chains}
+B.~Alexeev, K.~Barreto, Y.~Li, J.~D.~Lichtman, L.~Price, J.~I.~Shah,
+Q.~Tang and T.~Tao, \href{https://arxiv.org/abs/2605.00301v1}
+{Primitive sets and von Mangoldt chains: Erd\H{o}s Problem \#1196
+and beyond}, arXiv:2605.00301v1 (2026), Theorem 1.1, p.~2.
+\bibitem{E35}
+P.~Erd\H{o}s,
+\href{https://users.renyi.hu/~p_erdos/1935-04.pdf}
+{Note on sequences of integers no one of which is divisible by any other},
+\emph{J. London Math. Soc.} \textbf{10} (1935), 126--128.
+\bibitem{Dusart}
+P.~Dusart,
+\href{https://arxiv.org/abs/1002.0442}{Estimates of some functions
+over primes without R.H.}, arXiv:1002.0442 (2010), Theorems 6.9--6.10.
+\bibitem{MP}
+G.~Martin and C.~Pomerance,
+\href{https://arxiv.org/abs/1009.1014v2}{Primitive sets with large counting functions},
+\emph{Publ. Math. Debrecen} \textbf{79} (2011), 521--530, Theorem 1.
+\bibitem{PG}
+S.~M.~Phal and Gemini,
+\href{https://github.com/shubhamphal/erdos-892/blob/60f362be1754a361c2bca8d6663a366afc58a92b/paper/erdos_892.pdf}
+{Primitive majorants of integer sequences without nontrivial greatest
+common divisors}, 1 December 2026, Lemma 4.3 and Theorems 1.1 and 5.2.
+\bibitem{Enum}
+CGandGameEngineLearner project,
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7834}
+{Finite-prefix tests for problem 892},
+issue 7834 and \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/7835}
+{pull request 7835}, 3 December 2026.
+\bibitem{Davis}
+C.~Davis's project with OpenAI Codex,
+\href{https://github.com/1337isnot1337/solved-conjectures/tree/8203a4c98295bdfdff7b6b19ee3b616be6020de5/results/erdos-primitive-sequence}
+{Erd\H{o}s's primitive sets at prescribed scales},
+including \href{https://github.com/1337isnot1337/solved-conjectures/blob/8203a4c98295bdfdff7b6b19ee3b616be6020de5/results/erdos-primitive-sequence/transport.md}
+{When can a primitive set be dense at prescribed scales?},
+and \href{https://github.com/1337isnot1337/solved-conjectures/blob/8203a4c98295bdfdff7b6b19ee3b616be6020de5/results/erdos-primitive-sequence/intervals.md}
+{How many primitive density peaks fit in a translated interval?},
+12 December 2026.
+\bibitem{LP}
+Codex research project,
+\href{https://github.com/z0lw/erdos-892-chain-rounding/blob/36d5d8d3e9ebb57ea9c4259008a1c8f88a086357/paper/main.pdf}
+{Simultaneous rounding on the divisibility order}, Theorems 1.1 and 1.2,
+December 2026.
+\bibitem{Q}
+Codex research project,
+\href{https://github.com/z0lw/erdos-892-chain-rounding/blob/36d5d8d3e9ebb57ea9c4259008a1c8f88a086357/paper/quadratic.pdf}
+{Finite quadratic tests for primitive sequences}, December 2026.
+\bibitem{AKS}
+R.~Ahlswede, L.~H.~Khachatrian and A.~S\'ark\"ozy,
+\href{https://www.math.uni-bielefeld.de/ahlswede/homepage/public/147.pdf}
+{On the counting function of primitive sets of integers},
+\emph{J. Number Theory} \textbf{79} (1999), 330--344.
+\bibitem{Place}
+Codex research project,
+\href{https://github.com/z0lw/erdos-892-chain-rounding/blob/70fc29ddadef5bb06c177d9a51ee6f12366adedb/paper/placement.pdf}
+{Placing primitive sequences at prescribed scales}, December 2026,
+Theorem 1.1 and the corresponding
+\href{https://github.com/z0lw/erdos-892-chain-rounding/blob/70fc29ddadef5bb06c177d9a51ee6f12366adedb/lean/Erdos892/Limits.lean}
+{formal statement with real limits}.
+\end{thebibliography}
+\end{document}

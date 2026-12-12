@@ -65,6 +65,16 @@ The first two sections of the [placement paper](../paper/placement.pdf) are cove
 
 The theorem `asymptotic_placement` uses two integer formulations of limits. For positive sequences, `Outgrows x b` says that $x_i/b_i$ eventually exceeds every fixed bound. The condition `Fits c x` requires $x_i\le c_i$ everywhere and $c_i/x_i\le1+1/m$ eventually for each positive integer $m$. The theorem `limit_placement` restates the equivalence using Mathlib’s `Tendsto`. The same sequence works for all tolerances. The formal gap bound in `short_intervals` is $131072(j+2)^3$ on dyadic block $j$ for $j\ge64$. The finer gap and placement rates in Sections 3–6 are written proofs.
 
+## Finite counting argument
+
+The formal part of the [counting-function paper](../paper/envelopes.pdf) uses the namespace `PrimitiveGrowth.RankLabels`.
+
+- [Ranks](../lean/Erdos892/Ranks.lean) defines the minimum-label rule with 0 standing for an unmarked prime. It proves primitivity, unique representation in the restricted product count, and the weighted change of order. A prime with multiplicity greater than one is counted just once among the eligible divisors.
+- [Periods](../lean/Erdos892/Periods.lean) proves a discrepancy of at most one period on any segment, with a weighted version for decreasing nonnegative weights. A finite list of prime reciprocals may be extended constantly beyond its endpoint.
+- [Allocation](../lean/Erdos892/Allocation.lean) turns the occupied positions in a period into a lower bound on an interval. `periodic_transfer` combines the segment and divisibility arguments. Its hypotheses specify eligible primes, how the slots are realized, and which good integers and divisors to retain.
+
+These are finite statements valid for any data satisfying their hypotheses. The existence of the required prime pools, analytic estimates for the exceptional integers and the sharp integral threshold are proved on paper.
+
 ## Prior proof and license
 
 [PhalGemini.lean](../lean/Erdos892/PhalGemini.lean) is a port of [Phal and Gemini's Lean proof](https://github.com/shubhamphal/erdos-892/blob/60f362be1754a361c2bca8d6663a366afc58a92b/Erdos892.lean) under the [Apache License 2.0](../third_party/Phal-Gemini/LICENSE). The header documents the local compatibility changes. Run `python3 check/upstream.py` from the repository root to download both pinned originals, compare their SHA-256 hashes and reproduce the source edits. The normal Lean build has no dependency on the availability of the upstream proof repository.
