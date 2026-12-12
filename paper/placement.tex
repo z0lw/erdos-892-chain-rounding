@@ -1,0 +1,850 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hmargin=1.09in,vmargin=0.98in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{13,68,99}
+\usepackage[unicode,colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\hypersetup{pdftitle={Placing primitive sequences at prescribed scales},
+ pdfsubject={Counting functions of primitive sets and Erdos problem 892},
+ pdfauthor={Codex research project}}
+\urlstyle{same}
+\usepackage{enumitem}
+\setlist{leftmargin=*,itemsep=3pt,topsep=5pt}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Pp}{\mathcal P}
+\newcommand{\B}{\mathcal B}
+\newcommand{\D}{\mathcal D}
+\newcommand{\U}{\mathcal U}
+\newcommand{\G}{\mathcal G}
+\newcommand{\T}{\mathcal T}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\logt}{\log_2}
+\newcommand{\sm}{\setminus}
+\DeclareMathOperator{\lcm}{lcm}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\boxx}{\mathcal W}
+\newcommand{\ellog}{\mathcal L}
+\newcommand{\Pm}{\mathcal R}
+\newcommand{\Qm}{\mathcal Q}
+\newcommand{\isq}{\mathcal I}
+\newcommand{\tagset}{\mathcal T}
+\begin{document}
+\title{\bfseries Placing primitive sequences at prescribed scales}
+\author{\normalsize Codex research project}
+\date{\small December 2026}
+\maketitle
+
+\begin{abstract}
+Given strictly increasing positive integers $b_i$, suppose that some
+primitive sequence satisfies $a_i\ll b_i$. For every sufficiently large
+real $D$ we can place a primitive sequence within
+$[Db_i,(D+O((\log D)^2))b_i]$ at \emph{every} index $i$. More generally,
+every increasing target $x_i$ with $x_i/b_i\to\infty$ can be matched
+asymptotically from above. Both properties characterize the original
+one-sided condition. We give elementary Lean-verified proofs of the two
+equivalences, with a weaker explicit rate for the first, and written
+proofs of polylogarithmic error bounds for both. A probabilistic
+argument reserves enough primes for coding while permitting small size
+adjustments. We also construct a primitive set with gaps at most
+$(\log x)^{1+o(1)}$.
+\end{abstract}
+
+\section{Two strengthenings of domination}
+
+All integer sequences take positive values. An increasing sequence is
+strictly increasing unless otherwise specified. A set is \emph{primitive}
+if no two different members divide one another. A primitive sequence is
+its increasing enumeration. Call $b=(b_i)_{i\ge1}$ \emph{admissible} if
+there is a primitive sequence $a$ and a constant $C>0$ with
+$a_i\le C b_i$ for every $i$. This is the growth condition of
+Erd\H{o}s, S\'ark\"ozy and Szemer\'edi \cite{ESS,E,EP}.
+The previous papers \cite{LP,Q} give tests for admissibility involving
+the input $b$ alone. For example, if $G_h$ is the finite quadratic
+number of \cite[Eq.~(1.2)]{Q}, their condition is $\inf_h G_h>0$.
+
+\begin{theorem}\label{th:place}
+For an increasing sequence $b$ the following are equivalent.
+\begin{enumerate}[label=(\roman*)]
+\item $b$ is admissible.
+\item For every $\eps>0$ and all sufficiently large real $D$, there is
+a primitive sequence $c$ with
+\[
+            D b_i\le c_i\le (1+\eps)D b_i\qquad(i\ge1).
+\]
+\item For every increasing integer sequence $x$ with $x_i/b_i\to\infty$,
+there is a primitive sequence $c$ with $c_i\ge x_i$ for all $i$
+and $c_i/x_i\to1$.
+\end{enumerate}
+Given a witness with constant $C$ in (i), it suffices in (ii) to take
+\[
+        D\ge16384\,C(2k)^6,\qquad k\in\N,\quad k\ge3,\quad k\eps\ge15.
+\]
+In (iii) the approximating sequence is chosen just once for each $x$.
+\end{theorem}
+
+Here and below, logarithms are natural except when the base is shown.
+Use iterated logarithms at sufficiently large arguments and put
+\[
+       g(t)=(\log t)^2\,\log\log t\,(\log\log\log t)^2 .
+\]
+\begin{theorem}\label{th:precision}
+Suppose $a_i\le C b_i$ with $a$ primitive.
+\begin{enumerate}[label=(\alph*)]
+\item For every sufficiently large real $D$ there is a primitive
+sequence $c$ with
+\[
+             0\le c_i-D b_i\ll_C b_i(\log D)^2\qquad(i\ge1).
+\]
+\item For every increasing sequence $x$ with $x_i/b_i\to\infty$
+there is a primitive sequence $c$ with $c_i\ge x_i$ for all $i$ and
+\[
+             c_i-x_i\ll_C b_i g(x_i/b_i)
+                        \qquad\text{for all sufficiently large }i .
+\]
+\end{enumerate}
+\end{theorem}
+
+The $D$ in these statements can be much larger than the least possible
+dilation. For instance, a sequence beginning at 1 cannot in general be
+matched at unit scale with arbitrarily small relative error at index 1.
+No claim here requires the same sequence to work for two different
+dilations.
+
+\section{Elementary placement by square labels}\label{sec:square}
+
+We use the squarefree encoding of \cite{Q}, which applies the prime
+assignment of Phal and Gemini \cite[Theorem 5.2]{PG}. There is a map
+$E\colon\N\to\N$ such that
+\begin{equation}\label{eq:sf}
+ E(n)\text{ is squarefree},\qquad E(n)\le16384n,\qquad
+ E(n)\mid E(m)\ \Longrightarrow\ n\mid m.
+\end{equation}
+For a primitive set of labels $\isq$, put $z_i=s_i^2 E(a_i)$,
+where $s_i\in\isq$. The $s_i$ need not be distinct.
+If $z_i\mid z_j$, comparison of every prime valuation gives $s_i\mid s_j$,
+since $2v_p(s_i)\le 2v_p(s_j)+1$. Hence $s_i=s_j$, so $a_i\mid a_j$.
+Thus, for primitive $a$, the $z_i$ are pairwise distinct and incomparable.
+
+\paragraph{Sorting.}
+Write $c$ for the increasing rearrangement. If $L_i\le z_i\le U_i$
+with $L,U$ nondecreasing, then $L_i\le c_i\le U_i$.
+Indeed, at most $i-1$ terms can be below $L_i$ and at least $i$ are
+at most $U_i$. An eventual upper bound with $U_i\to\infty$ transfers
+eventually as well, since $U_i$ then dominates all the finitely many
+exceptional earlier terms.
+
+\begin{lemma}\label{lem:grid}
+If $k\ge3$ and $k\eps\ge15$, the set of labels
+\[
+         \isq=\{p r^2:p \text{ prime},\ p>2k,\ k<r\le2k\}
+\]
+is primitive, and for every real $y\ge(2k)^6$ it contains $s$ with
+$y\le s^2\le(1+\eps)y$.
+\end{lemma}
+\begin{proof}
+Divisibility forces equality of the large primes, then divisibility of
+the $r$ values and thus equality. Choose the largest integer $m$ with
+$m^2(2k)^4\le y$. Then $m\ge2k$. By Bertrand's postulate choose
+$m<p\le2m$ prime. Since $2(k+1)^2\le(2k)^2$, we have
+\[
+             p^2(k+1)^4\le y <p^2(2k)^4.
+\]
+Between consecutive $r$ the ratio of squared labels is
+$(1+1/r)^4\le1+15/r\le1+\eps$. Take the first one above $y$.
+\end{proof}
+
+Apply the lemma to $y_i=D b_i/E(a_i)$, then sort. This proves
+(i)$\Rightarrow$(ii) in Theorem~\ref{th:place} with the stated threshold.
+The reverse follows by fixing a single pair $\eps,D$. The construction
+before sorting even gives, for arbitrary real targets $t_i\ge
+16384(2k)^6 a_i$, incomparable values in $[t_i,(1+\eps)t_i]$.
+
+\subsection{A common family for every tolerance}
+
+For (iii) one could use the primes as labels and the prime number theorem.
+We include an elementary proof to make the formalization independent of
+prime asymptotics. A related construction of Tao \cite{Tao} assigns the
+$k$-th prime to the $k$-th dyadic block and sieves out smaller primes.
+Here sparse markers give a direct bound by counting excluded multiples.
+
+\begin{lemma}\label{lem:short}
+There is a primitive set $\isq$ with the following property. For $j\ge64$
+and any integer $2^j\le u\le2^{j+1}$, it meets
+\[
+                \big(u,\ u+131072(j+2)^3\big].
+\]
+\end{lemma}
+\begin{proof}
+Take distinct prime markers $P_j$ for $j\ge0$ with
+\[
+              1024(j+1)^2<P_j\le 16384(j+1)^2.
+\]
+Indeed, for $n=1024(j+1)^2$, \cite[Lemma 4.3]{PG} gives at least
+$4n/\log(16n)\ge\sqrt n>j$ primes in $(n,16n]$, so greedy choice works.
+In Lean we instead use \cite[Theorem 5.2]{PG} directly. Each $(j+1)^2$
+is a base weight with the unit layer since it has no prime of valuation
+one. Different weights have different tag primes. In particular,
+\[
+              \sum_{i<j}\frac{1}{P_i}
+               \le\sum_{i<j}\frac1{2(i+1)(i+2)}\le\frac12 .
+\]
+In $(2^j,2^{j+1}]$ take all multiples of $P_j$ divisible by no $P_i$
+with $i<j$. The resulting union is primitive. The ratio within a block
+is less than two, and a later element lacks the marker of an earlier one.
+
+In any $H=4(j+1)$ consecutive multipliers, at most
+$\sum_{i<j}(H/P_i+1)\le H/2+j<H$ are excluded. Thus after $u$ there
+is a candidate through $u+65536(j+1)^3$. If this search would cross
+the upper boundary, start another search at $2^{j+1}$ in the next block.
+The latter search fits, since $65536(l+1)^3\le 2^l$ for all $l\ge64$
+by induction. The sum of the two search lengths gives the bound.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{th:place}]
+For (i)$\Rightarrow$(iii) take $s_i$ to be the least member of
+Lemma~\ref{lem:short}'s family strictly exceeding
+$\floor{\sqrt{x_i/E(a_i)}}$. Such a member always exists. This ratio
+under the square root tends to infinity. The gap in the lemma is
+$o(u)$, so the resulting $z_i$ are greater than $x_i$ and satisfy
+$z_i/x_i\to1$. Sort and apply the eventual version of the sorting
+argument to each fixed tolerance.
+
+For the converse let $D_i$ be the least positive integer dilation on
+the first $i$ input terms. It is the minimum $d\in\N$ allowing a
+primitive $a_1<\cdots<a_i$ with $a_j\le d b_j$ for all $j\le i$.
+It is finite since $(i,2i]$ is primitive.
+If $b$ is inadmissible, then $D_i\to\infty$. Indeed $D_i$ is
+nondecreasing, and under a common upper bound there are only
+finitely many choices for each term of a witnessing prefix. Diagonal
+selection would give one infinite witness. Set
+\[
+               x_i=\big(1+\floor{\sqrt{D_i}}\big)b_i .
+\]
+This is increasing and $x_i/b_i\to\infty$. Even a primitive sequence
+bounded by a constant times $x_i$ is impossible. Such a sequence
+would give $D_i\le C'(1+\floor{\sqrt{D_i}})$ for some integer $C'$
+and every $i$, a contradiction. This proves (iii)$\Rightarrow$(i).
+\end{proof}
+
+\section{Smaller gaps without a support restriction}\label{sec:gap}
+
+For the next statements only written proofs are given. We use the
+prime number theorem, for which the estimates of \cite{Dusart} suffice.
+McNew \cite[Theorem 1.1]{McNew} constructed a primitive set with gaps
+$\exp(O(\sqrt{\log x\log\log x}))$ by the probabilistic method. The
+one-marker construction above is related to \cite{Tao} and to the
+use of primes to mark ranks in \cite{MP}. The following refinement uses
+products as markers. It is independent of the rest of the proof.
+
+\begin{theorem}\label{th:gap}
+There exists a primitive set meeting every interval
+\[
+      \left(x,\ x+\log x\,
+      \exp\left((\sqrt 2+o(1))\sqrt{\log\log x\;\log\log\log x}\right)\right]
+\]
+for large $x$. In particular, one set works with gap
+$O_\delta((\log x)^{1+\delta})$ for every $\delta>0$.
+\end{theorem}
+\begin{proof}
+Group the dyadic blocks $(2^j,2^{j+1}]$ by $2^s\le j<2^{s+1}$,
+starting at sufficiently large $s_0$. Choose distinct primes
+$q_s\in[s^2,2s^2]$ greedily. This is possible since there are more
+than $s$ primes in that interval for large $s$. Start late enough that
+$\sum_{s\ge s_0}1/q_s<1/8$.
+
+For one such group put
+\[
+   T=s\log 2,\qquad r=2\ceil{\tfrac12\sqrt{2T/\log T}},
+   \qquad B=T+r(\log r+2\log\log T).
+\]
+Set
+\[
+           L=B/r,\qquad h=\floor{L/\log T}.
+\]
+For $-h\le d\le h$ let $\Pp_d$ consist of the primes in
+$(e^{L+d-1},e^{L+d}]$, excluding all $q_t$ with $s_0\le t\le s$.
+Uniformly in $d$ there are at least $c e^{L+d}/L$ choices, and at most
+$C e^{L+d}/L$. Indeed $h=o(L)$, and omission of $O(s)$ primes is
+negligible. The union $\Pp$ of the bins therefore has
+$\sum_{p\in\Pp}1/p\ll(h+1)/L=o(1)$.
+
+Form products of $r$ primes, with repetition allowed, for which the
+sum of the $r$ bin indices is zero. There are at least
+$(2h+1)^r/(rh+1)$ ordered lists of indices with this sum.
+To see this, split into halves. For the numbers of first-half lists
+giving each sum, the sum of the squares counts the required full lists
+by reflection. Apply Cauchy--Schwarz to at most $rh+1$ possible sums.
+For each list the number of ordered prime choices is at least
+$(c/L)^r e^B$. Because the bins are disjoint, a single product can occur
+in at most $r!$ orders. The logarithm of the number of distinct products
+is at least
+\[
+        B-r\log r-r\log\log T-O(r+\log T)\ge T
+\]
+for all sufficiently large $s$. Thus we can assign to each of the
+$2^s$ blocks a distinct product $a_j\le e^B$.
+
+In block $j$ take all integers $q_s a_j m$ with $m$ divisible by no prime
+from $\Pp$ or from $\{q_t:s_0\le t\le s\}$. Divisibility from an earlier
+group is precluded by its prime $q_t$. Within a group divisibility forces
+$a_j\mid a_{j'}$, by reading the factors from $\Pp$. The total number of
+these factors is always $r$, so this forces equal products and hence equal
+blocks. Two distinct numbers within one block cannot divide one another.
+
+There are at most $e^{L+h}+s$ forbidden primes for the multiplier, with
+sum of reciprocals below $1/4$. Every interval of
+$H=\ceil{3(e^{L+h}+s+1)}$ consecutive multipliers thus contains an
+allowed one. Indeed, a union bound excludes at most
+$H/4+e^{L+h}+s<H$ multipliers. A search of length $Hq_s a_j$ suffices within the block.
+Its log length is at most
+\[
+       B+L+h+O(\log s)
+           =T+(\sqrt 2+o(1))\sqrt{T\log T}.
+\]
+Indeed $r\log r\sim L\sim\sqrt{T\log T/2}$.
+This length is much smaller than the block. Near a boundary one may add
+the search length in the next block, as in Lemma~\ref{lem:short}.
+Since $\log\log x=T+O(1)$ in the group, this proves the result.
+\end{proof}
+
+\section{Encoding while avoiding specified primes}\label{sec:code}
+
+We next separate a set of primes used to adjust the sizes from those
+used to record the input. The encoding also gives a quantitative result
+for combining many primitive sets. It is a variant of the prime assignment
+in \cite[Section 5]{PG}. We use the first moment of the reciprocals
+together with a direct count of smooth numbers.
+
+\begin{theorem}\label{th:code}
+Let $\Pm$ be a set of primes such that
+\begin{equation}\label{eq:support}
+    \sum_{p\in\Pm}1/p<\infty,\qquad
+    \card{\Pm\cap(x,2x]}=o(x/\log x).
+\end{equation}
+Let a nonempty finite or countable index set have integer costs $d_i\ge1$
+satisfying, for a fixed $B_0\ge1$,
+\begin{equation}\label{eq:cost}
+     \sum_i 1/d_i\le B_0,\qquad
+     \card{\{i:d_i\le X\}}\le B_0 X/\log(2X)\qquad(X\ge1).
+\end{equation}
+There is an injection $(i,n)\mapsto E_i(n)$ into positive squarefree
+integers with no prime factor in $\Pm$, such that
+\[
+      E_i(n)\le C d_i n,\qquad
+      E_i(n)\mid E_j(m)\quad\Longrightarrow\quad i=j,\ \ n\mid m .
+\]
+The constant $C$ depends only on $B_0$ and $\Pm$.
+\end{theorem}
+\begin{proof}
+Call an integer squarefull if every prime dividing it does so to
+exponent at least two, and include 1. Write $\mathcal B$ for these
+integers. Since each is of the form $a^2 b^3$,
+\[
+            \sum_{t\in\mathcal B}\frac{\log(2t)}{t}<\infty .
+\]
+For a set of primes $S$, let $\mathcal M(S)$ be the multiplicative
+semigroup they generate, including 1. With $A$ a large integer to be
+fixed, build tags $\gamma=(i,t,u)$ of weight $w_\gamma=d_i t u$,
+where $t\in\mathcal B$ and $u\in\mathcal M(\Pm\cup\Qm)$. Here
+$\Qm$ consists of the distinct tag primes assigned in earlier stages.
+Use stages $W=1,2,\ldots$, considering exactly the tags of weight $W$,
+and give each a new prime
+\[
+                 q_\gamma\in(AW,2AW]\sm\Pm .
+\]
+At each stage there are only finitely many choices of indices of
+bounded cost. A prime assigned at this stage or later is too large to
+occur in $u$ for any weight through $W$. Thus no previous stage ever
+needs to be revisited.
+
+We check that this recursion succeeds. Let
+\[
+         C_0=B_0\left(\sum_{t\in\mathcal B}\frac1t\right)
+                \prod_{p\in\Pm}(1-1/p)^{-1}.
+\]
+Inductively the sum of $1/w_\gamma$ over tags of weight below $W$ is
+at most $2C_0$. Hence $\sum_{q\in\Qm}1/q\le2C_0/A$. Using this same
+set $\Qm$ of earlier primes, the sum over \emph{all} triples, of any
+weight, is at most
+\[
+                 C_0 \exp(4C_0/A)\le 2C_0.
+\]
+This proves the induction bound through $W$ before any new assignment.
+
+The number of these triples of weight at most $W$ is
+$O_{B_0,\Pm}(W/\log(2W))$, uniformly in the previous choices.
+Indeed the sum of $\log(2d_i)$ over $d_i\le Y$ is at most $B_0Y$.
+Summing this with $Y=W/(tu)$ costs $O_{B_0,\Pm}(W)$, by the bounded
+reciprocal sums for $t,u$. The contribution of $\log t$ over the triples
+is also $O_{B_0,\Pm}(W)$ by the displayed squarefull estimate, on using
+$1\le W/(d_i t u)$. For $\log u$, expand over prime powers dividing $u$.
+Writing $u=e p^a$, the sum of the contributions is at most
+\[
+    \sum_{\substack{i\ \mathrm{arbitrary},\,t\in\mathcal B,\, e\in\mathcal M(\Pm\cup\Qm)\\
+                   d_i t e\le W}}
+          \ \sum_{p^a\le W/(d_i t e),\ a\ge1}\log p
+                   \ll W\sum_{i,t,e}\frac1{d_i t e}
+                   \le 2C_0 W\cdot O(1)
+\]
+by Chebyshev's estimate. Thus the sum of $\log(2w_\gamma)$ through
+$W$ is $O_{B_0,\Pm}(W)$. Weights at most $\sqrt W$ contribute at most
+$2C_0\sqrt W$ to the count, and division by $\log(2\sqrt W)$ controls
+the rest. This proves the asserted count.
+
+By \eqref{eq:support} and the prime number theorem there are at least
+$c AW/\log(2AW)$ permitted primes in the interval, for all $W\ge1$
+once $A$ is large. Since
+$\log(2AW)/\log(2W)\le 1+(\log A)/\log 2$, we can choose $A$ so this
+exceeds the bound for the \emph{cumulative} number of tags, including
+all earlier ones. This leaves enough unused primes even if intervals
+overlap.
+
+Now let $\Qm$ denote the final set of tag primes. Factor $n=u t v$
+by putting every prime power on $\Pm\cup\Qm$ into $u$, every remaining
+prime power of exponent at least two into $t$, and the rest into $v$.
+The tag $\gamma=(i,t,u)$ exists, because each tag prime in $u$ was
+assigned at a weight strictly below $d_i t u$. Set $E_i(n)=q_\gamma v$.
+This is squarefree, avoids $\Pm$, and is at most $2A d_i n$.
+Its only factor from $\Qm$ is $q_\gamma$. Divisibility forces equal tags,
+then divisibility of the two $v$ values. This proves the implication and
+injectivity.
+\end{proof}
+
+\begin{corollary}\label{cor:copies}
+For $m\ge1$ one can combine $m$ primitive sets, even coincident ones,
+in a single primitive set with no collisions, increasing each input
+value by a factor at most $C m\log(2m)$ with absolute $C$.
+\end{corollary}
+\begin{proof}
+Use $\Pm=\varnothing$ and $m$ equal costs
+$d_i=\ceil{m\log(2m)}$. They satisfy \eqref{eq:cost} with an absolute
+constant since $m/d_i\ll1$, $m\log(2d_i)/d_i\ll1$ and $x/\log(2x)$
+increases for $x\ge2$. The case $m=1$ is immediate.
+The divisibility implication gives the result.
+\end{proof}
+
+\section{Choosing the adjustment primes at a prescribed scale}\label{sec:reserve}
+
+The last proof can handle a set of forbidden primes growing with a
+parameter $Y$. Our aim is to leave an integer available in every short
+interval up to $2Y$ for adjusting the size of a code. Some marker primes
+may be specified in advance. They will be useful for varying targets.
+
+\begin{lemma}\label{lem:reserve}
+Fix $B\ge1$. For sufficiently large real $Y$, let $\mathcal P$ be a set
+of primes excluding 2 and satisfying
+\[
+   \sum_{p\in\mathcal P}\frac1p\le\frac18,\qquad
+   \card{\mathcal P\cap[1,4Y]}\le B\log Y,\qquad
+   \card{\mathcal P\cap(v,2v]}\le B\log(2v)\quad(v\ge\log Y).
+\]
+There are positive integers $A,H\ll_B\log Y$, a set of primes $\Pm$
+disjoint from $\mathcal P$ with $2\in\Pm$, and a squarefree encoding
+$E$ such that
+\begin{enumerate}[label=(\roman*)]
+\item $An<E(n)\le2An$ for every positive integer $n$, no prime
+in $\Pm\cup\mathcal P$ divides $E(n)$, and
+$E(n)\mid E(m)$ implies $n\mid m$.
+\item For every $1\le y\le2Y$ there exists $s\in\mathcal M(\Pm)$ with
+$y\le s\le y+H$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Fix a sufficiently large absolute constant $J$, then a sufficiently
+large $K$ in terms of $J,B$. Take
+\[
+ H=\ceil{16(B+1)\log Y},\qquad A=\ceil{K\log Y}>H.
+\]
+Among primes $p\notin\mathcal P$ with $A<p\le4Y$, independently
+designate each as a candidate for coding with probability
+$\delta_p=J\log p/A$. The other primes up to $4Y$ outside $\mathcal P$,
+including all such primes up to $A$, constitute $\Pm$. Every prime above
+$4Y$ outside $\mathcal P$ is automatically a candidate. The candidates
+are reserved for possible use, even if some remain unused.
+
+Consider $H$ consecutive integers starting at an integer from 1 to
+$\ceil{2Y}$. They are at most $3Y$. At most
+$H/8+B\log Y$ of them are divisible by any member of $\mathcal P$,
+by a union bound. For each of the remaining integers $n$ the probability
+that some candidate divides it is at most
+\[
+      \sum_{\substack{p\mid n\\p>A}}\frac{J\log p}{A}
+                  \le\frac{J\log(3Y)}{A}<\frac14.
+\]
+Crucially, these events are independent \emph{within the interval}.
+A prime exceeding $A$ cannot divide two different integers in it.
+Thus the probability that no $\Pm$-supported integer occurs is at most
+$4^{-H/2}$. Summing over the starting points costs $o(1)$. This ensures
+(ii) by starting at $\ceil{y}$.
+
+We simultaneously need enough candidates for (i). Use tags
+$(t,u)$ of weight $w=t u$ as in Theorem~\ref{th:code} with one index
+of cost 1 and forbidden set $\Pm\cup\mathcal P$. The variable $t$ is
+squarefull. At stage $W$ the variable $u$ is supported on this forbidden
+set and previously assigned primes. Whatever the choices, the cumulative
+number of tags of weight at most $W$ is at most
+\[
+                \sum_{t\in\mathcal B}W/t=C_* W.
+\]
+For every integer $1\le W\le Y^2$ the number $N_W$ of candidates in
+$(AW,2AW]$ has mean at least $cJ W$ for an absolute $c>0$. In fact
+there are $\gg AW/\log(2AW)$ primes there outside $\mathcal P$, by the
+last hypothesis and the prime number theorem. Each is a candidate with
+probability at least $J\log(AW)/A$, which is below one throughout the
+range if $K$ is large. This includes intervals crossing $4Y$ since
+the candidates above $4Y$ have probability one. Independence and $1-t\le e^{-t}$ give
+\[
+  \Pr(N_W<C_* W)\le 2^{C_* W}\,\mathbb E(2^{-N_W})
+                  \le \exp\big((C_*\log 2-cJ/2)W\big).
+\]
+Choose $J$ so the sum over $W$ is below $1/4$. Hence a single choice
+works both for (ii) and for all these candidate counts. No independence
+between different starting points or between different $W$ is required.
+
+It remains to justify all stages $W>Y^2$. Here we keep track of
+constants in Theorem~\ref{th:code}. The initial reciprocal bound there is
+\[
+ C_0=C_*\prod_{p\in\Pm\cup\mathcal P}(1-1/p)^{-1}
+        \ll\log Y,
+\]
+by the reciprocal sum for $\mathcal P$ and the Mertens product
+estimate through $4Y$ (take logarithms and apply
+\cite[Theorem 6.10]{Dusart}). Choose $K$ so large that
+$\exp(4C_0/A)\le2$. Throughout the construction the sum of $1/w$
+over the tags through a stage is at most $2C_0$, by exactly the
+induction in Theorem~\ref{th:code}. Given the bound below $W$, earlier
+assigned primes have reciprocal sum at most $2C_0/A$, so the sum over
+all tags formed with those primes is $\le C_0\exp(4C_0/A)\le2C_0$.
+This induction precedes the tag count estimate and uses no such estimate.
+
+As before, the sum of $\log u$ over tags of weight through $W$ is
+$O(C_0 W)$ by expanding over prime powers. The sum of $\log(2t)$ is
+at most $W\sum_{t\in\mathcal B}\log(2t)/t=O(W)$, simply by counting
+possible $u$. Splitting at $\sqrt W$ gives at most
+$O(W\log Y/\log(2W))$ tags through $W$. But for $W>Y^2$ every
+prime in $(AW,2AW]$ outside $\mathcal P$ is available as a candidate,
+and there are $\gg AW/\log(2W)$ of them, since $A\le W$ for large $Y$.
+Increasing $K$ once at the start gives enough for this cumulative count.
+At each integer weight the number of candidates exceeds or equals
+the total number of tags through that weight. Thus after removing all
+earlier choices we can still assign every current tag. The rule $q>Aw$
+prevents creation of new tags of current or earlier weights. The factorization $n=utv$ and the proof
+for $E(n)=q_{(t,u)}v$ in Theorem~\ref{th:code} now give (i).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:precision}(a)]
+Use Lemma~\ref{lem:reserve} at $Y=D$ with $\mathcal P=\varnothing$.
+Put $y_i=D b_i/E(a_i)\ge D/(2AC)$. If $y_i\le2D$, choose the
+multiplier $s_i$ from the lemma. For $y_i>2D$, first divide $y_i$ by
+a power of two to put it in $(D,2D]$. Apply the lemma and multiply
+the result by the same power of two, permitted since $2\in\Pm$.
+In every case
+\[
+        1\le\frac{s_i}{y_i}\le1+\frac{H\max(2AC,1)}{D}.
+\]
+Set $z_i=s_i E(a_i)$. A divisibility $z_i\mid z_j$ forces
+$E(a_i)\mid E(a_j)$ by reading factors outside $\Pm$, hence $i=j$.
+Sorting gives the claimed result, as $AH\ll(\log D)^2$.
+\end{proof}
+
+\begin{remark}
+For this construction and $\mathcal P=\varnothing$, the uniform
+interval length in the lemma cannot be made constant. Put
+$r=\floor{\log Y/(4\log\log Y)}$. All positive integers through $r$
+are supported on $\Pm$ since $r<A$. The tags $(1,u)$, $1\le u\le r$,
+therefore use distinct primes $p_u\le2Ar$ outside $\Pm$.
+Their product is at most $(2Ar)^r=Y^{1/2+o(1)}$. The Chinese
+remainder theorem gives an integer $v$ in $[Y/A,2Y/A]$ with
+$p_u\mid v+u$ for all $u$, so none of $v+1,\ldots,v+r$ can be used.
+This concerns this choice of multipliers. It is not a lower bound
+for the original placement problem.
+\end{remark}
+
+\subsection{Varying targets}\label{sec:variable}
+
+We need to apply Lemma~\ref{lem:reserve} at infinitely many scales and
+keep their outputs incomparable. Two further prime factors will record
+a range of scales, then a scale within that range.
+
+\begin{proof}[Proof of Theorem~\ref{th:precision}(b)]
+First consider the ratios $r_i=x_i/a_i$, tending to infinity.
+We will produce incomparable terms $z_i\ge x_i$ with
+\[
+                  z_i-x_i\ll a_i g(r_i)
+                       \qquad\text{for all large }i.
+\]
+Use integers $k$ starting at a sufficiently large $k_0=2^{2^{m_0}}$,
+and put $Y_k=\exp(2^{k+1})$. Assign an index $i$ to the unique $k$
+with $2^k\le\log r_i<2^{k+1}$, using $k_0$ for all smaller ratios.
+Thus $r_i<Y_k$. Group the $k$ by
+\[
+                s\le k<s^2,\qquad s=2^{2^m},\quad m\ge m_0.
+\]
+Choose one prime $q_m\in(2^m,2^{m+1}]$ per group. Start late
+enough that $\sum_m1/q_m<1/16$.
+For each $k$ choose a prime $p_k\asymp k\log k$, distinct from all $q_m$
+and from the other $p$ values in its own group, with
+\[
+                 \sum_{s\le k<s^2}\frac1{p_k}<1/16 .
+\]
+For example, take them successively in $(L k\log k,2L k\log k]$ with
+fixed large $L$. There are more than $2k$ primes in this interval,
+and at most two of the $q_m$ there. The reciprocal sum bound follows
+from $\sum_{s\le k<s^2}1/(k\log k)=O(1)$.
+
+At $Y_k$ take for $\mathcal P$ the set of \emph{all} $q$ values and
+just the $p$ values in the group containing $k$. The latter are
+$O(k^2\log k)<\log Y_k$. Up to $4Y_k$ there are $O(\log Y_k)$ markers,
+and above $\log Y_k$ only the dyadically spaced $q$ values occur.
+The lemma applies with one fixed $B$ for all $k$, if $m_0$ is large.
+Write $E_k,\Pm_k,A_k,H_k$ for the data it supplies.
+For an index assigned to $k$ in group $m$, set
+\[
+              y_i=\frac{x_i}{q_m p_k E_k(a_i)}<Y_k .
+\]
+It is at least one for all sufficiently large $i$ since
+$r_i\ge\exp(2^k)$ eventually and $q_m p_k A_k\ll k(\log k)^2 2^k$.
+Take $u_i\in\mathcal M(\Pm_k)$ between $y_i$ and $y_i+H_k$, using
+$u_i=1$ if $y_i<1$. Use
+\[
+                  z_i=q_m p_k E_k(a_i)u_i.
+\]
+Divisibility first forces equality of group indices by the $q$ factors.
+Within a group the $p$ factors force equality of $k$. We can now read
+the factors outside $\Pm_k$ and cancel the markers, obtaining
+divisibility of the original inputs. Thus the $z_i$ are incomparable.
+For large $i$ we have
+\[
+      0\le z_i-x_i\le2 q_m p_k A_k H_k a_i
+          \ll a_i k(\log k)^2 2^{2k}\ll a_i g(r_i),
+\]
+since $2^m\le(\log k)/\log 2$.
+
+Finally, $g(t)$ increases and $g(t)/t$ decreases for large $t$,
+by differentiation. Consequently $b g(x/b)$ is nondecreasing in
+each variable for large $x/b$. More explicitly, when both arguments
+increase we may increase $x$ first, then $b$, so the ratio stays
+large. Since $a_i\le C b_i$ and $g(t/C)\sim g(t)$, we get
+$a_i g(r_i)\ll_C b_i g(x_i/b_i)$. The resulting upper bound for
+$z_i$ is eventually nondecreasing and tends to infinity. Apply the
+sorting argument in Section~\ref{sec:square}.
+\end{proof}
+
+\section{One fixed supply of multipliers}\label{sec:fine}
+
+For Theorem~\ref{th:precision} the set of adjustment primes depends on
+the scale. If one wants a \emph{single} sparse prime set and one
+fixed encoding for all scales, the following complementary result gives
+a weaker subpower error. Put
+\[
+          \ellog(y)=\sqrt{\log y\;\log\log\log y}.
+\]
+
+The supply of pairwise coprime integers we use is due to McNew
+\cite[Theorem 2.2]{McNew}. For sufficiently large $H$ and $X\ge1$,
+the integers of $[X,X+H]$ contain a pairwise coprime set of size
+$\gg\sqrt H/\log H$, uniformly in $X$. It suffices to take integer
+endpoints here. We use the probabilistic method, as in \cite{McNew}.
+Our random choices say which primes can be used in a size adjustment.
+They leave the other primes available for encoding.
+
+\begin{lemma}\label{lem:fine}
+There is a set $\Pm$ satisfying \eqref{eq:support} such that for every
+$\eta>0$ and all sufficiently large real $y$, some
+$s\in\mathcal M(\Pm)$ satisfies
+\[
+                     y\le s\le y+\exp((2+\eta)\ellog(y)).
+\]
+\end{lemma}
+\begin{proof}
+Make independent prime selections. Include all primes up to a fixed
+large threshold, and each larger prime with probability
+\[
+            \rho(p)=\frac{1}{\log\log p\;(\log\log\log p)^2}.
+\]
+By the prime number theorem and partial summation,
+$\sum_p\rho(p)/p<\infty$, since at infinity the corresponding integral
+becomes $\int dv/(v(\log v)^2)$ for $v=\log\log t$. The selected
+reciprocal sum is therefore finite almost surely. On $(2^j,2^{j+1}]$
+there are $N_j\asymp2^j/j$ primes. The selected count has mean $o(N_j)$
+and variance at most $N_j$. The probabilities of deviations exceeding
+$N_j/j$ are summable. Thus almost surely the selected count is $o(N_j)$,
+which also proves the second part of \eqref{eq:support} by covering
+$(x,2x]$ with two such intervals.
+
+Fix $c>2$, let $X$ run through large integers and put
+\[
+          H=\ceil{\exp(c\ellog(X))},\qquad
+          z=\sqrt H/(\log H)^3.
+\]
+Use the coprime set in $[X,X+H]$ and discard any member divisible by
+a prime less than $z$. This deletes at most $z$ members. The remaining
+set has at least $\exp((c/2+o(1))\ellog(X))$ elements.
+For each such $n$ the probability it belongs to $\mathcal M(\Pm)$ is
+$\prod_{p\mid n}\rho(p)$. The function
+\[
+              \frac{-\log\rho(t)}{\log t}
+              =\frac{\log\log\log t + 2\log\log\log\log t}{\log t}
+\]
+is decreasing for sufficiently large real $t$, by differentiation.
+Since $\sum_{p\mid n}\log p\le\log(2X)$, the negative log probability
+is at most
+\[
+            \log(2X)\frac{-\log\rho(z)}{\log z}
+               = (2/c+o(1))\ellog(X).
+\]
+Here $\log z\sim(c/2)\ellog(X)$ and
+$\log\log\log z=\log\log\log X+O(1)$.
+
+The success events within each interval are independent by coprimality.
+Thus the probability that every candidate fails is at most
+\[
+               \exp\{-\exp((c/2-2/c+o(1))\ellog(X))\}.
+\]
+This is summable over $X$, since $c/2-2/c>0$ and
+$\ellog(X)/\log\log X\to\infty$. By Borel--Cantelli there are almost
+surely only finitely many failures. Intersect these probability-one
+events over rational $c>2$. Passing to $X=\ceil y$ and choosing
+$2<c<2+\eta$ absorbs the rounding. The same $\Pm$ works throughout.
+\end{proof}
+
+\begin{corollary}
+One fixed encoding $E$ and one fixed semigroup $\mathcal M(\Pm)$
+allow placement as in Theorem~\ref{th:precision}(a) with error at most
+$b_i\exp((2+o(1))\ellog(D))$, uniformly in $i$. The terms before sorting
+are $s_i E(a_i)$ with $s_i\in\mathcal M(\Pm)$.
+\end{corollary}
+\begin{proof}
+Fix $\Pm$ from the lemma. Use Theorem~\ref{th:code} with one index and
+cost 1, writing $E$ for the resulting injection and $C_1$ for its
+upper factor. Fix a primitive $a_i\le C b_i$. Set
+\[
+               y_i=D b_i/E(a_i)\ \ge D/(C C_1).
+\]
+Choose the least $s_i\ge y_i$ in $\mathcal M(\Pm)$ and form
+$z_i=s_i E(a_i)$. If $z_i\mid z_j$, then $E(a_i)\mid E(a_j)$
+by reading the factors outside $\Pm$. Consequently $a_i\mid a_j$.
+The multipliers themselves need satisfy no incomparability condition.
+
+For fixed $\eta>0$ the function $\exp((2+\eta)\ellog(y))/y$ is
+decreasing eventually, since $y\ellog'(y)=o(1)$. Hence for sufficiently
+large $D$ and every $i$,
+\[
+          0\le\frac{z_i}{b_i}-D
+            \le D\,\frac{\exp((2+\eta)\ellog(y_i))}{y_i}
+            \le C C_1\exp((2+\eta)\ellog(D/(C C_1))).
+\]
+The right side is $\le\exp((2+2\eta)\ellog(D))$ eventually.
+Sorting preserves these bounds. This proves the stated uniform rate.
+\end{proof}
+
+The power of $D$ in the additive error factor cannot be made negative
+in a theorem for all real $D$. At the first term, taking $D b_1$ a
+half-integer already requires an error factor at least $1/(2b_1)$.
+Neither argument addresses whether a bounded additive error factor
+suffices.
+
+\section{Scope and verification}
+
+The original growth question concerns a one-sided upper bound.
+Theorem~\ref{th:place} gives additional equivalent requirements and
+Theorem~\ref{th:precision} controls the width of all the placement
+intervals simultaneously. The criteria involving only input data are
+given in \cite{LP,Q}. The earlier enumeration proposal \cite{Enum}
+and the conclusions of Phal and Gemini for the gcd hypothesis
+\cite{PG} are prior work. Theorem~\ref{th:place} applies also to
+their conclusion, with $C=16384$.
+
+In Lean the namespace is \code{PrimitiveGrowth}. The two equivalences
+of Theorem~\ref{th:place} appear as \code{tight\_placement} and
+\code{asymptotic\_placement} with the common hypothesis on the numbers
+written as \code{Uniform (growthNumber b)} from \cite{Q}.
+The theorem \code{growth\_numbers\_iff} equates this to admissibility.
+The threshold for real $D$ is given by \code{place\_at\_scale}.
+The auxiliary \code{short\_intervals} is Lemma~\ref{lem:short}.
+The Lean files \code{Labels}, \code{Placement}, \code{Markers} and
+\code{Asymptotic} contain the elementary proofs. The file \code{Limits}
+gives the formulation with real limits in \code{limit\_placement}. Sections
+\ref{sec:gap}--\ref{sec:fine} have written proofs. In particular, the formal
+gap bound in Lemma~\ref{lem:short} is weaker than Theorem~\ref{th:gap}.
+
+
+OpenAI Codex developed the proofs and formalization in a session
+directed by the repository owner. Claude Fable was consulted for
+mathematical criticism. The proofs do not depend on finite experiments.
+
+\begin{thebibliography}{12}
+\setlength{\itemsep}{2pt}
+\bibitem{ESS}
+P.~Erd\H{o}s, A.~S\'ark\"ozy and E.~Szemer\'edi,
+\href{https://users.renyi.hu/~p_erdos/1970-09.pdf}{On divisibility
+properties of sequences of integers}, in \emph{Number Theory,
+Debrecen 1968}, Colloq. Math. Soc. J\'anos Bolyai \textbf{2} (1970),
+35--49. See pp.~37--38 and 41--42.
+\bibitem{E}
+P.~Erd\H{o}s,
+\href{https://users.renyi.hu/~p_erdos/1980-03.pdf#page=13}{A survey
+of problems in combinatorial number theory}, \emph{Ann. Discrete Math.}
+\textbf{6} (1980), 89--115, p.~101.
+\bibitem{EP}
+T.~F.~Bloom, \href{https://www.erdosproblems.com/892}{Erd\H{o}s
+Problem \#892}, accessed 12 December 2026 (UTC).
+\bibitem{LP}
+Codex research project,
+\href{https://github.com/z0lw/erdos-892-chain-rounding/blob/36d5d8d3e9ebb57ea9c4259008a1c8f88a086357/paper/main.pdf}
+{Simultaneous rounding on the divisibility order}, Theorems 1.1 and 1.2,
+December 2026.
+\bibitem{Enum}
+CGandGameEngineLearner project,
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7834}
+{Finite-prefix tests for problem 892},
+issue 7834 and \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/7835}
+{pull request 7835}, 3 December 2026.
+\bibitem{PG}
+S.~M.~Phal and Gemini,
+\href{https://github.com/shubhamphal/erdos-892/blob/60f362be1754a361c2bca8d6663a366afc58a92b/paper/erdos_892.pdf}
+{Primitive majorants of integer sequences without nontrivial greatest
+common divisors}, 1 December 2026, Lemma 4.3 and Theorems 1.1 and 5.2.
+\bibitem{Dusart}
+P.~Dusart,
+\href{https://arxiv.org/abs/1002.0442}{Estimates of some functions
+over primes without R.H.}, arXiv:1002.0442 (2010), Theorems 6.9--6.10.
+\bibitem{Q}
+Codex research project,
+\href{https://github.com/z0lw/erdos-892-chain-rounding/blob/36d5d8d3e9ebb57ea9c4259008a1c8f88a086357/paper/quadratic.pdf}
+{Finite quadratic tests for primitive sequences}, December 2026.
+\bibitem{MP}
+G.~Martin and C.~Pomerance,
+\href{https://arxiv.org/abs/1009.1014v2}{Primitive sets with large counting functions},
+\emph{Publ. Math. Debrecen} \textbf{79} (2011), 521--530, Section 2.
+\bibitem{McNew}
+N.~McNew, \href{https://arxiv.org/abs/1809.08355v2}
+{Primitive and geometric-progression-free sets without large gaps},
+\emph{Acta Arith.} \textbf{192} (2020), 95--104.
+Theorem numbers refer to arXiv:1809.08355v2.
+\bibitem{Tao}
+T.~Tao, \href{https://mathoverflow.net/a/436064}{Answer on primitive sequences
+with elements in every interval $[x,x+\sqrt x)$},
+MathOverflow, 7 December 2022.
+\end{thebibliography}
+\end{document}

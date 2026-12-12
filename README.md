@@ -1,6 +1,6 @@
 # Simultaneous rounding on the divisibility order
 
-[Linear programs (PDF)](paper/main.pdf) · [Convergence tests (PDF)](paper/walks.pdf) · [Quadratic tests (PDF)](paper/quadratic.pdf) · [Lean proof](docs/formal.md) · [Earlier work](docs/scope.md) · [日本語の概要](docs/overview-ja.md)
+[Linear programs (PDF)](paper/main.pdf) · [Convergence tests (PDF)](paper/walks.pdf) · [Quadratic tests (PDF)](paper/quadratic.pdf) · [Placement (PDF)](paper/placement.pdf) · [Lean proof](docs/formal.md) · [Earlier work](docs/scope.md) · [日本語の概要](docs/overview-ja.md)
 
 This repository gives proposed criteria for the growth and density questions in [Erdős problem 892](https://www.erdosproblems.com/892). A set of positive integers is *primitive* if no two different members divide one another.
 
@@ -60,6 +60,15 @@ The proof combines rounding on all order ideals, a squarefree encoding of the in
 
 Read the [main statement](lean/Erdos892/Statements.lean), [numerical definitions](lean/Erdos892/Numbers.lean) and [build instructions](docs/formal.md). With Lean and the pinned dependencies installed, run `make formal` to build the project and check the axiom lists.
 
+## Placing the terms in short intervals
+
+Suppose an increasing sequence $b_i$ passes the growth test. Both of the following properties are equivalent to passing it.
+
+- For every $\varepsilon>0$ and every sufficiently large real $D$, there is one primitive sequence with $Db_i\le c_i\le(1+\varepsilon)Db_i$ for every $i$.
+- For every increasing sequence of positive integers $x_i$ with $x_i/b_i\to\infty$, there is one primitive sequence satisfying $c_i\ge x_i$ for all $i$ and $c_i/x_i\to1$.
+
+[The placement paper](paper/placement.pdf) gives elementary proofs of both equivalences, formalized in Lean. Theorem 1.2 gives a stronger upper endpoint $(D+O((\log D)^2))b_i$ and a related estimate for varying targets. Theorem 3.1 constructs a primitive set with gaps at most $(\log x)^{1+o(1)}$. These quantitative improvements have written proofs. The common set in this gap estimate is independent of the input sequence.
+
 ## Reproduce the checks
 
 Use Python 3.10 or newer. The example programs depend only on the standard library. From the repository root run
@@ -72,16 +81,19 @@ python3 check/criteria.py compressed peaks 4 8 12 17 20
 python3 check/criteria.py ordinary growth 1 3 5 1000000 1000000000 --clip
 python3 check/walks.py growth 1 2 3 4 5 6 7 8 9 10 --rows
 python3 check/walks.py peaks 1 2 3 4 5
+python3 check/placement.py
 ```
 
-The first two optima are $1/3$ and $8/21$. The clipped growth optimum is $3/7$. The two walk maxima are $3$ and $21/8$. They are reciprocal to the corresponding chain optima without the cap $t\le1$. Each computation checks a rational feasible solution and a dual upper bound at the same value. The small simplex solver prioritizes transparency and is intended for small examples. The complexity statement in the paper uses polynomial-time rational linear programming.
+The first two optima are $1/3$ and $8/21$. The clipped growth optimum is $3/7$. The two walk maxima are $3$ and $21/8$. They are reciprocal to the corresponding chain optima without the cap $t\le1$. Each LP computation checks a rational feasible solution and a dual upper bound at the same value. The small simplex solver prioritizes transparency and is intended for small examples. The complexity statement in the paper uses polynomial-time rational linear programming.
+
+The [placement example](check/placement.py) starts with squarefree inputs and rational targets differing by just one third. The terms change order when sorted. The largest relative error after sorting is under 2.8%, within the guaranteed 25% for this choice of parameters.
 
 [The verification script](check/verify.py) also compares against exhaustive enumeration of small primitive sets, checks hand-countable compressed instances and tests the ordering and coverage argument with miniature prime cells. These are finite checks. They do not formally certify the infinite theorem.
 
-To build the PDFs using [Tectonic](https://tectonic-typesetting.github.io/), run `make paper`. This writes `main.pdf`, `walks.pdf` and `quadratic.pdf` to `build/` and leaves the checked-in PDFs untouched. The first build may fetch TeX resources. `make verify` and `make examples` run the commands above.
+To build the PDFs using [Tectonic](https://tectonic-typesetting.github.io/), run `make paper`. This writes `main.pdf`, `walks.pdf`, `quadratic.pdf` and `placement.pdf` to `build/` and leaves the checked-in PDFs untouched. The first build may fetch TeX resources. `make verify` and `make examples` run the commands above.
 
 ## Status and credit
 
-This is an AI-generated research manuscript by OpenAI Codex, directed by the repository owner. Claude Fable provided mathematical criticism. The paper has not undergone independent human peer review. The formal proof concerns the companion paper's criteria. The linear programming, compression and convergence theorems have written proofs with computational examples. There has been no external determination of priority or award.
+This is an AI-generated research manuscript by OpenAI Codex, directed by the repository owner. Claude Fable provided mathematical criticism. The paper has not undergone independent human peer review. The formal proof covers the quadratic criteria and the elementary placement results. The linear programming, compression and convergence theorems have written proofs with computational examples. There has been no external determination of priority or award.
 
 The [December 3 enumeration proposal](https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7834), [Phal and Gemini’s gcd theorem](https://github.com/shubhamphal/erdos-892) and [Davis’s project on prescribed density](https://github.com/1337isnot1337/solved-conjectures/tree/8203a4c98295bdfdff7b6b19ee3b616be6020de5/results/erdos-primitive-sequence) are prior work. The main new assertions concern uniform rounding at arbitrary densities, the general fractional criterion and the smaller rational test. The companion paper includes a separate quantitative comparison. See [the source comparison](docs/scope.md) for qualifications.

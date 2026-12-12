@@ -51,10 +51,19 @@ The index `l` in the code corresponds to a prefix of length $h=l+1$. Sequence in
 | [Horizon](../lean/Erdos892/Horizon.lean) | `cap_horizon` reduces the integer interval to the number of deadlines. |
 | [Comparison](../lean/Erdos892/Comparison.lean) | `finite_comparison` gives both bounds for the growth number times the least integer dilation. |
 | [Growth](../lean/Erdos892/Growth.lean) and [Density](../lean/Erdos892/Density.lean) | Both uniform and unbounded-subsequence criteria. In particular, failure forces the corresponding numbers to tend to zero. |
+| [Labels](../lean/Erdos892/Labels.lean) and [Placement](../lean/Erdos892/Placement.lean) | `dense_square_labels`, `place_at_scale`, `tight_placement`. A square times a squarefree code separates the label from the encoded input under divisibility. |
+| [Markers](../lean/Erdos892/Markers.lean) and [Asymptotic](../lean/Erdos892/Asymptotic.lean) | `short_intervals`, `common_labels`, `faster_obstruction`, `asymptotic_placement`. A single label set works for arbitrarily small relative errors. |
+| [Limits](../lean/Erdos892/Limits.lean) | `outgrows_iff`, `fits_iff`, `limit_placement` identify both integer conditions with real limits and state the equivalence with one-sided domination. |
 
 Except for `Quadratic` and the upstream module, these declarations are in the `PrimitiveGrowth` namespace. The growth statement even allows nonmonotone positive deadlines. For strictly increasing inputs, incomparable indices and pairwise distinct indices yield the two equivalent gcd conventions explained in the [scope note](scope.md). Both versions are available, as `gcd_case` and `gcd_distinct`. The single-output requirement on the set or sequence is explicit in each statement.
 
 `general` allows the strict bound with a natural-number scale. `strict_peaks` treats the open right endpoint, keeping the original normalization. The dyadic statements also allow the exponent zero. If the first inclusive cutoff is 1, positive density there forces 1 into the set. Primitivity then precludes positive density at unbounded cutoffs. The theorem remains an equivalence in that case.
+
+## Placement statements
+
+The first two sections of the [placement paper](../paper/placement.pdf) are covered by the Lean project. `tight_placement` also permits nondecreasing positive deadlines with repetitions. The error tolerance is fixed before choosing the scale. The explicit threshold in `place_at_scale` is $16384 C(2k)^6$, where $k$ is an integer at least 3 with $k\varepsilon\ge15$.
+
+The theorem `asymptotic_placement` uses two integer formulations of limits. For positive sequences, `Outgrows x b` says that $x_i/b_i$ eventually exceeds every fixed bound. The condition `Fits c x` requires $x_i\le c_i$ everywhere and $c_i/x_i\le1+1/m$ eventually for each positive integer $m$. The theorem `limit_placement` restates the equivalence using Mathlib’s `Tendsto`. The same sequence works for all tolerances. The formal gap bound in `short_intervals` is $131072(j+2)^3$ on dyadic block $j$ for $j\ge64$. The finer gap and placement rates in Sections 3–6 are written proofs.
 
 ## Prior proof and license
 

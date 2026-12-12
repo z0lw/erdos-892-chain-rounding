@@ -7,6 +7,7 @@ from random import Random
 
 from criteria import clip_growth, compressed, ordinary, profiles, require
 from walks import compare
+from placement import example as placement_example, grid, is_prime, place
 
 
 def primitive(values):
@@ -68,6 +69,25 @@ def check_clipping():
             require(initial/4 <= reduced <= initial, "growth comparison failed")
             require(clipped[-1] == (h, h), "wrong final quota")
     print("Clipped growth programs satisfy both comparison bounds.")
+
+
+def check_placement():
+    inputs, targets, (raw, result) = placement_example()
+    require(raw != result and primitive(result), "expected a nontrivial sorting example")
+    require(max(Q(z, t)-1 for z, t in zip(result, targets)) ==
+            Q(22699699199993, 815173632000007), "placement regression")
+    for k in (3, 4, 8, 30, 60):
+        for m in range(2*k, 2*k+14):
+            for y in (m*m*(2*k)**4, (m+1)**2*(2*k)**4-Q(1, 7)):
+                p, r = grid(y, k)
+                require(is_prime(p) and m < p <= 2*m and k < r <= 2*k,
+                        "square label structure")
+                require((p*r*r)**2 >= y and (r == k+1 or (p*(r-1)**2)**2 < y),
+                        "first eligible point")
+        tied = [max(inputs)*(2*k)**6]*len(inputs)
+        _, output = place(inputs, tied, k)
+        require(primitive(output), "overlapping placement windows")
+    print("Square labels give primitive placements including ties and a change of order.")
 
 
 def check_walks():
@@ -209,6 +229,7 @@ if __name__ == "__main__":
     check_ordinary()
     check_clipping()
     check_walks()
+    check_placement()
     check_cube()
     check_profiles()
     check_digits()
