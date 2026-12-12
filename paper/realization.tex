@@ -1,0 +1,231 @@
+\section{Realizing profile weights by integers}\label{sec:realization}
+
+We now work in the opposite direction. Fix $d_0\ge0$. The lower
+limit $b$ on $k$ can be taken as large as needed in terms of $d_0$,
+before seeing any weights. We shall build a finite set of candidate
+integers for each $\nu$. Candidates from different blocks will be
+incomparable, and the number in each class will be comparable to
+$W(\nu)$.
+
+\subsection{Reserving primes}
+In every cell of every sufficiently large range $\ell$, reserve
+$\floor{2^{-3\ell} N_v}$ primes. Write $\Pp$ for the union of the
+reserved primes. By \eqref{eq:pnt} and the small relative width of the
+cells,
+\[
+              \sum_{p\in\Pp}\frac1p
+                 \ll\sum_{\ell\ \mathrm{used}}2^{-3\ell}2^\ell.
+\]
+Start sufficiently late that this sum is less than $1/100$ and that
+all reserved primes exceed $7$. In each such cell distribute the
+reserved primes as evenly as possible among the pairs
+\[
+         (k,a),\qquad 2\le k\le\ell+2,\qquad
+                          0\le a\le 1000\cdot 2^k.
+\]
+Each pair receives at least $c2^{-4\ell}N_v$ primes for an absolute
+$c>0$. A prime has just one pair. Only unreserved primes will be
+used in tails from now on. The estimate \eqref{eq:tailcount} still
+holds for these tails, since the additional logarithmic error is
+$O(\sum_{j>k}2^j 2^{-3j})$.
+
+\begin{lemma}[Labels for the initial factors]\label{lem:labels}
+For all sufficiently large $b=b(d_0)$, in every block with $k\ge b$
+there is a set $\U_{k,h}$ of labels with the following properties.
+\begin{enumerate}[label=(\alph*)]
+\item Each label $u$ lies in $[2^{h-d_0},2^{h+1-d_0})$ and is
+coprime to $210$.
+\item Its representation is $u=tq$ with $t\le Y_k$ free of primes
+from $\Pp$ and $q\in\Pp$ of pair $(k,\Omega(t))$, where $\Omega$
+counts prime factors with multiplicity, $\Omega(1)=0$.
+\item Its block has between $L(k,h)/2$ and $L(k,h)$ labels,
+and their number is divisible by $R_h=\floor{2^{h/3}}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Put $V=2^h$, $z=h/S_k$, $T=\min(V^{1/4},Y_k)$.
+Consider the integers $t\le T$ coprime to $210$, free of primes from
+$\Pp$, with $\Omega(t)\le1000\cdot 2^k$.
+They have harmonic sum $\gg\log T$. Indeed the coprimality condition
+leaves $(\varphi(210)/210)\log T+O(1)$ by inclusion--exclusion.
+The reserved primes cost at most $(1+\log T)/100$. Finally
+\[
+ \sum_{t\le T}\frac{\Omega(t)}t
+ \le (1+\log T)\sum_{p\le T}\frac1{p-1}
+ \le (1+\log T)(2^k\log 2+O(1)).
+\]
+This bounds the cost of the last exclusion by division by $1000\cdot 2^k$.
+
+For each such $t$ we need $q$ in $[W,2W)$, $W=2^{h-d_0}/t$.
+Here $\logt W\ge 3h/4-d_0\ge h/2$ for large $b$.
+Every range $\ell$ met by this interval satisfies $\ell\ge k-1$,
+since $h\ge S_{k-1}$ and $S_{k-1}/2>S_{k-2}$.
+We take $b$ at least one larger than the starting index for reservations.
+Furthermore
+\[
+ 2^\ell\le 2\logt(h+1)
+            \le 2\big(2^k+\logt(1+z)\big).
+\]
+It follows that $2^{-4\ell}\gg 2^{-4k}/(1+z)$, using
+$(1+\log(1+z))^4\ll 1+z$. The required pair occurs in every full
+cell in the interval. Those cells contain $\gg W/h$ primes altogether.
+For instance, their union contains $[5W/4,7W/4]$ for large $b$, since
+the two boundary cells have relative widths tending uniformly to zero.
+Thus the number of choices for $q$ is
+$\gg W2^{-4k}/(h(1+z))$.
+
+There is no double counting since $q$ is the only reserved factor.
+Summing over $t$ gives at least a constant times
+\[
+     \frac{2^{h-d_0}2^{-4k}\log T}{h(1+z)}
+       \gg 2^{h-d_0}2^{-4k}(1+z)^{-2}
+\]
+labels. This exceeds $L(k,h)$ for sufficiently large $b$, uniformly
+in $h$. Also $L(k,h)\ge 2R_h$ there, since $h\ge S_{k-1}$
+and $1+z\le1+h$. Retain $R_h\floor{L(k,h)/R_h}$ labels.
+\end{proof}
+
+\subsection{The candidates and their order}
+For $\nu=(k,h,\rho)$, take every product $ur$ with $u\in\U_{k,h}$
+and $r$ an unreserved tail of profile $\rho$.
+Suppose $ur\mid u'r'$, writing $u=tq$, $u'=t'q'$.
+There is exactly one reserved prime in each product, so $q=q'$.
+Its pair determines $k$ and $\Omega(t)=\Omega(t')$.
+The primes of $t$ are below $Y_k$ (the endpoint is composite and
+cannot itself be a prime), whereas those of $r'$ are at least $Y_k$.
+Thus $t\mid t'$ and the equality of the two values of $\Omega$ forces
+$t=t'$. The labels coincide, their common dyadic interval determines $h$,
+and $r\mid r'$.
+
+In particular all representations are unique, and a proper comparison
+forces a strict increase of profiles in the same block with the same label.
+If $\mathcal C_\nu$ is the candidate set, then
+\begin{equation}\label{eq:candidates}
+ \card{\mathcal C_\nu}\asymp W(\nu),\qquad
+ 2^{s(\nu)-d_0}\le ur<2^{s(\nu)+2-d_0}.
+\end{equation}
+These follow from Lemma~\ref{lem:labels} and
+\eqref{eq:tailcount}--\eqref{eq:tailsize}.
+In particular, by counting distinct integers,
+\begin{equation}\label{eq:totalmass}
+             \sum_{\substack{k\ge b\\s(\nu)\le H}}W(\nu)\ll 2^H.
+\end{equation}
+This estimate precedes any selection by $g$.
+
+\subsection{An order-reversing number in the unit interval}
+Within each block let $z_\rho$ be the maximum sum of $g$ on a chain
+ending at $\rho$. There are finitely many predecessors, so the
+maximum exists. The intervals
+\[
+               I_\rho=[z_\rho-g(k,h,\rho),z_\rho)
+\]
+are subsets of $[0,1]$. For $\rho<\sigma$ we have
+$z_\rho\le z_\sigma-g(k,h,\sigma)$.
+
+Give the labels of the block digits $0,\ldots,R_h-1$ in equal numbers.
+After this first digit give each range $j>k$ one digit of radix
+\[
+                    P_j=\floor{Y_{j-1}^{\,1/3}}.
+\]
+For a cell $v$ with $N'_v$ unreserved primes assign them, in increasing
+order, the numbers $(i-1/2)/N'_v$ for $1\le i\le N'_v$.
+Let $U_j$ be the smallest assigned number among all prime factors of
+the tail in range $j$, with value $1$ if the range is empty.
+Put $\delta_j=2^{-j/8}$. The digit in this range is
+\begin{equation}\label{eq:digit}
+ D_j=\min\left(P_j-1,
+       \left\lfloor\frac{P_j}{1-\delta_j}
+           \left(1-(1-U_j)^{\lambda_j}\right)\right\rfloor\right).
+\end{equation}
+For first digit $D_*$ define
+\[
+             Z(ur)=\frac{D_*}{R_h}
+                    +\sum_{j>k}\frac{D_j}{R_h\prod_{i=k+1}^{j} P_i}.
+\]
+We use the value of the series, allowing the endpoint $1$.
+After the last occupied range all digits are maximal.
+Under divisibility between candidates the first digit stays fixed,
+and each $U_j$, hence each $D_j$, can only decrease.
+Select $ur$ precisely when $Z(ur)\in I_\rho$.
+Two properly comparable candidates cannot both be selected, because
+the intervals move strictly past every point of the preceding interval.
+Thus the selected set $B$ is primitive.
+
+\begin{lemma}\label{lem:digit}
+Under the uniform distribution on $\mathcal C_\nu$, the first digit and
+digits in different ranges are independent. For $k<j<J$ every possible
+digit in range $j$ has probability at least
+\[
+                   (1-O(2^{-j/8}))/P_j .
+\]
+\end{lemma}
+\begin{proof}
+Uniformity is a product over the label and all the subsets in the
+different cells, by uniqueness of representation. Put $m=m_j$.
+First replace the assigned numbers in the range by $m$ independent
+continuous uniforms. If $U$ is their minimum, the random variable
+$y=1-(1-U)^{\lambda_j}$ has density
+\[
+          \frac{m}{\lambda_j}(1-y)^{m/\lambda_j-1}\quad(0<y<1).
+\]
+On $[0,1-\delta_j]$ this is at least $1-O(j2^{-j/4})$,
+since $|m/\lambda_j-1|\le e_j/\lambda_j=O(2^{-j/4})$.
+Each digit receives at least an interval of length
+$(1-\delta_j)/P_j$ there.
+
+For the comparison, round each continuous sample to the midpoint of
+its equal cell subdivision into $N'_v$ pieces. In each prime cell
+this gives uniform sampling with replacement. Conditioning on the
+absence of collisions within each cell gives exactly the required
+subsets after order is forgotten. The probability of any such collision
+is $O(m^2/\min_v N'_v)$, where the minimum here is over this range.
+Even if the minimizing sample changes, the minimum moves by at most
+$1/(2\min_v N'_v)$ because this bounds every sample's displacement.
+For a fixed digit, the comparison with the continuous minimum can change
+at either of at most two boundary values of $U$. The rounding contributes
+$O(m/\min_v N'_v)$ by a union bound on the samples near those values.
+As $m\le 2^j$ and $N'_v\gg Y_{j-1}^{9/10}$, both errors together are
+$o(2^{-j/8}/P_j)$.
+\end{proof}
+
+\subsection{Cumulative error}
+\begin{proof}[Proof of Proposition~\ref{prop:real}]
+For a profile ending in range $J$, retain just the first digit and
+the digits with $k<j<J$. These give a uniform grid of mesh
+\[
+           \Delta_\nu=\left(R_h\prod_{k<j<J}P_j\right)^{-1}.
+\]
+Each prescribed string has probability at least $c\Delta_\nu$ with
+$c>0$ independent of the profile, by Lemma~\ref{lem:digit} and
+$\sum_{j>b}2^{-j/8}<\infty$, starting where all lower bounds are
+positive. The remaining digits put the actual value in the
+\emph{closed} grid cell so specified. The grid cells wholly contained
+in the half-open interval $I_\rho$ have total length at least
+$g(\nu)-2\Delta_\nu$, including the possibility of a value on the
+right endpoint. Hence
+\begin{equation}\label{eq:retained}
+       \card{B\cap\mathcal C_\nu}\gg
+                      W(\nu)\max(0,g(\nu)-2\Delta_\nu).
+\end{equation}
+
+Uniformly in $\nu$ we have
+\begin{equation}\label{eq:mesh}
+                  \Delta_\nu\ll (1+s(\nu))^{-3}.
+\end{equation}
+Indeed $s(\nu)\le h+2^{J+1}S_J$. The factor $R_h$ dominates
+$(1+h)^3$ and also $(2^{k+2}S_{k+1})^3$ for large $k$, since
+$h\ge S_{k-1}$. This suffices for $J\le k+1$. When $J>k+1$,
+$P_{J-1}=\floor{2^{S_{J-2}/3}}$ dominates $(2^{J+1}S_J)^3$
+since $S_J=S_{J-2}^4$. This proves \eqref{eq:mesh}.
+
+Split the sum over $s(\nu)\le H$ at $H/2$ and use
+\eqref{eq:totalmass}. We obtain
+\[
+ \sum_{\substack{k\ge b\\s(\nu)\le H}}W(\nu)\Delta_\nu
+        \ll 2^{H/2}+\frac{2^H}{(1+H)^3}
+        \ll \frac{2^H}{1+H}.
+\]
+Summing \eqref{eq:retained} and using the upper size bound in
+\eqref{eq:candidates} proves the assertion. Coprimality to $210$
+holds for the label and for the tail separately.
+\end{proof}

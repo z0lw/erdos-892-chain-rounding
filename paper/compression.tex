@@ -1,0 +1,167 @@
+\section{From a chain packing to profiles}\label{sec:compression}
+
+\subsection{Prime counts}
+A prime $p$ belongs to range $j$ if $Y_{j-1}\le p<Y_j$, and to
+cell $v=(j,a,u)$ if
+\[
+                   s_v\le \logt p<s_v+1/M_j.
+\]
+Small primes below the ranges being used will be included in the initial
+factor. Write $\Pp_v$ for the primes in a cell and $N_v$ for their number.
+We use the standard estimates
+\[
+ \pi(y)=\frac{y}{\log y}+O\left(\frac{y}{\log^2 y}\right),\qquad
+ \sum_{p\le y}\frac1p=\log\log y+O(1)
+ \quad(y\ge3)
+\]
+as in \cite[Theorems 6.9--6.10]{Dusart}. Uniformly as $j\to\infty$,
+\begin{equation}\label{eq:pnt}
+ \sum_{Y_{j-1}\le p<Y_j}\frac1p=\lambda_j+O(1),\qquad
+ N_v=w_v(1+O(2^{-2j})),\qquad N_v\ge Y_{j-1}^{\,9/10}.
+\end{equation}
+Indeed $\log(S_j/S_{j-1})=2^{j-1}\log 2$. For the second estimate,
+subtract the prime counts at $2^{s_v+1/M_j}$ and $2^{s_v}$.
+The main term is $2^{s_v}/(a M_j)$ with relative error
+$O(1/M_j+M_j/a)$, including the errors from the endpoints.
+Also $2^{u/M_j}=(1+c_j/M_j)^u(1+O(1/M_j))$ by Taylor's formula.
+Here $a\ge S_{j-1}$ grows faster than any fixed power of $M_j$.
+
+A tail belonging to $(k,h,\rho)$ is a squarefree integer $r$ whose
+prime factors all have range index $>k$, with precisely $r_v$ primes
+in each cell $v$. The empty profile gives $r=1$. For all sufficiently
+large $k$, every allowed profile occurs. The number of its tails satisfies
+\begin{equation}\label{eq:tailcount}
+ \prod_v {N_v\choose r_v}\asymp
+                  \prod_v\frac{w_v^{r_v}}{r_v!}.
+\end{equation}
+Indeed, using $m_j\le 2^j$, the absolute logarithmic error is at most
+a constant times
+$\sum_{j>k}(2^j2^{-2j}+2^{2j}Y_{j-1}^{-9/10})$,
+by expanding the falling factorial. Also
+\begin{equation}\label{eq:tailsize}
+ 0\le \logt r-\sum_v r_v s_v
+             \le\sum_{j>k}2^j/M_j=2^{-k}.
+\end{equation}
+
+\subsection{Controlling exceptions}
+Let $\omega_j(n)$ count the distinct prime factors of $n$ in range $j$.
+The next estimate concerns ordinary counts of integers and is uniform
+in the location of the cutoff relative to the range.
+
+\begin{lemma}\label{lem:deviate}
+Among $1\le n\le Z$, at most $O(Z2^{-16j})$ have a repeated prime
+factor in range $j$ or satisfy $\omega_j(n)>\lambda_j+e_j$.
+If $Z\ge Y_j$, at most $O(Z2^{-16j})$ satisfy
+$\omega_j(n)<\lambda_j-e_j$.
+\end{lemma}
+\begin{proof}
+The repetition bound follows from $\sum_{p\ge Y_{j-1}}p^{-2}$.
+For the upper tail, with $\mu$ the sum of the prime reciprocals in the
+range and $t>0$, expansion gives
+\[
+ \sum_{n\le Z}\exp(t\omega_j(n))
+ \le Z\prod_{Y_{j-1}\le p<Y_j}\left(1+\frac{e^t-1}{p}\right)
+ \le Z\exp(\mu(e^t-1)).
+\]
+Taking $t=e_j/(4\lambda_j)$, using $\mu=\lambda_j+O(1)$
+and $e^t\le 1+t+t^2$ for small positive $t$, gives an exceptional
+proportion $O(\exp(-c2^{j/2}))$ for some $c>0$.
+
+For the lower tail use the even moment $s=80$ and keep only primes in the
+range up to $Y_j^{1/(2s)}$. For large $j$ we have $S_{j-1}>2s$, so the truncation lies
+inside the range. This removes $O_s(1)$ from $\mu$, so the
+truncated count differs from its new reciprocal sum by at least $e_j/2$
+on the lower tail for large $j$. Its centered $s$-th moment, summed over
+$n\le Z$, is
+\[
+                O_s\left(Z(1+\mu)^{s/2}+Y_j^{1/2}\right).
+\]
+To see this, replace the divisibility indicators by independent Bernoulli
+variables of respective means $1/p$. For each ordered $s$-tuple of
+primes, expanding the centered factors incurs $O_s(1)$ total error
+after summation over $n$, since counting multiples of any product of
+the distinct primes has rounding error at most one. There are at most
+$Y_j^{1/2}$ tuples. In the independent moment, a prime occurring once
+gives zero, and every centered moment of order at least two has absolute
+value at most $1/p$. Grouping equal positions gives the stated bound.
+Divide by $(e_j/2)^s$ and use $Z\ge Y_j$.
+The resulting proportion is $O_s(2^{-sj/4})$, as required.
+\end{proof}
+
+\subsection{The initial factor}
+Fix a sufficiently large integer $b$. Ignore integers with all prime
+factors below $Y_b$. Their number up to $x$ is $O_b(\sqrt x)$, by
+summing the weights $(x/n)^{1/2}$ over this fixed smooth population.
+
+For every remaining integer $n$, let $J>b$ be the highest occupied
+range. For $b\le j\le J$ declare a range exceptional if it contains
+a repeated factor, if $\omega_j(n)>2^j$, or if
+$j<J$ and $|\omega_j(n)-\lambda_j|>e_j$. Take $j$ to be the last
+exceptional range, using $j=b$ if there is none, and put
+\[
+        k=\min(j+1,J),\qquad
+        d=\prod_{p<Y_k}p^{v_p(n)},\qquad r=n/d,\qquad
+        h=\floor{\logt d}.
+\]
+Range $k$ is occupied. In fact it is either the last occupied range
+or a nonexceptional interior range, with $\lambda_k-e_k>0$.
+Thus $h\ge S_{k-1}$. The remaining $r$ is a tail satisfying
+\eqref{eq:regular}. This assigns $n$ to one block and one profile.
+For a block $(k,h)$ let $\D_{k,h}$ be the set of all $d$ that can arise
+in it.
+
+\begin{lemma}\label{lem:heads}
+Uniformly in the blocks,
+$\card{\D_{k,h}}\ll_b L(k,h)$.
+\end{lemma}
+\begin{proof}
+Put $V=2^h$ and $z=h/S_k$. Each such $d$ belongs to $[V,2V)$ and
+has all its prime factors below $Y_k$. For $k>b+1$ the factor $d$ records an
+exception in range $k-1$ or an upper exception or repetition in
+range $k$. All prime factors in the range in question are retained
+in $d$. Since $2V\ge Y_{k-1}$, Lemma~\ref{lem:deviate} yields
+\[
+                       \card{\D_{k,h}}\ll_b V2^{-16k}.
+\]
+Here the last range cannot have a lower exception, and $2^k$ exceeds
+$\lambda_k+e_k$ for large $k$. For $k\le b+1$ the same bound holds
+on increasing the constant. This proves the lemma for $z\le 2^{2k}$.
+
+For larger $z$, put $\sigma=1-1/S_k$. The smoothness of $d$ gives
+\[
+ \card{\D_{k,h}}\le (2V)^\sigma
+             \prod_{p<Y_k}(1-p^{-\sigma})^{-1}
+            \le 2V\exp\{O(2^k)-(\log 2)z\}.
+\]
+Indeed $p^{-\sigma}\le2/p$ for these primes and the logarithm of the
+product is $O(1+\sum_{p<Y_k}1/p)=O(2^k)$. Since $z>2^{2k}$ the
+exponential factor is $O(2^{-7k}(1+z)^{-2})$.
+\end{proof}
+
+\subsection{Averaging without increasing chain sums}
+\begin{proof}[Proof of Proposition~\ref{prop:compress}]
+For each nonempty $\D_{k,h}$, choose $d$ uniformly in this set.
+Independently choose uniform permutations of the primes in each
+cell used by the profile, taking the first $r_v$ in each to form $r$.
+Set $g(k,h,\rho)$ equal to the expectation of $f(dr)$ times the
+indicator that $dr$ was assigned to this block with this decomposition.
+Use zero for an empty $\D_{k,h}$.
+
+On any finite chain of profiles in a block, make the same choices of $d$
+and permutations throughout. Initial segments are nested and each
+strict step adds a prime. The integers $dr$ form a strict divisibility
+chain. The indicators can only lower its weight, so taking expectations
+gives the required chain bound.
+
+Each input $n=dr\le2^H$ in this class has $s(\nu)\le H$
+by \eqref{eq:tailsize}. The total assigned weight of the entire class,
+including any inputs beyond this cutoff, is exactly
+\[
+  \card{\D_{k,h}}\left(\prod_v{N_v\choose r_v}\right)g(\nu)
+              \ll_b W(\nu)g(\nu)
+\]
+by Lemma~\ref{lem:heads} and \eqref{eq:tailcount}.
+Summing over the indicated indices, and absorbing the ignored
+$O_b(2^{H/2})$ integers into the first term of \eqref{eq:profile},
+proves the assertion.
+\end{proof}

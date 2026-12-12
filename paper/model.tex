@@ -1,0 +1,129 @@
+\section{A smaller test with rational data}\label{sec:model}
+We give all the data for a test in terms of sizes and counts. They do not
+require a prime table. The large exponents below make the bounds uniform.
+Section~\ref{sec:finish} proves its equivalence to the first test.
+We write $\log$ for the natural logarithm and $\logt$ for logarithm to
+base two.
+
+\subsection{Indices and weights}
+For $j\ge 1$ put
+\[
+ S_j=2^{2^j},\qquad Y_j=2^{S_j},\qquad M_j=2^{2j},\qquad
+ c_j=\sum_{r=1}^{4j}\frac{1}{r2^r},\quad
+ \lambda_j=2^{j-1}c_j,\quad e_j=2^{\ceil{3j/4}} .
+\]
+Thus $0<\log 2-c_j\le 2^{-4j}$.
+A cell $v=(j,a,u)$ has integer indices $j\ge2$,
+$S_{j-1}\le a<S_j$, $0\le u<M_j$.
+Its location and mass are
+\begin{equation}\label{eq:cell}
+ s_v=a+\frac{u}{M_j},\qquad
+ w_v=\frac{2^a}{a M_j}\left(1+\frac{c_j}{M_j}\right)^u.
+\end{equation}
+A \emph{block} has indices $k\ge2$ and $h\ge S_{k-1}$, both integers.
+Its mass is
+\begin{equation}\label{eq:seed}
+ L(k,h)=2^h\,2^{-7k}(1+h/S_k)^{-2}.
+\end{equation}
+
+A \emph{profile} $\rho$ in this block is a finitely supported vector
+of nonnegative integers $(r_v)_{j>k}$. Write $m_j=\sum_{v=(j,a,u)}r_v$,
+and let $J$ be the last index with $m_J>0$, taking $J=k$ for the empty
+profile. The restrictions are
+\begin{equation}\label{eq:regular}
+ m_j\le 2^j\quad(j>k),\qquad
+ |m_j-\lambda_j|\le e_j\quad(k<j<J).
+\end{equation}
+In particular the last occupied range need not have a typical count.
+Order profiles coordinatewise within each block, leaving separate blocks
+incomparable. We use $\rho<\sigma$ for comparison with inequality in
+at least one coordinate. Write $\nu=(k,h,\rho)$ and set
+\begin{equation}\label{eq:mass}
+ s(\nu)=h+\sum_v r_v s_v,\qquad
+ W(\nu)=L(k,h)\prod_v\frac{w_v^{r_v}}{r_v!}.
+\end{equation}
+All these numbers are rational. For small range indices they are
+simply formal data. We will compare $w_v$ with an actual prime count
+only for sufficiently large indices.
+
+Let $g(\nu)\ge0$ have sum at most one on each finite chain of profiles
+within a block. For integers $H\ge0$ and $b\ge2$ write
+\begin{equation}\label{eq:profile}
+ Q_b(g,H)=\frac{2^H}{1+H}
+       +\sum_{\substack{k\ge b\\s(\nu)\le H}} W(\nu)g(\nu).
+\end{equation}
+The first term provides a fixed allowance at the scale of the primes.
+
+\subsection{The test}
+Set $H_i=\lceil\logt x_i\rceil$. Keep just the indices with $s(\nu)\le H_l$.
+Maximize $t\in[0,1]$ subject to the chain constraints on $g$ and
+\begin{equation}\label{eq:profilequot}
+                 Q_2(g,H_i)\ge t q_i\qquad(i\le l).
+\end{equation}
+As in \eqref{eq:chainlp}, one extra variable per index, with inequalities
+on all strictly comparable pairs of allowed profiles in the same block,
+enforces all the chain constraints. Intermediate vectors that fail
+\eqref{eq:regular} need not be included. Denote the optimum
+by $U_l(x,q)$. The condition replacing $\inf_l T_l>0$ is $\inf_l U_l>0$.
+In fact, we shall prove the stronger finite comparison
+\begin{equation}\label{eq:finite}
+             T_l(x,q)\asymp U_l(x,q)
+\end{equation}
+with absolute implicit constants, uniformly in $l$, the cutoffs and
+all positive quotas. The two numerical optima need not be equal.
+
+\begin{proposition}\label{prop:complexity}
+Through height $H$ the rational program has $\exp(O((\log(H+2))^2))$
+indices and arithmetic data of bit size polynomial in $H+2$ per index.
+After retaining only the largest quota at each repeated height, it admits
+a bit complexity bound $\exp(O((\log(H+2))^2))$ for the quotas in
+Theorem~\ref{th:criterion}, in addition to reading and grouping the input.
+\end{proposition}
+\begin{proof}
+There are at most $(H+1)^2$ blocks. For any occupied range we have
+$S_{j-1}\le H$, whence $2^j\le 2\logt H$ for $H\ge2$.
+Only $O((H+1)(1+\log(H+2))^2)$ cells need be considered, as the
+intervals of allowed $a$ are disjoint and $M_j=(2^j)^2$.
+Each profile is a multiset of at most $\sum_{j\le J}2^j=O(\log(H+2))$
+cells. Listing all such multisets, filtering, and comparing pairs respects
+the stated bound. For the empty profile the restriction $S_{k-1}\le H$
+controls $k$ in the same way. All integer powers, factorials and rational
+sums in the formulas can therefore be formed with polynomially many bits
+per entry. The quotas have $O(H+1)$ bits. The usual polynomial bit
+complexity of rational linear programming \cite{Schrijver} finishes
+the proof. The size bound is quasipolynomial in the bit length of the
+largest cutoff.
+\end{proof}
+
+For the domination question one can also replace $b_i$ by
+$\min(b_i,i^2)$ in the first test or the smaller test. Indeed
+$\pi(i^2)\gg i$ for $i\ge2$. Average feasible weights for the original
+first test with the indicator of the primes, adjusting an initial
+coordinate as in Section~\ref{sec:main}. Conversely the new cutoffs are
+no larger. Thus for a prefix of length $l$ the smaller test can take
+$H=O(\log(l+2))$ irrespective of the sizes of the supplied $b_i$.
+
+\subsection{The two comparisons}
+We prove the next two assertions. All implicit constants in them may
+depend on the displayed fixed parameters, and are independent of the
+weights and the cutoff.
+\begin{proposition}[Compression]\label{prop:compress}
+For each sufficiently large fixed $b$ and any $f$ satisfying \eqref{eq:pack},
+there exist weights $g$ as above with
+\[
+                 F(2^H)\ll_b Q_b(g,H) \qquad(H\ge0).
+\]
+\end{proposition}
+\begin{proposition}[Realization]\label{prop:real}
+Fix an integer $d_0\ge0$. For all sufficiently large fixed $b$ depending
+on $d_0$, any such weights $g$ give a primitive set $B$ of integers
+coprime to $210$ with
+\[
+ Q_b(g,H)\ll_{b,d_0}
+      \frac{2^H}{1+H}+B(2^{H+2-d_0})
+       \qquad(H\ge0).
+\]
+\end{proposition}
+In particular the cost of reducing the size of the output by any fixed
+factor can be absorbed in the comparison constants. The additive term
+will be supplied by a separate copy of the primes.

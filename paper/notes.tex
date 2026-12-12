@@ -1,0 +1,100 @@
+\section{Scope, related work and provenance}\label{sec:notes}
+The gains claimed here are the two uniform rounding statements,
+the resulting fractional test for general domination, and the rational
+test with many fewer variables for both questions. The constants of
+comparison are very large. We make no claim about their optimal values
+or about an asymptotic formula for the maxima of finite programs.
+
+The distinction between these results and an unrestricted classification
+by finite conditions matters. The report \cite{EPAD} gives compactness
+reductions. The proposal \cite{CG} already gives explicit necessary and
+sufficient tests by inclusion--exclusion over divisibility conflicts at
+every finite prefix. We make no claim to the first abstract equivalence.
+The new assertion behind \eqref{eq:chainlp}--\eqref{eq:quota} is the
+uniform conversion from a fractional solution to a single set, regardless
+of how small the densities are. The test \eqref{eq:profilequot} also
+removes the individual divisibility constraints and the individual variables
+indexed by candidate elements.
+
+The prescribed-density argument in \cite{Davis} converts a fixed
+positive density into a bounded number of ranks and uses prime labels.
+Its analytic results for regularly spaced cutoffs address finer questions
+than a finite-program test. For context, the construction in \cite{ESS}
+also controls counts of prime factors over many ranges. The methods of
+\cite{Phal} include prime labels to combine primitive sets, starting from
+a gcd hypothesis. Our labels record the last irregular range and the
+number of factors in a small multiplier. The other digits use variation
+\emph{within} each prime-count profile and are compared on all chains
+simultaneously.
+
+\paragraph{Provenance.}
+The argument was developed by OpenAI Codex in a research session directed
+by the repository owner. Claude Fable was consulted for mathematical
+criticism, including attempts to find counterexamples. The proof and
+choice of method are the responsibility of the originating project.
+This is a research manuscript, without a claim of external peer review
+or of prize recognition. The mathematical argument does not depend on
+finite experiments. The accompanying repository distinguishes executable
+checks from formal theorems and records the exact scope of each.
+
+\clearpage
+\begin{thebibliography}{10}
+\bibitem{ESS}
+P.~Erd\H{o}s, A.~S\'ark\"ozy and E.~Szemer\'edi,
+\href{https://users.renyi.hu/~p_erdos/1970-09.pdf}{On divisibility
+properties of sequences of integers}, in \emph{Number Theory,
+Debrecen 1968}, Colloq. Math. Soc. J\'anos Bolyai \textbf{2} (1970),
+35--49. See pp.~37--38 and 41--42.
+
+\bibitem{E80}
+P.~Erd\H{o}s,
+\href{https://users.renyi.hu/~p_erdos/1980-03.pdf#page=13}{A survey
+of problems in combinatorial number theory}, \emph{Ann. Discrete Math.}
+\textbf{6} (1980), 89--115, p.~101.
+
+\bibitem{EP}
+T.~F.~Bloom, \href{https://www.erdosproblems.com/892}{Erd\H{o}s
+Problem \#892}, accessed 12 December 2026 (UTC).
+
+\bibitem{EPAD}
+Erd\H{o}s Problem a Day,
+\href{https://erdosproblemaday.com/report/892}{Primitive sequence
+domination, working report for problem 892}, 28 July 2026.
+
+\bibitem{CG}
+CGandGameEngineLearner project,
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7834}
+{Finite-prefix tests for problem 892},
+issue 7834 and \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/7835}
+{pull request 7835}, 3 December 2026.
+
+\bibitem{Davis}
+C.~Davis's project with OpenAI Codex,
+\href{https://github.com/1337isnot1337/solved-conjectures/tree/8203a4c98295bdfdff7b6b19ee3b616be6020de5/results/erdos-primitive-sequence}
+{Erd\H{o}s's primitive sets at prescribed scales},
+especially \href{https://github.com/1337isnot1337/solved-conjectures/blob/8203a4c98295bdfdff7b6b19ee3b616be6020de5/results/erdos-primitive-sequence/transport.md}
+{When can a primitive set be dense at prescribed scales?},
+12 December 2026.
+
+\bibitem{Phal}
+S.~M.~Phal and Gemini,
+\href{https://github.com/shubhamphal/erdos-892/blob/60f362be1754a361c2bca8d6663a366afc58a92b/paper/erdos_892.pdf}
+{Primitive majorants of integer sequences without nontrivial greatest
+common divisors}, Theorem~1.1, with
+\href{https://github.com/shubhamphal/erdos-892/tree/60f362be1754a361c2bca8d6663a366afc58a92b}
+{Lean sources}, 1 December 2026.
+
+\bibitem{Stanley}
+R.~P.~Stanley,
+\href{https://math.mit.edu/~rstan/pubs/pubfiles/66.pdf}{Two poset
+polytopes}, \emph{Discrete Comput. Geom.} \textbf{1} (1986), 9--23.
+
+\bibitem{Dusart}
+P.~Dusart,
+\href{https://arxiv.org/abs/1002.0442}{Estimates of some functions
+over primes without R.H.}, arXiv:1002.0442 (2010), Theorems 6.9--6.10.
+
+\bibitem{Schrijver}
+A.~Schrijver, \emph{Theory of Linear and Integer Programming},
+Wiley, 1986, Chapter~13.
+\end{thebibliography}

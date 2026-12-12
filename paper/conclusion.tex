@@ -1,0 +1,113 @@
+\section{Passing back to the original cutoffs}\label{sec:finish}
+
+\begin{proof}[Proof of Theorem~\ref{th:round}]
+Fix $D\ge1$ and choose an integer $d_0$ with $2^{d_0}\ge 40D$.
+Choose $b$ large enough for both comparison propositions. Apply
+Proposition~\ref{prop:compress} to $f$, then
+Proposition~\ref{prop:real} to the resulting $g$. Put
+\[
+             B_0=5 B\ \cup\ \{7p:p\text{ prime},\ p>7\}.
+\]
+This is primitive. The first part is divisible by $5$ and free of $7$,
+and the second part is divisible by $7$ and free of $5$.
+Both parts are coprime to $6$. At $H=\ceil{\logt(Dx)}$ we have
+$5\cdot 2^{H+2-d_0}\le x$, and
+$2^H/(1+H)\ll_D x/\log(2x)$ for $x\ge2$.
+The prime number theorem gives
+\begin{equation}\label{eq:core}
+             B_0(x)\ge c_D' F(Dx)\qquad(x\ge x_0)
+\end{equation}
+with $x_0$ an absolute integer at least $2$ and $c_D'>0$.
+Adjoining $2$ preserves primitivity since all elements are odd and
+exceed $2$. This handles $2\le x<x_0$ on decreasing the constant,
+as $F(Dx)\le Dx$.
+
+For (b) take the set in \eqref{eq:core} for $D=1$, before adjoining
+$2$. Choose an integer $m\ge1$ with $m c'_1\ge K$ and use
+\[
+               A=\bigcup_{i=0}^{m-1}2^i3^{m-1-i} B_0.
+\]
+The two valuations force equal indices in any divisibility comparison.
+Thus $A$ is primitive and $A(3^{m-1}x_0x)\ge m B_0(x_0x)\ge K F(x)$
+for all $x\ge1$.
+\end{proof}
+
+For use with the fixed starting index $2$ of the rational test,
+we record a finite change of the initial ranges.
+
+\begin{lemma}\label{lem:start}
+For each fixed $b\ge2$ and each $g$ on the blocks $k\ge2$, there are
+weights $g'$ on $k\ge b$ satisfying the chain constraints and
+\[
+               Q_2(g,H)\ll_b Q_b(g',H+S_{b-1})
+                         \qquad(H\ge0).
+\]
+\end{lemma}
+\begin{proof}
+Keep the weights for $k\ge b$ as one family. For $2\le k<b$, fix $k$
+and a choice of all the counts in ranges $k<j\le b$. There are only
+finitely many such choices in total by \eqref{eq:regular}. Strip off
+those coordinates. For each $h$, transfer the weights for that choice
+to block $(b,h+S_{b-1})$, filling unused profiles with zero.
+The stripped profile is allowed, since every remaining interior range
+was already interior. On any chain of nonzero transferred weights,
+restoring the fixed coordinates gives a chain in the original block.
+The transfer for this choice therefore obeys the chain constraints.
+The new cost is at most the old cost plus $S_{b-1}$. The old mass
+is at most a constant depending on $b$ times the new one, since the
+fixed coordinates contribute bounded factors and
+\[
+ \sup_{h\ge S_{k-1}}
+ \frac{L(k,h)}{L(b,h+S_{b-1})}<\infty.
+\]
+Average all the finitely many families, including the retained one.
+The baseline in \eqref{eq:profile} is nondecreasing with $H$,
+which proves the claim.
+\end{proof}
+
+\begin{proof}[Proof of the finite comparison \eqref{eq:finite}]
+Fix $l$. Extend an optimum $f$ for $T_l$ by zero outside its finite
+domain. Chain sums do not increase past one. By
+Proposition~\ref{prop:compress}, with any one sufficiently large fixed
+$b$, we get $Q_b(g,H_i)\gg T_l q_i$ for $i\le l$. Use zeros on the
+earlier blocks and restrict to the indicated heights. This gives
+$U_l\gg T_l$.
+
+Conversely extend optimal profile weights for $U_l$ by zero.
+Use Lemma~\ref{lem:start} with a fixed $b$ sufficiently large for
+Proposition~\ref{prop:real} at $d_0=0$, then apply that proposition.
+Adding a family of primes as in \eqref{eq:core} gives a primitive set
+$A$ and absolute $C,c>0$ with $A(C x_i)\ge c U_l q_i$ for $i\le l$.
+Indeed $2^{H_i}<2x_i$ and the height shift $S_{b-1}$ is fixed.
+Thus the argument of $B$ is $O_b(x_i)$ and the additive term is
+$O_b(x_i/\log(2x_i))$. One fixed enlargement of $C$ supplies the
+latter quantity up to an absolute factor even at small $x_i$, using
+$7p$ with $p>7$. Apply Theorem~\ref{th:round}(a) with
+$D\ge\max(C,1)$ to $\ind_A$ and use the resulting indicator, averaged
+with $\ind_{\{1\}}$ if needed. At $x_i=1$ we use
+$U_l q_i\le Q_2(g,0)=1$. This proves $T_l\gg U_l$.
+The second invocation of the rounding construction is independent
+of the choice of $b$ for the finite change of ranges.
+\end{proof}
+
+\subsection{The greatest-common-divisor question and endpoints}
+The original convention in \cite[pp.~41--42]{ESS} forbids
+$\gcd(b_i,b_j)=b_k$ when the inputs are incomparable by divisibility.
+For a strictly increasing sequence this is equivalent to forbidding
+the equality for three pairwise distinct indices. Comparable inputs
+have gcd equal to one of the inputs, and incomparable inputs have
+gcd strictly below both. Theorem~1.1 of Phal and Gemini \cite{Phal}
+gives $a_i\le16384 b_i$ for all $i$ under this hypothesis.
+Consequently both criteria above hold in that case with absolute
+positive lower bounds. The special case is prior work.
+
+The dyadic test uses $[1,2^{n_i}]$ as in \cite{EP}. For the convention
+$[1,2^{n_i})$, take $x_i=2^{n_i}-1$ and $q_i=2^{n_i}$ instead,
+provided $n_1\ge2$. The same proof works since the cutoffs are
+at least two. For $n_1=1$ under the strict convention the first
+cutoff would require $1$ in an infinite primitive set, which is
+impossible. More generally any requested integer cutoff below $2$
+with positive quota precludes a single infinite primitive set with
+positive relative coverage at that cutoff. A strict inequality in
+$a_i<C b_i$ or $A(2^{n_i})>c2^{n_i}$ is obtained by changing the
+corresponding constant.

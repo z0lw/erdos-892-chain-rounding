@@ -1,0 +1,159 @@
+"""Independent finite checks for the examples and the combinatorial arguments."""
+from collections import defaultdict
+from fractions import Fraction as Q
+from itertools import combinations, product
+from math import prod
+from random import Random
+
+from criteria import compressed, ordinary, profiles, require
+
+
+def primitive(values):
+    s = sorted(values)
+    return all(b % a for i, a in enumerate(s) for b in s[i+1:])
+
+
+def check_ordinary():
+    rng = Random(892)
+    for n in range(1, 14):
+        antichains = [s for k in range(n+1)
+                      for s in combinations(range(1, n+1), k) if primitive(s)]
+        for run in range(4):
+            pairs = [(i, i if not run else rng.randint(1, 2*i))
+                     for i in range(1, n+1) if not run or i == n or rng.randrange(2)]
+            lp = ordinary(pairs)
+            value, primal, dual = lp.solve()
+            # All sections through the real intervals are integral antichains.
+            starts = [primal.get(2*i, Q(0)) - primal.get(2*i-1, Q(0))
+                      for i in range(1, n+1)]
+            ends = [primal.get(2*i, Q(0)) for i in range(1, n+1)]
+            cuts = sorted(set([Q(0), Q(1)] + starts + ends))
+            expectation = [Q(0)]*n
+            for lo, hi in zip(cuts, cuts[1:]):
+                selected = [i for i in range(1, n+1) if starts[i-1] <= lo < ends[i-1]]
+                require(primitive(selected), "threshold failed to give an antichain")
+                for i in selected:
+                    expectation[i-1] += hi-lo
+            require(expectation == [primal.get(2*i-1, 0) for i in range(1, n+1)],
+                    "wrong membership probabilities")
+            # Extract the minimax upper bound using only the quota multipliers.
+            cost = [dual.get(i, Q(0)) for i in range(len(lp.rows)-len(pairs), len(lp.rows))]
+            if value < 1:
+                scale = sum(c*q for c, (_, q) in zip(cost, pairs))
+                require(scale >= 1, "missing dual normalization")
+                def score(a):
+                    return sum(c*sum(m <= x for m in a) for c, (x, _) in zip(cost, pairs))
+                require(max(map(score, antichains)) == value * scale,
+                        "exhaustive minimax upper bound disagrees")
+            # An optimal value is not presumed to be attainable by a single
+            # integral set on the unscaled prefix.
+            if not run and n == 10:
+                require(value == Q(1, 3), "ordinary regression")
+                require(all(min(Q(sum(m <= x for m in a), x) for x, _ in pairs) == 0
+                            or a == (1,) for a in antichains), "first-cutoff test")
+                require(value > Q(1, n), "expected a finite integrality gap")
+    print("Ordinary programs agree with exhaustive antichain bounds and exact interval averages.")
+
+
+def check_profiles():
+    # Up to height 21, the only nonempty profiles have one cell of range 3.
+    for H in range(23):
+        count = max(0, H-3) + max(0, H-15)
+        count += sum(1 + (H-h-16)*64 for h in range(4, H-16+1))
+        group = list(profiles(H))
+        require(len(group) == count, "profile count mismatch")
+        for item in group:
+            require(item.cost <= H, "profile beyond cutoff")
+            require(all(a > 0 for a in item.vector.values()), "zero entry in profile")
+    # The seed (k,h)=(2,4) has exactly one nonempty choice at H=20.
+    # The empty profile and the single-prime profile are comparable.
+    # Its one-prime mass factor is 2^16/(16*64) = 64.
+    for H in (4, 5, 15, 16, 19, 20):
+        best = Q(2**H, 1+H)
+        for k, lo, S in [(2, 4, 16), (3, 16, 256)]:
+            for h in range(lo, H+1):
+                factor = 64 if (H, k, h) == (20, 2, 4) else 1
+                best += Q(factor * 2**h * S*S, 2**(7*k) * (S+h)**2)
+        value = compressed([(2**H, 2**H)]).solve()[0]
+        require(value == min(Q(1), best / 2**H), "compressed optimum mismatch")
+    lp = compressed([(2**H, 2**H) for H in (4, 8, 12, 17, 20)])
+    value, x, y = lp.solve()
+    try:
+        lp.certify(value, x, {})
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("an empty dual certificate was accepted")
+    print("Compressed programs agree with direct counts and independent one-cutoff formulas.")
+
+
+def subsets(cell, n):
+    return list(combinations(cell, n))
+
+
+def digit(cell, selected):
+    # Toy range with lambda=2, delta=1/5 and radix 3.
+    u = min((Q(2*cell.index(i)+1, 2*len(cell)) for i in selected), default=Q(1))
+    return min(2, int(Q(15, 4)*(1-(1-u)**2)))
+
+
+def check_digits():
+    # Miniature prime cells and labels deliberately independent of the
+    # asymptotic ranges.  Check all legal products and all comparisons.
+    first = (67, 71, 73, 79, 83, 89, 97, 107)
+    last = (109, 113, 127)
+    labels = [(101, (11, 13, 17, 19)), (103, (29, 31, 37, 41))]
+    candidates = {}
+    classes = defaultdict(list)
+    digit_min = Q(1)
+    for a in (1, 2):
+        draws = subsets(first, a)
+        probabilities = [Q(sum(digit(first, s) == i for s in draws), len(draws))
+                         for i in range(3)]
+        digit_min = min(digit_min, *probabilities)
+    require(digit_min > 0, "empty digit in toy model")
+    for q, multipliers in labels:
+        for a, b in product(range(4), range(3)):
+            if b and a not in (1, 2):
+                continue
+            for a_set, b_set in product(subsets(first, a), subsets(last, b)):
+                for i, t in enumerate(multipliers):
+                    x = q*t*prod(a_set)*prod(b_set)
+                    z = (Q(i, 4) + Q(digit(first, a_set), 12) +
+                         Q(digit(last, b_set), 36) + Q(1, 36))
+                    require(x not in candidates, "nonunique representation")
+                    candidates[x] = q, t, (a, b), z
+                    classes[q, a, b].append((x, z))
+    for x, y in combinations(sorted(candidates), 2):
+        if y % x:
+            continue
+        q, t, (a, b), z = candidates[x]
+        Q2, T, (A, B), Z = candidates[y]
+        require((q, t) == (Q2, T) and a <= A and b <= B and a+b < A+B,
+                "failed to recover the label or order the profiles")
+        require(z >= Z, "address increased under divisibility")
+    for seed in range(12):
+        random = Random(seed)
+        keep = []
+        endpoints = {}
+        for key in sorted(classes, key=lambda k: (sum(k[1:]), k)):
+            q, a, b = key
+            left = max((hi for (p, c, d), hi in endpoints.items()
+                        if q == p and c <= a and d <= b), default=Q(0))
+            weight = Q(random.randrange(1, 10), 10) * (1-left)
+            right = left + weight
+            endpoints[key] = right
+            selected = [x for x, z in classes[key] if left <= z < right]
+            grid = 12 if b else 4
+            lower = (3*digit_min if b else 1) * max(0, weight-Q(2, grid))
+            require(Q(len(selected), len(classes[key])) >= lower,
+                    "survival bound failed")
+            keep.extend(selected)
+        require(primitive(keep), "selected proper divisibility pair")
+    print("Toy products have unique labels, decreasing addresses and primitive selections.")
+
+
+if __name__ == "__main__":
+    check_ordinary()
+    check_profiles()
+    check_digits()

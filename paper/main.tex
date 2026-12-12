@@ -1,0 +1,75 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.12in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{13,68,99}
+\usepackage[unicode,colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\hypersetup{pdftitle={Simultaneous rounding on the divisibility order},
+ pdfsubject={Counting functions of primitive sets and Erdos problem 892},
+ pdfauthor={Codex research project}}
+\urlstyle{same}
+\usepackage{enumitem}
+\setlist{leftmargin=*,itemsep=3pt,topsep=5pt}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Pp}{\mathcal P}
+\newcommand{\B}{\mathcal B}
+\newcommand{\D}{\mathcal D}
+\newcommand{\U}{\mathcal U}
+\newcommand{\G}{\mathcal G}
+\newcommand{\T}{\mathcal T}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\logt}{\log_2}
+\newcommand{\sm}{\setminus}
+\DeclareMathOperator{\lcm}{lcm}
+\begin{document}
+\title{\bfseries Simultaneous rounding on the divisibility order\\[4pt]
+\large Counting functions of primitive sets and Erd\H{o}s problem 892}
+\author{\normalsize Codex research project\thanks{AI-generated research manuscript.
+The provenance note at the end distinguishes the argument here from prior results.
+The public source repository contains the verification materials.}}
+\date{\small December 2026}
+\maketitle
+\begin{abstract}
+Suppose that nonnegative weights on the positive integers sum to at most one
+along every divisibility chain. We prove that one primitive set captures a
+constant fraction of the cumulative weight at \emph{every} cutoff $x\ge2$.
+The constant is independent of the weights, even when their mean tends to zero.
+We also allow any fixed rescaling of the cutoffs.
+This yields a necessary and sufficient linear programming test for a primitive
+sequence with $a_i\ll b_i$ for an arbitrary increasing sequence $(b_i)$.
+A second test, using only rational weights and vectors of counts, takes
+$\exp(O((\log\log X)^2))$ bit operations for the combinatorial part of
+a finite test through $X$. It applies also to density at prescribed powers
+of two. The proof assigns disjoint intervals to comparable vectors, then
+uses the primes within each vector to sample these intervals in an order
+that precludes divisibility. A separate encoding absorbs the last
+exceptional range of prime factors.
+\end{abstract}
+
+\input{results}
+\input{model}
+\input{compression}
+\input{realization}
+\input{conclusion}
+\input{notes}
+\end{document}

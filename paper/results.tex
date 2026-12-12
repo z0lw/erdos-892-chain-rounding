@@ -1,0 +1,131 @@
+\section{The criterion and the rounding theorem}\label{sec:main}
+
+Write $\N=\{1,2,\ldots\}$ and $A(x)=\card{A\cap[1,x]}$.
+Call a set $A\subset\N$ \emph{primitive} if no two distinct elements are
+comparable by divisibility. For $u,v\in\N$, write $u\prec v$ if $u\mid v$
+and $u\ne v$.
+
+Erd\H{o}s, S\'ark\"ozy and Szemer\'edi \cite[pp.~37--38]{ESS} ask which
+strictly increasing sequences of positive integers $b_i$ admit a strictly
+increasing primitive sequence $a_i$ with $a_i\le C b_i$ for every $i$.
+They give two necessary conditions and observe that the pair is insufficient.
+Erd\H{o}s \cite[p.~101]{E80} also asks when one primitive set can have density
+bounded below at all the cutoffs $2^{n_i}$ for prescribed increasing
+positive integers $n_i$. These are the two classification questions in
+\cite{EP}. A special case about greatest common divisors in
+\cite[p.~42]{ESS} has a separate affirmative solution by Phal and
+Gemini \cite{Phal}.
+
+\subsection{A test using the given sequence}
+Take positive integer cutoffs $x_i$ tending strictly increasingly to infinity
+and positive quotas $q_i$. On the first $l$ pairs put $X=x_l$. Compute the
+largest $t\in[0,1]$ subject to the following linear inequalities in $t$ and
+two arrays indexed by $1\le u\le X$:
+\begin{align}
+ 0\le f_u\le z_u\le 1,\qquad
+ z_v&\ge z_u+f_v\quad(u\prec v\le X),\label{eq:chainlp}\\
+ \sum_{u\le x_i} f_u&\ge t q_i\quad(1\le i\le l).\label{eq:quota}
+\end{align}
+Denote the optimum by $T_l(x,q)$. There are $O(X\log(2X))$ inequalities,
+since $\sum_{u\le X}\floor{X/u}\ll X\log(2X)$.
+One may even keep only pairs for which $v/u$ is prime.
+
+\begin{theorem}[Growth and prescribed density]\label{th:criterion}
+The following tests have no unspecified change of scale in their inputs.
+\begin{enumerate}[label=(\roman*)]
+\item A primitive sequence with $a_i\ll b_i$ exists if and only if
+\[
+                 \inf_{l\ge1} T_l\big((b_i),(i)\big)>0.
+\]
+\item A primitive set $A$ with $\inf_i A(2^{n_i})/2^{n_i}>0$ exists
+if and only if
+\[
+                 \inf_{l\ge1} T_l\big((2^{n_i}),(2^{n_i})\big)>0.
+\]
+\end{enumerate}
+In both statements the linear program can be replaced by the rational
+test of Section~\ref{sec:model}. That test uses no divisibility relation
+on the integers up to $X$.
+\end{theorem}
+
+The second test in its uncompressed form is equivalent by duality to
+the transport criterion of Davis's project \cite{Davis}. We generalize
+the rounding step to arbitrary quotas. The first test is sensitive to the
+case $i/b_i\to0$, where a bound depending on the least requested density
+would give no information. The tests are uniform bounds on a sequence
+of finite optima. An infinite input need not have a decisive finite prefix.
+The constants in the proof are absolute for these comparisons, but
+we do not compute them. The construction is intended as an existence
+proof. Even the first few ranges of primes are too large to use it
+as a practical rounding algorithm.
+
+\begin{theorem}[Simultaneous rounding]\label{th:round}
+Let $f\colon\N\to[0,\infty)$ satisfy
+\begin{equation}\label{eq:pack}
+ \sum_{u\in C} f(u)\le 1
+   \quad\text{for every finite divisibility chain }C.
+\end{equation}
+Write $F(x)=\sum_{u\le x}f(u)$.
+\begin{enumerate}[label=(\alph*)]
+\item For every fixed $D\ge1$ there are a constant $c_D>0$ independent
+of $f$ and a primitive set $A$ such that
+\[
+                A(x)\ge c_D F(Dx) \qquad(x\ge 2).
+\]
+\item For every fixed $K\ge1$ there are a constant $C_K$ independent
+of $f$ and a primitive set $A$ such that
+\[
+                A(C_K x)\ge K F(x) \qquad(x\ge1).
+\]
+\end{enumerate}
+\end{theorem}
+
+For example, for \emph{any} probability distribution on primitive sets
+with measurable membership events, a single primitive set has counting
+function at least an absolute positive constant times the mean counting
+function at all $x\ge2$. Indeed the membership probabilities satisfy
+\eqref{eq:pack}. No restriction on the support size of the distribution
+is needed.
+
+\begin{proof}[Deduction of Theorem~\ref{th:criterion} for
+\eqref{eq:chainlp}--\eqref{eq:quota}]
+The constraints \eqref{eq:chainlp} say precisely that $f$ is nonnegative
+and satisfies \eqref{eq:pack} through $X$. In one direction telescope
+along each chain. In the other take $z_v$ to be the maximum weight
+of a chain ending at $v$. If $\inf_l T_l>0$, take an optimizer for each
+$l$, extend its $f$ by zero, and take a coordinatewise convergent
+subsequence by diagonal selection. All chain and quota inequalities
+involve finitely many coordinates. This yields a single $f$ satisfying
+\eqref{eq:pack} with $F(x_i)\ge t q_i$ for all $i$, for some $t>0$.
+The converse follows by restriction, reducing $t$ to at most one.
+
+For (i), use Theorem~\ref{th:round}(b) with $K=1/t$. The resulting
+set has at least $i$ elements through $C_K b_i$ for each $i$.
+Conversely, if $A(D b_i)\ge i$ for a primitive set $A$, apply
+Theorem~\ref{th:round}(a) to $\ind_A$. The indicator of the resulting
+set supplies feasible weights for every $b_i\ge2$. Averaging this
+indicator with $\ind_{\{1\}}$ also covers a possible $b_1=1$,
+at a loss of at most a factor two after taking $c_D\le1$.
+For (ii), use part (a) with $D=1$ for sufficiency. Necessity follows
+directly from the indicator of the given set.
+\end{proof}
+
+\subsection{Why an extra argument is needed}
+In a finite poset the constraints on chain sums define the convex hull
+of antichain indicators \cite{Stanley}. An elementary rounding chooses
+a common uniform point of $[0,1]$ and tests membership in the intervals
+$[z_u-f_u,z_u)$. The expected count is right at each cutoff. Individual
+outcomes can be poor at different cutoffs. For example, put weight $1/2$
+on each of $2$ and $2p$ for each of many distinct odd primes $p$, with
+zero elsewhere. This rounding either keeps $2$ alone or loses the first
+cutoff at $2$. Our output is allowed to use new integers.
+
+We group primes in ranges with sharply concentrated counts. After the
+last exceptional range we use, in each range, the smallest label of
+a prime present to generate a digit. Adding factors can only decrease
+the resulting number. The intervals to be hit move in the opposite
+direction along a chain. An initial block of factors, ending just beyond
+the last exception, is replaced by products with a distinguished prime.
+Its exceptional nature guarantees enough such products. This is what
+allows the argument to work even if all the input weight is placed
+on rare integers.

@@ -1,0 +1,35 @@
+# What is proved and what was known
+
+The research question is how to recognize possible growth of primitive sets from numerical data. The two original sources used for the statements are the following.
+
+- [Erdős, Sárközy and Szemerédi, pp. 37–38](https://users.renyi.hu/~p_erdos/1970-09.pdf#page=3) ask the general domination question. They discuss the gcd convention and ask the special case on [pp. 41–42](https://users.renyi.hu/~p_erdos/1970-09.pdf#page=7).
+- [Erdős, 1980, p. 101](https://users.renyi.hu/~p_erdos/1980-03.pdf#page=13) asks for necessary and sufficient conditions both for general domination and for a single primitive set to attain positive density at prescribed powers of two.
+
+The numbering and inclusive dyadic convention follow [Erdős Problems, 892](https://www.erdosproblems.com/892). Section 5 of [the paper](../paper/main.pdf) also deals with the strict endpoint convention. A lower bound on the density means one constant for the entire prescribed sequence.
+
+## Earlier work
+
+| Source | Scope |
+| --- | --- |
+| [28 July working report](https://erdosproblemaday.com/report/892) | Finite compactness reductions, necessary conditions and some growth families. |
+| [Phal and Gemini, 1 December](https://github.com/shubhamphal/erdos-892/tree/60f362be1754a361c2bca8d6663a366afc58a92b) | Their Theorem 1.1 gives a uniform factor of 16,384 for the gcd special case. This is a cited result. |
+| [3 December proposal](https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7834) and [associated records](https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/7835) | Both classification questions already have an abstract finite-prefix test by counting admissible subsets using inclusion–exclusion. The issue distinguishes the gcd question. |
+| [Davis’s project with OpenAI Codex, 12 December](https://github.com/1337isnot1337/solved-conjectures/tree/8203a4c98295bdfdff7b6b19ee3b616be6020de5/results/erdos-primitive-sequence) | An [exact transport test](https://github.com/1337isnot1337/solved-conjectures/blob/8203a4c98295bdfdff7b6b19ee3b616be6020de5/results/erdos-primitive-sequence/transport.md) for prescribed positive density, and sharper analytic results under additional conditions. The construction divides out factors and uses labels for a bounded number of ranks. The [research discussion](https://github.com/1337isnot1337/solved-conjectures/issues/821) records its scope. |
+
+The [database discussion](https://www.erdosproblems.com/forum/thread/892) and [its proof-claim tab](https://www.erdosproblems.com/forum/thread/892/proof-claims) are useful for status checks but do not capture all these publications. The [proposed Formal Conjectures entry](https://github.com/google-deepmind/formal-conjectures/pull/8805) is useful for separating the three statements. Its existence does not verify a theorem.
+
+## Contribution of this repository
+
+Theorem 1.2 makes **one** primitive set dominate every cumulative sum of a fractional chain packing, with a uniform loss even at arbitrarily small relative densities. It also permits any fixed horizontal rescaling. Applying this to the fractional program at the original cutoffs gives Theorem 1.1(i) for general domination. Section 2 supplies a second test independent of the divisibility graph and of prime tables. Section 5 proves uniform comparison of the two finite optima.
+
+For example, consider the first ten cutoffs with quotas equal to the cutoffs. A single integral primitive set attaining any positive ratio there must contain 1, so its best ratio is 1/10. The fractional optimum is 1/3. The result allows a universal factor and, for actual domination, a dilation. It does not assert exact finite integrality for simultaneous quotas.
+
+We claim neither the first unrestricted equivalence by any means nor the first answer to the gcd and positive-density questions. The novelty claim is about the stated uniform theorem and the quantitative criteria. The distinction matters because the original questions specify no complexity threshold. A priority assessment could regard earlier enumeration as already sufficient under the literal wording.
+
+## Status of the evidence
+
+The comparison was made on 12 December 2026 UTC. It included the original papers, the problem page and discussions, recent public manuscripts, GitHub issues and proof repositories, including the [Open Math Agents proof](https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/erdos-892.lean), which states the gcd case. It did not identify an earlier proof of the universal rounding assertion. This is a bounded search. A database flag or failure to find a result cannot certify absolute priority.
+
+The [Justin Sun Prize catalogue entry JSP-000743](https://github.com/TheJustinSunPrize/awards/blob/f6ef7124a8569d2549c2614c6cf64e8da9b32d5e/problems/catalog-0701-0800.md#JSP-000743) describes growth and density for primitive integer sequences. Its short description matches the subject. The catalogue supplies no direct problem-number mapping in that entry. We do not claim an official determination of correspondence, eligibility or credit.
+
+The document and examples were generated by OpenAI Codex in a session directed by the repository owner. Claude Fable gave read-only mathematical advice and reviewed drafts, including the irregular factor count, the label capacity, order reversal and scale changes. The originating model wrote the proof and code. Automated criticism is fallible. No outside human referee or prize committee endorsement is claimed.
