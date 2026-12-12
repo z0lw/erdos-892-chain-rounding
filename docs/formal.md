@@ -28,6 +28,12 @@ printf '%s\n' 'import Erdos892' '#print axioms PrimitiveGrowth.erdos_892' \
   '#print axioms PrimitiveGrowth.finite_comparison' | lake env lean --stdin
 ```
 
+For a separate replay of the compiled declarations, including transitive imports, run the following in `lean/` after building. This can take considerably longer than the axiom check. The replay checks the kernel derivations. Reading the statements against the original questions is a separate part of verification.
+
+```sh
+lake env leanchecker --fresh --verbose Erdos892
+```
+
 ## What the statements mean
 
 The index `l` in the code corresponds to a prefix of length $h=l+1$. Sequence indices begin at zero. All positive integers from 1 through each cutoff are counted, including the cutoff. The bounds hold for every index with a common positive constant. A sequence of optimal but incompatible finite sets would require a compactness argument, which is included.

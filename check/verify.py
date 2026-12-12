@@ -2,10 +2,11 @@
 from collections import defaultdict
 from fractions import Fraction as Q
 from itertools import combinations, product
-from math import prod
+from math import comb, prod
 from random import Random
 
 from criteria import clip_growth, compressed, ordinary, profiles, require
+from walks import compare
 
 
 def primitive(values):
@@ -67,6 +68,43 @@ def check_clipping():
             require(initial/4 <= reduced <= initial, "growth comparison failed")
             require(clipped[-1] == (h, h), "wrong final quota")
     print("Clipped growth programs satisfy both comparison bounds.")
+
+
+def check_walks():
+    # Include repeated and nonintegral quotas, designed to distinguish
+    # the uncapped and the capped versions of the optimization problem.
+    require(compare([(10, 1)]) == (Q(5), Q(1, 5)), "uncapped regression")
+    require(compare([(i, i) for i in range(1, 11)]) == (Q(1, 3), Q(3)),
+            "growth walk regression")
+    require(compare([(2**i, 2**i) for i in range(1, 6)]) == (Q(8, 21), Q(21, 8)),
+            "density walk regression")
+    rng = Random(20261212)
+    for n in range(1, 14):
+        for _ in range(4):
+            xs = [i for i in range(1, n+1) if i == n or rng.randrange(2)]
+            qs = sorted(Q(rng.randint(1, 5), rng.randint(1, 5)) for _ in xs)
+            compare(list(zip(xs, qs)))
+    compare([(1, 1), (2, 1), (5, 1), (7, 4), (9, 4)])
+    print("Prime-step walk maxima are exactly reciprocal to uncapped chain optima.")
+
+
+def check_cube():
+    # The coverage proof uses integer parity to group a class; the mass
+    # calculation is identical on every base, so it suffices to use base 1.
+    primes = (2, 3, 5, 7, 11, 13)
+    cap = prod(1 + Q(1, p) for p in primes)
+    total = defaultdict(Q)
+    for flags in product((False, True), repeat=len(primes)):
+        active = [p for p, flag in zip(primes, flags) if flag]
+        chance = prod(Q(2 if flag else p-1, p+1) for p, flag in zip(primes, flags))
+        k = len(active)
+        cost = cap * chance * Q(comb(k, k//2), 1 << k)
+        for r in range(k+1):
+            for subset in combinations(active, r):
+                total[prod(subset)] += cost / comb(k, r)
+    require(len(total) == 2**len(primes), "a cube vertex was skipped")
+    require(all(x*c >= 1 for x, c in total.items()), "insufficient cover weight")
+    print("The explicit random-chain cover dominates the harmonic mass at every cube vertex.")
 
 
 def check_profiles():
@@ -170,5 +208,7 @@ def check_digits():
 if __name__ == "__main__":
     check_ordinary()
     check_clipping()
+    check_walks()
+    check_cube()
     check_profiles()
     check_digits()

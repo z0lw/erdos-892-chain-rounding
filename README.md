@@ -1,6 +1,6 @@
 # Simultaneous rounding on the divisibility order
 
-[Linear programs (PDF)](paper/main.pdf) · [Quadratic tests (PDF)](paper/quadratic.pdf) · [Lean proof](docs/formal.md) · [Earlier work](docs/scope.md) · [日本語の概要](docs/overview-ja.md)
+[Linear programs (PDF)](paper/main.pdf) · [Convergence tests (PDF)](paper/walks.pdf) · [Quadratic tests (PDF)](paper/quadratic.pdf) · [Lean proof](docs/formal.md) · [Earlier work](docs/scope.md) · [日本語の概要](docs/overview-ja.md)
 
 This repository gives proposed criteria for the growth and density questions in [Erdős problem 892](https://www.erdosproblems.com/892). A set of positive integers is *primitive* if no two different members divide one another.
 
@@ -32,6 +32,22 @@ The condition is a uniform lower bound over all finite prefixes. A single numeri
 
 For growth, the first $h$ deadlines can be clipped to $\min(b_i,h)$. Merge equal cutoffs using their largest quota. The optimum of the ordinary program stays between one quarter of the original value and that value. This takes only $2h+1$ variables even if a deadline is exceptionally large.
 
+## A criterion by convergence of series
+
+Start at 1. At $a$ multiply by a prime $p$ with probability $P(a,p)$. Use any table of nonnegative rational probabilities with each row summing to one. Compute
+
+$$
+ H(1)=1,\quad H(n)=\sum_{p\mid n} H(n/p)P(n/p,p)\ \ (n>1),\quad
+ m(x)=\min_{1\le u\le x}H(u).
+$$
+
+Here $p$ ranges over the distinct prime divisors of $n$. The hitting probabilities are calculated by the recursion. No random experiment is required.
+
+- **Growth** is possible exactly when $\sum_i m(b_i)$ converges for every such table.
+- **Prescribed density** is possible exactly when $\sum_i 2^{n_i} m(2^{n_i})$ converges for every such table.
+
+The [convergence paper](paper/walks.pdf) proves an exact duality identity for finite prefixes. The simultaneous rounding theorem makes the tests sufficient for a single infinite set. If the requested sequence is impossible, a single table witnesses divergence. No countable list of fixed nonnegative weights can characterize either problem by requiring convergence of all the corresponding sums. Section 5 also shows that deciding either property on total computable increasing inputs is equivalent to deciding whether a computable binary stream has finitely many ones.
+
 ## A separate proof in Lean
 
 The [companion paper](paper/quadratic.pdf) gives two more numerical tests and an explicit comparison. If $D_h$ is the least integer dilation that works on the first $h$ deadlines, the quadratic test gives a number $G_h$ from just the clipped deadlines with
@@ -54,16 +70,18 @@ python3 check/criteria.py ordinary growth 1 2 3 4 5 6 7 8 9 10
 python3 check/criteria.py ordinary peaks 1 2 3 4 5
 python3 check/criteria.py compressed peaks 4 8 12 17 20
 python3 check/criteria.py ordinary growth 1 3 5 1000000 1000000000 --clip
+python3 check/walks.py growth 1 2 3 4 5 6 7 8 9 10 --rows
+python3 check/walks.py peaks 1 2 3 4 5
 ```
 
-The first two optima are $1/3$ and $8/21$. The clipped optimum in the last example is $3/7$. Each computation checks a rational feasible solution and a dual upper bound at the same value. The small simplex solver prioritizes transparency and is intended for small examples. The complexity statement in the paper uses polynomial-time rational linear programming.
+The first two optima are $1/3$ and $8/21$. The clipped growth optimum is $3/7$. The two walk maxima are $3$ and $21/8$. They are reciprocal to the corresponding chain optima without the cap $t\le1$. Each computation checks a rational feasible solution and a dual upper bound at the same value. The small simplex solver prioritizes transparency and is intended for small examples. The complexity statement in the paper uses polynomial-time rational linear programming.
 
 [The verification script](check/verify.py) also compares against exhaustive enumeration of small primitive sets, checks hand-countable compressed instances and tests the ordering and coverage argument with miniature prime cells. These are finite checks. They do not formally certify the infinite theorem.
 
-To build both PDFs using [Tectonic](https://tectonic-typesetting.github.io/), run `make paper`. This writes `build/main.pdf` and `build/quadratic.pdf` and leaves the checked-in PDFs untouched. The first build may fetch TeX resources. `make verify` and `make examples` run the commands above.
+To build the PDFs using [Tectonic](https://tectonic-typesetting.github.io/), run `make paper`. This writes `main.pdf`, `walks.pdf` and `quadratic.pdf` to `build/` and leaves the checked-in PDFs untouched. The first build may fetch TeX resources. `make verify` and `make examples` run the commands above.
 
 ## Status and credit
 
-This is an AI-generated research manuscript by OpenAI Codex, directed by the repository owner. Claude Fable provided mathematical criticism. The paper has not undergone independent human peer review. The formal proof concerns the companion paper's criteria. The first paper's linear programming and compression theorems have written proofs with computational examples. There has been no external determination of priority or award.
+This is an AI-generated research manuscript by OpenAI Codex, directed by the repository owner. Claude Fable provided mathematical criticism. The paper has not undergone independent human peer review. The formal proof concerns the companion paper's criteria. The linear programming, compression and convergence theorems have written proofs with computational examples. There has been no external determination of priority or award.
 
 The [December 3 enumeration proposal](https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7834), [Phal and Gemini’s gcd theorem](https://github.com/shubhamphal/erdos-892) and [Davis’s project on prescribed density](https://github.com/1337isnot1337/solved-conjectures/tree/8203a4c98295bdfdff7b6b19ee3b616be6020de5/results/erdos-primitive-sequence) are prior work. The main new assertions concern uniform rounding at arbitrary densities, the general fractional criterion and the smaller rational test. The companion paper includes a separate quantitative comparison. See [the source comparison](docs/scope.md) for qualifications.

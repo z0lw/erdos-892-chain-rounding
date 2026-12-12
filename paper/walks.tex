@@ -1,0 +1,581 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.12in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{13,68,99}
+\usepackage[unicode,colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\hypersetup{pdftitle={Convergence tests for growth and density of primitive sequences},
+ pdfsubject={Counting functions of primitive sets and Erdos problem 892},
+ pdfauthor={Codex research project}}
+\urlstyle{same}
+\usepackage{enumitem}
+\setlist{leftmargin=*,itemsep=3pt,topsep=5pt}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Pp}{\mathcal P}
+\newcommand{\B}{\mathcal B}
+\newcommand{\D}{\mathcal D}
+\newcommand{\U}{\mathcal U}
+\newcommand{\G}{\mathcal G}
+\newcommand{\T}{\mathcal T}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\logt}{\log_2}
+\newcommand{\sm}{\setminus}
+\DeclareMathOperator{\lcm}{lcm}
+\newcommand{\wtau}{\widehat T}
+\newcommand{\Hit}{H}
+\newcommand{\Env}{m}
+\newcommand{\step}{P}
+\begin{document}
+\title{\bfseries Convergence tests for growth and density\\ of primitive sequences}
+\author{\normalsize Codex research project}
+\date{\small December 2026}
+\maketitle
+\begin{abstract}
+We express the answers to two questions of Erd\H{o}s by a family
+of convergence tests on the input sequence. Each test has a recursion
+over the distinct prime divisors of an integer. Failure has a single
+certificate, a table of rational transition probabilities giving a
+divergent series. The proof uses an exact finite duality identity and
+the simultaneous rounding theorem of the first paper. An explicit
+family of tables detects a sequence passing both classical necessary
+conditions. We give a construction of the tables by random chains in
+Boolean lattices.
+\end{abstract}
+
+\section{A family of series}
+All integers in the index sets below are positive. Call a set primitive
+if no two distinct members divide one another. Write $A(x)=\card{A\cap[1,x]}$.
+For each $a$ take a row of nonnegative numbers $P(a,p)$ indexed by the
+primes, summing to one. Start at 1, and at $a$ multiply by $p$ with
+probability $P(a,p)$. Put
+\begin{equation}\label{eq:walk}
+ H(1)=1,\qquad H(n)=\sum_{p\mid n} H(n/p)P(n/p,p)\quad(n>1),
+ \qquad m(n)=\min_{1\le u\le n}H(u).
+\end{equation}
+Here and below $p$ ranges over primes. The recursion gives the probability
+of ever hitting $n$, by partitioning according to the last step. It
+can also be used purely arithmetically, without sampling any paths.
+
+\begin{theorem}\label{th:walk}
+The following tests answer the two classification questions of
+\cite{ESS,E,EP}. In each test one may restrict to tables with rational
+entries.
+\begin{enumerate}[label=(\roman*)]
+\item For strictly increasing positive integers $b_i$, a strictly increasing
+primitive sequence $a_i\ll b_i$ exists if and only if
+\[
+                      \sum_{i\ge1}m(b_i)<\infty
+                 \qquad\text{for every table }P.
+\]
+\item For strictly increasing positive integers $n_i$, put $X_i=2^{n_i}$.
+One primitive set $A$ has $A(X_i)\gg X_i$ for every $i$ if and only if
+\[
+                   \sum_{i\ge1}X_i\,m(X_i)<\infty
+                 \qquad\text{for every table }P.
+\]
+\end{enumerate}
+In both cases, convergence for each table implies a uniform bound
+on the sums over all tables, depending only on the input sequence.
+\end{theorem}
+
+A table has infinitely many rows. The theorem imposes no unknown dilation
+of the input and no bound to be supplied in advance. It is not a finite
+stopping rule for infinite inputs. A single prescribed walk would give
+only a necessary test in general. Section~\ref{sec:blocks} shows this for
+a classical walk and Theorem~\ref{th:nocount} proves it for every walk.
+
+The use of random divisibility chains is classical. In particular, see
+Alexeev et al.\ \cite[Remark 1.8 and Section 2]{Chains} for the duality
+between chain laws and weights on antichains, and for the use of Markov
+chains in this setting. The main ingredient for sufficiency here is
+the simultaneous rounding theorem \cite[Theorem 1.2]{LP}. For fixed
+positive densities we could instead use the transport result of
+Davis's project \cite{Davis}. The role of the running minimum in
+\eqref{eq:walk} comes from the fact that an input bound concerns a
+whole initial interval.
+
+\section{Exact finite duality}
+Let $1\le x_1<\cdots<x_l=N$ and $0=q_0<q_1\le\cdots\le q_l$.
+Maximize $t\ge0$ over nonnegative $f(1),\ldots,f(N)$ with
+\begin{equation}\label{eq:chain}
+ \sum_{u\in C} f(u)\le1\quad\text{on each divisibility chain }C,
+ \qquad F(x_i):=\sum_{u\le x_i} f(u)\ge t q_i\quad (1\le i\le l).
+\end{equation}
+Denote the optimum by $\wtau_l$. It is positive and finite, since the
+constant weights $1/N$ are feasible at some positive $t$ and each individual
+weight is at most one. The optimum in \cite{LP} is $T_l=\min(1,\wtau_l)$.
+
+\begin{theorem}\label{th:identity}
+For arbitrary nondecreasing quotas as above,
+\[
+           \boxed{\displaystyle
+             \frac1{\wtau_l}
+                =\max_P\ \sum_{i=1}^l (q_i-q_{i-1})\,m(x_i).}
+\]
+For rational data the maximum is attained by a rational table.
+\end{theorem}
+\begin{proof}
+Write $m_i=m(x_i)$, and put $m_{l+1}=0$ in this finite proof.
+For any feasible $t,f$ and any walk, summation by parts gives
+\begin{align*}
+ t\sum_{i=1}^l(q_i-q_{i-1})m_i
+ &\le\sum_{i=1}^l F(x_i)(m_i-m_{i+1})\\
+ &\le\sum_{u=1}^N f(u)H(u)\le1 .
+\end{align*}
+Indeed the coefficient of $f(u)$ in the middle sum is $m_i$ for
+the first $x_i\ge u$. The last sum is the expected total weight
+visited on one chain.
+
+For the reverse inequality use finite linear programming duality.
+The dual of \eqref{eq:chain} minimizes $\sum_C y_C$ for
+$y_C,\lambda_i\ge0$ under
+\[
+          \sum_i q_i\lambda_i\ge1,\qquad
+          \sum_{C\ni u} y_C\ge w(u):=\sum_{i:x_i\ge u}\lambda_i .
+\]
+Choose an optimum and divide the chain masses by $\wtau_l$. In
+each chain insert 1 at the start if necessary and refine every
+step by prime factors of the quotient. Continue after the last
+element by doubling. These operations can only increase hitting
+probabilities. The resulting path distribution need not be Markov.
+
+In any such path law let $h(a)$ be the probability of hitting $a$
+and $e(a,p)$ the probability of using the step $a\to ap$. Since
+all paths are strictly increasing and continue indefinitely,
+$\sum_p e(a,p)=h(a)$ and $\sum_{p\mid n}e(n/p,p)=h(n)$ for $n>1$.
+Set $P(a,p)=e(a,p)/h(a)$ if $h(a)>0$, and choose deterministic
+doubling otherwise. Recursion \eqref{eq:walk} gives $H=h$ by induction.
+In particular $H(u)\ge w(u)/\wtau_l$ for $u\le N$. Since $w$ is
+nonincreasing, $m(x_i)\ge w(x_i)/\wtau_l$. The identity follows from
+\[
+           \sum_{i=1}^l(q_i-q_{i-1})w(x_i)=\sum_{i=1}^l q_i\lambda_i\ge1 .
+\]
+For rational data use a rational optimal dual vertex and fixed
+refinements. The resulting transition probabilities are rational.
+\end{proof}
+
+One weighted-average interpretation is worth recording. For fixed
+$\lambda_i$, the maximum of $\sum_i\lambda_i F(x_i)$ under the chain
+constraints is the largest $\sum_i\lambda_i A(x_i)$ for a single
+primitive subset of $[1,N]$, by the chain polytope theorem
+\cite{Stanley}. By finite duality this maximum is the least chain
+cover mass for $w$. Consequently
+\[
+ \wtau_l=\min_{\lambda_i\ge0,\ \sum_i q_i\lambda_i=1}
+         \ \max_{A\ {\rm primitive}}\ \sum_i\lambda_i A(x_i).
+\]
+A different maximizing set can occur for each mixture. Theorem~1.2(a)
+of \cite{LP} gives one set with $A(x_i)\ge c\,\wtau_l q_i$ for
+every $i$, with an absolute $c>0$ when $x_1\ge2$, by rounding an optimum
+of \eqref{eq:chain} extended by zero.
+
+\section{From finite identities to convergence}
+Assume the cutoffs and nondecreasing quotas continue indefinitely.
+Write $S(P)=\sum_{i\ge1}(q_i-q_{i-1})m(x_i)$.
+If $\inf_l T_l>0$, Theorem~\ref{th:identity} bounds $S(P)$
+uniformly. If $\inf_l T_l=0$, choose increasing $l_j$ with
+$1/\wtau_{l_j}\ge4^j$. Mix the corresponding optimal path laws with
+probabilities $2^{-j}$, $j\ge1$, choosing a path law just once at the
+start. Convert the mixture to a table by the edge formula in the
+proof above. Its hitting function dominates $2^{-j}H_j$ pointwise
+for every $j$, so its running minimum dominates $2^{-j}m_j$.
+Thus even its partial sum through $l_j$ is at least $2^j$.
+
+To obtain a rational table in the infinite case, take
+$\epsilon_a=2^{-a-2}$. In row $a$ replace each entry by a rational
+between $(1-\epsilon_a)P(a,p)$ and $P(a,p)$, including endpoints.
+Distribute the remaining mass as nonnegative rational increments
+over the row, for example by the binary expansion of that mass
+with one digit per prime. Each finite path loses at most a factor
+$\prod_{a\ge1}(1-\epsilon_a)\ge1-\sum_a\epsilon_a>0$ in probability,
+since no row is used twice. Therefore divergence survives.
+
+This proves the equivalence between $\inf_l T_l>0$ and pointwise
+convergence of $S(P)$ even when only rational tables are tested.
+For growth take $x_i=b_i$, $q_i=i$. For density take
+$x_i=q_i=X_i$ and note that $X_i/2\le q_i-q_{i-1}\le X_i$.
+Theorem~1.1 of \cite{LP} now gives Theorem~\ref{th:walk}, including
+the possibility $b_1=1$. More generally, for $x_1\ge2$ the condition
+on $S(P)$ characterizes the existence of a single primitive $A$ with
+$A(x_i)\gg q_i$. Indeed the forward implication follows by extending
+finite optimizers by zero, taking a coordinatewise limit and applying
+Theorem~1.2(a) of \cite{LP} with $D=1$. For necessity the indicator
+of $A$ itself works in \eqref{eq:chain}.
+
+
+\section{What classical estimates detect}\label{sec:blocks}
+Let $P^+(a)$ be the largest prime factor of $a$, with $P^+(1)=2$.
+Take the row at $a$ supported on primes $p\ge P^+(a)$ with
+\[
+          P(a,p)=\frac1p\prod_{P^+(a)\le q<p}(1-1/q)
+\]
+where $q$ runs over primes. It sums to one by telescoping and the
+divergence of $\sum_p1/p$. The unique possible path to $n$ has the
+prime factors in nondecreasing order. Its probability telescopes to
+\[
+             H(n)=\frac1n\prod_{p<P^+(n)}(1-1/p)
+                       \gg \frac{1}{n\log(2n)}.
+\]
+This is the Mertens weight up to normalization, see
+\cite[Example 2.8]{Chains} and \cite{E35}. The lower bound passes to
+$m(n)$. Theorem~\ref{th:walk} therefore gives the classical necessary
+condition $\sum_i 1/(b_i\log(2b_i))<\infty$ and its density counterpart
+$\sum_i 1/n_i<\infty$. In fact $m(n)\asymp1/(n\log(2n))$ for this
+walk, by evaluating $H$ at a prime in $(n/2,n]$ for $n$ large and
+using Mertens' product estimate.
+
+There is also a direct check of the second classical condition on the
+fractional criterion. Suppose $\inf_l T_l>0$ for growth and take
+limiting weights $f$ with $F(b_i)\ge t i$ for some $t>0$.
+Write $z_u$ for the largest weight of a chain ending at $u$.
+For $0\le s<1$ the set $A_s=\{u:z_u-f(u)\le s<z_u\}$ is primitive.
+On every finite interval the lengths of these membership events give
+the weights $f(u)$. By the finite Behrend bound and the infinite
+improvement of Erd\H{o}s, S\'ark\"ozy and Szemer\'edi
+\cite[formula (1) and Theorem 1]{Behrend}, dominated convergence gives
+\[
+ \sum_{u\le x}\frac{f(u)}u
+   =\int_0^1\sum_{\substack{u\in A_s\\u\le x}}\frac1u\,ds
+   =o\left(\frac{\log x}{\sqrt{\log\log x}}\right).
+\]
+Finite $A_s$ satisfy the same little-oh statement individually.
+Since $F(y)\ge t\card{\{i:b_i\le y\}}$ for all $y$, summation by
+parts transfers this bound to $\sum_{b_i\le x}1/b_i$.
+
+\subsection{A walk adapted to one long interval}
+We give a chain construction for the local harmonic obstruction.
+The order of the resulting upper bound for primitive sets is
+classical, see \cite[pp.~38--39]{ESS}. For sharper bounds on the
+frequency of fixed positive densities see \cite{Davis}.
+Here we need a lower bound for a \emph{running minimum} of visit
+probabilities, including the effect of all earlier integers.
+
+\begin{lemma}\label{lem:block}
+For positive integers $M$ and all sufficiently large integers $L$,
+there is a rational table with
+\[
+           m(x)\gg\frac{\sqrt{\log L}}{Lx}
+               \qquad(M\le x\le 2^L M,\ x\in\N)
+\]
+with an absolute constant.
+\end{lemma}
+\begin{proof}
+Write $T=2^L M$. We build a weighted family of finite chains of total
+mass $O(L/\sqrt{\log L})$ covering each $n\le T$ with mass at least
+$1/\max(M,n)$. Give every singleton $n\le M$ mass $1/M$.
+
+Put $Y=2^{\floor{L^{1/4}}}$ and let $\mathcal P$ be the primes through
+$Y$. Factor $n=ad$ where $d$ is the product of the primes from
+$\mathcal P$ having odd valuation in $n$, so all those valuations in
+$a$ are even. For the exceptional $M<n\le T$ with $d>2^L$, use
+singletons with mass $1/n$. The total cost is bounded by
+\[
+ \frac1L\sum_{p\in\mathcal P}\logt p
+                  \sum_{\substack{M<n\le T\\p\mid n}}\frac1n
+ \ll\sum_{p\le Y}\frac{\log p}{p}\ll (1+\log Y)^2\ll\sqrt L .
+\]
+Here $\sum_{u<k\le 2^L u}1/k\le1+L\log 2$ holds even for $0<u<1$,
+and the penultimate bound follows by summing over all integers.
+
+Now let $a$ range over all integers in $(M/2^L,T]$ whose valuations
+at primes from $\mathcal P$ are even. This includes every base still
+needed. For each such $a$ consider the Boolean lattice on $\mathcal P$ with vertex $S$ representing
+$a d_S=a\prod_{p\in S}p$. Even valuations in the base $a$ make
+the representations unique across all these lattices. Put
+$Z=\prod_{p\in\mathcal P}(1+1/p)$. Under the probability law
+$\Pr(S)=1/(Z d_S)$, inclusion events are independent with probabilities
+$1/(p+1)$. The expected $\logt d_S$ is $O(\sqrt L)$ by the same
+sum as above. Hence $d_S\le 2^L$ has probability at least $1/2$ for
+large $L$. By uniqueness we get
+\[
+            \sum_a Z/a \le
+          2\sum_{M/2^L<n\le 2^L T}1/n=O(L).
+\]
+
+Activate primes independently with probabilities $2/(p+1)$. Conditional
+on the active set $I$ of size $k$, take a uniform random ordering of $I$,
+and the chain of its initial segments, including the empty one. Give
+this conditional chain law the additional multiplier
+\[
+                 \frac Za\,\frac{\binom{k}{\floor{k/2}}}{2^k}.
+\]
+Thus for a fixed $S\subseteq I$ the conditional mass through $S$
+is at least $(Z/a)2^{-k}$, by the probability $1/\binom{k}{|S|}$
+of visiting $S$. Choosing a uniform subset of $I$ produces exactly
+the independent law with inclusion probabilities $1/(p+1)$ after
+averaging over $I$. The unconditional mass through $S$ is therefore
+at least $(Z/a)/(Z d_S)=1/(a d_S)$.
+
+The mean $\mu$ of $k$ satisfies $\mu\gg\log L$ by Mertens' estimate,
+and its variance is at most $\mu$. By Chebyshev's inequality and
+$\binom{k}{\floor{k/2}}/2^k\ll1/\sqrt{k+1}$, the mean multiplier
+is $O(Z/(a\sqrt{\log L}))$. Summing proves the claimed cost.
+Discard entries past $T$ and empty chains, refine the rest from 1
+by prime factors and continue by doubling. Normalize by the total
+mass and pass to transition probabilities as in Theorem~\ref{th:identity}.
+For $M\le x\le T$, every $n\le x$ had covering mass at least $1/x$.
+Repeated coverage of integers already treated by singletons is harmless.
+All the finite chain weights were rational.
+\end{proof}
+
+\begin{corollary}\label{cor:block}
+If one primitive set has density bounded away from zero at $2^n$
+for all $n\in E$, then $E$ cannot contain arbitrarily long runs of
+consecutive integers.
+\end{corollary}
+\begin{proof}
+For the run $s+1,\ldots,s+L$, use the lemma with $M=2^s$.
+The partial sum of the density test on that run is $\gg\sqrt{\log L}$,
+contradicting the uniform bound in Theorem~\ref{th:walk} as $L\to\infty$.
+\end{proof}
+
+\paragraph{An example passing both classical growth tests.}
+For $j\ge2$ put $L_j=2^{j^6}$, $s_j=L_j^2$ and $M_j=2^{s_j}$.
+Let $E$ be the union of the integer intervals $(s_j,s_j+L_j]$
+and let $B$ be the union of $(M_j,2^{L_j}M_j]$. Each block contributes
+$O(1/L_j)$ to the reciprocal sum on $E$ and to
+$\sum_{b\in B}1/(b\log b)$. In or after block $j$, before the next,
+the partial reciprocal sum on $B$ is $O(L_j)$. The normalizer
+$\log x/\sqrt{\log\log x}$ there is $\gg L_j^2/\sqrt{\log L_j}$.
+Thus both classical growth conditions hold. Yet the walks in
+Lemma~\ref{lem:block} can be mixed with probabilities proportional
+to $1/j^2$ over all sufficiently large $j$. In each of the two
+series the contribution of block $j$ for that mixture is at least
+a constant times $\sqrt{\log L_j}/j^2$, which tends to infinity.
+Indeed in the growth test the harmonic sum of a full block is
+$\gg L_j$, and in the density test there are $L_j$ terms.
+The mixture has a table with the same hitting probabilities, and
+can be made rational with a bounded loss as before.
+
+
+\section{Limits on simpler tests}\label{sec:limits}
+Call an infinite set $B$ of positive integers \emph{growth admissible}
+if its increasing enumeration passes the first question. Call an
+infinite set $E$ of positive exponents \emph{density admissible}
+if it passes the second. Put
+\[
+            I_n=(2^{n-1},2^n]\cap\N,\qquad B_E=\bigcup_{n\in E} I_n.
+\]
+
+\begin{lemma}\label{lem:transfer}
+$B_E$ is growth admissible if and only if $E$ is density admissible.
+Every infinite set of positive exponents contains an infinite density
+admissible subset, with a witness containing 2.
+\end{lemma}
+\begin{proof}
+If $A(2^n)\ge c2^n$ on $E$ and $b_i\in I_n$ in the enumeration of
+$B_E$, then $A(2b_i)\ge c2^n\ge ci$. Apply \cite[Theorem 1.2(b)]{LP}
+to the indicator of $A$ with $K=\max(1,1/c)$, and enumerate the output.
+Conversely suppose a primitive set $A$ satisfies $A(Db_i)\ge i$
+for all $i$. Then $A(D2^n)\ge2^{n-1}$ for every $n\in E$. Part (a)
+of the same theorem, with $D\ge1$, gives the required single set at
+the original cutoffs.
+
+For the second assertion let $U_n$ be the set of integers with a divisor in
+$I_n$. It is periodic and its density tends to zero by Erd\H{o}s
+\cite[pp.~127--128]{E35}. Inductively choose $n_j$ from the given
+infinite set, strictly increasing, at least $3$, with
+$\operatorname{dens}(U_{n_j})<2^{-j-5}$, starting at $j=1$.
+Choose it large enough that the union of the previous $U_{n_i}$ occupies
+less than $1/16$ of $[1,2^{n_j}]$. This is possible by the finite
+union bound and the definition of density. Retain the odd integers of
+$I_{n_j}$ outside that union. At least $(1/4-1/16)2^{n_j}$ survive.
+No two retained integers within a block are comparable, and earlier
+blocks have no multiple in later ones. Adjoining 2 preserves primitivity.
+\end{proof}
+
+\begin{theorem}[No countable family of additive convergence tests]\label{th:nocount}
+Take any countable list of fixed nonnegative functions $v_k$ for which
+$\sum_{b\in B}v_k(b)$ must converge on growth admissible sets, and
+any such list $w_k$ for which $\sum_{n\in E}w_k(n)$ must converge on
+density admissible sets. There is an infinite $E$ such that $E$ and
+$B_E$ pass all their respective tests but neither is admissible.
+This applies even to noncomputable weights. In particular no countable
+subfamily of the walks in Theorem~\ref{th:walk} suffices.
+\end{theorem}
+\begin{proof}
+Pad a finite or empty list with zeros.
+For every $k$,
+\[
+                  w_k(n)\longrightarrow0,\qquad
+             \sum_{t\in I_n}v_k(t)\longrightarrow0 .
+\]
+Otherwise there is an infinite set of exponents along which one of these
+quantities stays above a fixed positive constant. Use both assertions of
+Lemma~\ref{lem:transfer} to contradict necessity.
+
+For each $j\ge1$ choose a run of $j$ exponents so far beyond the
+earlier runs that for $k\le j$ the total of each of the two quantities
+over the new run is at most $2^{-j}$. The union $E$ passes every
+density test and $B_E$ passes every growth test. Yet
+Corollary~\ref{cor:block} excludes $E$ and Lemma~\ref{lem:transfer}
+excludes $B_E$. The starts of the runs may be taken at least $j^6$,
+which also ensures the classical bounds as in the next proof.
+\end{proof}
+
+This theorem concerns convergence of fixed additive sums. It does not
+exclude a uniform bound over a countable family of finite tests, nor a
+criterion using the location of one entry relative to another. In
+particular it does not conflict with finite linear programming.
+
+\begin{theorem}[Uniform computation on infinite inputs]\label{th:fin}
+Under the promise that the input is a total computable strictly
+increasing sequence of positive integers, deciding either question
+is many-one equivalent to deciding whether a total computable binary
+stream has only finitely many ones. The reductions are uniform
+transformations of programs preserving the respective promises.
+Both problems are $\Sigma^0_2$-complete in this sense. Hardness persists
+on inputs satisfying the classical necessary conditions above.
+\end{theorem}
+\begin{proof}
+For a prefix of length $l$ search for the least positive integer $D$
+making all growth deadlines feasible, or the least positive integer $D$
+for which all the density ratios on the prefix can reach $1/D$
+simultaneously. These are finite searches by enumeration. For growth
+one can use $D=2l$ and the interval $(l,2l]$. For density the singleton
+$\{1\}$ works with $D=X_l$. The least integers form a nondecreasing
+sequence. Boundedness is equivalent to the full requirement, by taking
+a subsequence of witnesses on which membership at each integer
+stabilizes. Output a one at each increase. This gives the first reduction.
+
+For the reverse reduction construct once and for all an infinite
+computable density admissible set $E_0$ by Lemma~\ref{lem:transfer},
+starting with all positive exponents and requiring $n_j\ge 2^j$ as well.
+To do this, test successive candidates by exact finite counts, using
+a full period for the density and the specified finite interval for
+the earlier multiples. The existence proof guarantees termination.
+Its witness contains 2, so adjoining any finite set of exponents
+preserves admissibility, with a possibly smaller constant.
+
+For a binary stream $(e_s)_{s\ge1}$ take
+\[
+         E=E_0\ \cup\!
+         \bigcup_{\{s:e_s=1\}} \big((s^6,s^6+s]\cap\N\big).
+\]
+Membership at $n$ reads only finitely many bits with $s^6<n$.
+The increasing enumerations of $E$ and $B_E$ are total and computable
+from the stream. If there are finitely many ones, $E$ is admissible.
+Infinitely many ones give arbitrarily long runs. Transfer settles
+growth as well.
+
+In all cases $\card{E\cap[1,H]}\ll \log(2H)+H^{1/3}$. This follows by
+summing $s$ for $s\le H^{1/6}$ and using the sparsity of $E_0$.
+Hence $\sum_{n\in E}1/n<\infty$ by summation by parts. Each $I_n$
+contributes $O(1/n)$ to the first growth sum and $O(1)$ to the
+reciprocal sum. Thus $B_E$ passes both classical tests.
+
+The finite-ones problem here has the usual
+$\Sigma^0_2$ complexity on promised total inputs. It asks whether
+there exists a stage after which every bit is zero. Conversely, for
+any computable predicate $R(z,k,t)$ consider the least $k\le s$
+with $R(z,k,t)$ for all $t\le s$, using $s+1$ if none exists.
+This integer is nondecreasing with $s$ and bounded exactly if
+$\exists k\,\forall t\,R(z,k,t)$. Record increases to obtain a total
+binary stream uniformly in $z$. This proves the hardness claim
+without assuming a way to decide totality of arbitrary programs.
+Even the complement of the halting problem reduces to finite ones
+by putting ones at every stage after a computation halts.
+\end{proof}
+
+\section{Sources and checks}
+The finite duality argument uses standard linear programming, including
+the classical description of the chain polytope. The general growth
+application depends on the new simultaneous rounding result in
+\cite{LP}. There is an earlier unrestricted enumeration criterion
+\cite{Enum}. We make no priority claim for the classical necessary
+conditions or for local upper bounds on primitive sets.
+
+The code \texttt{check/walks.py} independently solves the two finite
+programs of Theorem~\ref{th:identity} with rational primal and dual
+certificates. It extracts a transition table and recomputes the
+hitting probabilities by \eqref{eq:walk}. For $b_i=i$, $1\le i\le10$,
+the uncapped primal value is $1/3$ and the walk sum is $3$. For dyadic
+cutoffs $2,4,8,16,32$ with matching quotas the values are $8/21$ and
+$21/8$. These examples illustrate the identity. They are not used
+to infer the infinite statements.
+
+The present note gives written proofs. The separate Lean project
+formalizes another classification, based on quadratic inequalities.
+This work was developed by OpenAI Codex under the direction of the
+repository owner. Claude Fable was consulted for mathematical criticism.
+
+
+\begin{thebibliography}{10}
+\bibitem{ESS}
+P.~Erd\H{o}s, A.~S\'ark\"ozy and E.~Szemer\'edi,
+\href{https://users.renyi.hu/~p_erdos/1970-09.pdf}{On divisibility
+properties of sequences of integers}, in \emph{Number Theory,
+Debrecen 1968}, Colloq. Math. Soc. J\'anos Bolyai \textbf{2} (1970),
+35--49. See pp.~37--38 and 41--42.
+\bibitem{E}
+P.~Erd\H{o}s,
+\href{https://users.renyi.hu/~p_erdos/1980-03.pdf#page=13}{A survey
+of problems in combinatorial number theory}, \emph{Ann. Discrete Math.}
+\textbf{6} (1980), 89--115, p.~101.
+\bibitem{EP}
+T.~F.~Bloom, \href{https://www.erdosproblems.com/892}{Erd\H{o}s
+Problem \#892}, accessed 12 December 2026 (UTC).
+
+\bibitem{Chains}
+B.~Alexeev, K.~Barreto, Y.~Li, J.~D.~Lichtman, L.~Price, J.~I.~Shah,
+Q.~Tang and T.~Tao, \href{https://arxiv.org/abs/2605.00301v1}
+{Primitive sets and von Mangoldt chains: Erd\H{o}s Problem \#1196
+and beyond}, arXiv:2605.00301v1 (2026), Remark 1.8, Example 2.8,
+and Theorem 3.1.
+\bibitem{LP}
+Codex research project,
+\href{https://github.com/z0lw/erdos-892-chain-rounding/blob/a07f6832ac569eeb2dc717eaf46f0b4d58030abc/paper/main.pdf}
+{Simultaneous rounding on the divisibility order}, Theorems 1.1 and 1.2,
+December 2026.
+\bibitem{Davis}
+C.~Davis's project with OpenAI Codex,
+\href{https://github.com/1337isnot1337/solved-conjectures/tree/8203a4c98295bdfdff7b6b19ee3b616be6020de5/results/erdos-primitive-sequence}
+{Erd\H{o}s's primitive sets at prescribed scales},
+including \href{https://github.com/1337isnot1337/solved-conjectures/blob/8203a4c98295bdfdff7b6b19ee3b616be6020de5/results/erdos-primitive-sequence/transport.md}
+{When can a primitive set be dense at prescribed scales?},
+and \href{https://github.com/1337isnot1337/solved-conjectures/blob/8203a4c98295bdfdff7b6b19ee3b616be6020de5/results/erdos-primitive-sequence/intervals.md}
+{How many primitive density peaks fit in a translated interval?},
+12 December 2026.
+\bibitem{Stanley}
+R.~P.~Stanley,
+\href{https://math.mit.edu/~rstan/pubs/pubfiles/66.pdf}{Two poset
+polytopes}, \emph{Discrete Comput. Geom.} \textbf{1} (1986), 9--23.
+
+\bibitem{E35}
+P.~Erd\H{o}s,
+\href{https://users.renyi.hu/~p_erdos/1935-04.pdf}
+{Note on sequences of integers no one of which is divisible by any other},
+\emph{J. London Math. Soc.} \textbf{10} (1935), 126--128.
+\bibitem{Behrend}
+P.~Erd\H{o}s, A.~S\'ark\"ozy and E.~Szemer\'edi,
+\href{https://users.renyi.hu/~p_erdos/1967-09.pdf}
+{On a theorem of Behrend}, \emph{J. Austral. Math. Soc.} \textbf{7}
+(1967), 9--16.
+\bibitem{Enum}
+CGandGameEngineLearner project,
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7834}
+{Finite-prefix tests for problem 892},
+issue 7834 and \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/7835}
+{pull request 7835}, 3 December 2026.
+\end{thebibliography}
+\end{document}
