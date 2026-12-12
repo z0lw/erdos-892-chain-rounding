@@ -5,7 +5,7 @@ from itertools import combinations, product
 from math import prod
 from random import Random
 
-from criteria import compressed, ordinary, profiles, require
+from criteria import clip_growth, compressed, ordinary, profiles, require
 
 
 def primitive(values):
@@ -53,6 +53,20 @@ def check_ordinary():
                             or a == (1,) for a in antichains), "first-cutoff test")
                 require(value > Q(1, n), "expected a finite integrality gap")
     print("Ordinary programs agree with exhaustive antichain bounds and exact interval averages.")
+
+
+def check_clipping():
+    require(clip_growth([1, 3, 5, 10**100, 10**200]) == [(1, 1), (3, 2), (5, 5)],
+            "incorrect clipping or repeated cutoff")
+    for h in range(1, 5):
+        for b in combinations(range(1, 9), h):
+            pairs = [(x, i) for i, x in enumerate(b, 1)]
+            clipped = clip_growth(b)
+            initial = ordinary(pairs).solve()[0]
+            reduced = ordinary(clipped).solve()[0]
+            require(initial/4 <= reduced <= initial, "growth comparison failed")
+            require(clipped[-1] == (h, h), "wrong final quota")
+    print("Clipped growth programs satisfy both comparison bounds.")
 
 
 def check_profiles():
@@ -155,5 +169,6 @@ def check_digits():
 
 if __name__ == "__main__":
     check_ordinary()
+    check_clipping()
     check_profiles()
     check_digits()

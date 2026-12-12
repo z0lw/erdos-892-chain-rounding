@@ -95,13 +95,21 @@ the proof. The size bound is quasipolynomial in the bit length of the
 largest cutoff.
 \end{proof}
 
-For the domination question one can also replace $b_i$ by
-$\min(b_i,i^2)$ in the first test or the smaller test. Indeed
-$\pi(i^2)\gg i$ for $i\ge2$. Average feasible weights for the original
-first test with the indicator of the primes, adjusting an initial
-coordinate as in Section~\ref{sec:main}. Conversely the new cutoffs are
-no larger. Thus for a prefix of length $l$ the smaller test can take
-$H=O(\log(l+2))$ irrespective of the sizes of the supplied $b_i$.
+\paragraph{A linear bound on the horizon for growth.}
+For a prefix of length $l$, replace $b_i$ by $\min(b_i,l)$ and merge
+repeated cutoffs by retaining the largest quota. If $T$ is the original
+linear optimum and $T'$ the clipped one, then
+\[
+                         T/4\le T'\le T.
+\]
+Indeed, restrict an optimizer to $[1,l]$ and average it with the
+indicator of $(l/2,l]\cap\N$, a primitive set of size at least $l/2$.
+This retains at least $Ti/2$ at each unchanged cutoff and supplies
+at least $l/4\ge Ti/4$ at $l$. The converse inequality follows by
+extending by zero. Thus the ordinary test needs only $2l+1$ variables
+and $O(l\log(2l))$ inequalities. By \eqref{eq:finite} the smaller test
+also permits clipping, now with absolute comparison constants. Its
+height is at most $\ceil{\logt l}$, irrespective of the input sizes.
 
 \subsection{The two comparisons}
 We prove the next two assertions. All implicit constants in them may

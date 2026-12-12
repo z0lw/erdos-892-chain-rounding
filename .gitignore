@@ -13,3 +13,6 @@
 **/__pycache__/
 **/.lake/
 .DS_Store
+
+*.ir
+*.ir.sig

@@ -123,6 +123,14 @@ def validate(pairs):
         raise ValueError("cutoffs must strictly increase")
 
 
+def clip_growth(values):
+    """The linear horizon reduction in Section 2, with one quota per cutoff."""
+    raw = [(b, i) for i, b in enumerate(values, 1)]
+    validate(raw)
+    # Later entries have the larger quota.
+    return list({min(b, len(raw)): i for b, i in raw}.items())
+
+
 def ordinary(pairs):
     validate(pairs)
     n = pairs[-1][0]
@@ -234,6 +242,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("test", choices=["ordinary", "compressed"])
     parser.add_argument("mode", choices=["growth", "peaks"])
+    parser.add_argument("--clip", action="store_true",
+                        help="truncate growth deadlines at the prefix length, then merge ties")
     parser.add_argument("values", nargs="+", type=int,
                         help="positive b_i for growth, positive n_i for peaks")
     options = parser.parse_args()
@@ -241,6 +251,11 @@ if __name__ == "__main__":
         parser.error("expected positive entries")
     pairs = ([(b, i) for i, b in enumerate(options.values, 1)]
              if options.mode == "growth" else [(1 << n, 1 << n) for n in options.values])
+    if options.clip:
+        if options.mode != "growth":
+            parser.error("--clip applies only to growth")
+        pairs = clip_growth(options.values)
+        print(f"Clipped growth constraints {pairs}")
     build = ordinary if options.test == "ordinary" else compressed
     program = build(pairs)
     result, _, _ = program.solve()

@@ -1,0 +1,57 @@
+# Reproducing the Lean proof
+
+[Companion paper](../paper/quadratic.pdf) · [Main formal statement](../lean/Erdos892/Statements.lean) · [Definitions of the numbers](../lean/Erdos892/Numbers.lean)
+
+The Lean project proves a classification for all positive input sequences using the quadratic scores in the companion paper. The first paper gives the stronger algorithmic result about linear programs. The Lean project does not assume the first paper and does not formalize the compression or prime distribution estimates there.
+
+## From a fresh checkout
+
+Use Git and [Elan](https://github.com/leanprover/elan). The toolchain is pinned to Lean 4.36.0. The Mathlib revision is `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. All package revisions are in [lake-manifest.json](../lean/lake-manifest.json). Allow space for the Mathlib checkout and cache.
+
+```sh
+git clone https://github.com/z0lw/erdos-892-chain-rounding.git
+cd erdos-892-chain-rounding
+git rev-parse HEAD
+cd lean
+lean --version
+lake exe cache get $(awk '/^(public )?import Mathlib\./ {print $NF}' Erdos892/*.lean | sort -u)
+lake build
+lake env lean Check.lean
+```
+
+For a historical version, use `git checkout --detach` with its commit hash before entering the Lean directory. The cache step is optional and speeds up the build. It uses the imported Mathlib modules and their dependencies. An unrestricted `lake exe cache get` also works with more disk space. To rebuild and check a prepared checkout from the repository root, run `make formal`.
+
+[Check.lean](../lean/Check.lean) prints the main statements and checks the output of `#print axioms` for the listed theorems with Lean's message guards. The expected list is `propext`, `Classical.choice`, `Quot.sound`. To see the raw lists for two theorems separately, run the following in `lean/`.
+
+```sh
+printf '%s\n' 'import Erdos892' '#print axioms PrimitiveGrowth.erdos_892' \
+  '#print axioms PrimitiveGrowth.finite_comparison' | lake env lean --stdin
+```
+
+## What the statements mean
+
+The index `l` in the code corresponds to a prefix of length $h=l+1$. Sequence indices begin at zero. All positive integers from 1 through each cutoff are counted, including the cutoff. The bounds hold for every index with a common positive constant. A sequence of optimal but incompatible finite sets would require a compactness argument, which is included.
+
+| File | Declarations and content |
+| --- | --- |
+| [Statements](../lean/Erdos892/Statements.lean) | `PrimitiveGrowth.erdos_892` expands the three questions. The first and third parts are equivalences. The middle part is Phal and Gemini's affirmative answer to the gcd question. |
+| [Numbers](../lean/Erdos892/Numbers.lean) | `growthNumber`, `peakNumber`, `growthNumber_congr`. The numbers use only finitely many entries of the input and real optimization on a finite box. A zero fallback ensures the supremum is defined. |
+| [Quadratic](../lean/Erdos892/Quadratic.lean) | `Quadratic.round` uses one fixed antichain `pick` for every ideal. Penalties include all strict successors in the finite ground set, even outside that ideal. |
+| [Exact](../lean/Erdos892/Exact.lean) | `round_finite`, `compact`, `test_iff`. The latter is an exact criterion for arbitrary simultaneous lower quotas at nondecreasing cutoffs. |
+| [Classification](../lean/Erdos892/Classification.lean) | Range, enumeration, real and integer dilations, and the basic full-box tests. |
+| [Interior](../lean/Erdos892/Interior.lean) | `value_shade` keeps a quarter of each positive count in the smaller box. |
+| [Coding](../lean/Erdos892/Coding.lean) | `squarefree_encoding` uses the prime assignment of Phal and Gemini. |
+| [Packing](../lean/Erdos892/Packing.lean) | `universal_packing`, `pack`, `amplify` use squares of primitive labels. |
+| [Horizon](../lean/Erdos892/Horizon.lean) | `cap_horizon` reduces the integer interval to the number of deadlines. |
+| [Comparison](../lean/Erdos892/Comparison.lean) | `finite_comparison` gives both bounds for the growth number times the least integer dilation. |
+| [Growth](../lean/Erdos892/Growth.lean) and [Density](../lean/Erdos892/Density.lean) | Both uniform and unbounded-subsequence criteria. In particular, failure forces the corresponding numbers to tend to zero. |
+
+Except for `Quadratic` and the upstream module, these declarations are in the `PrimitiveGrowth` namespace. The growth statement even allows nonmonotone positive deadlines. For strictly increasing inputs, incomparable indices and pairwise distinct indices yield the two equivalent gcd conventions explained in the [scope note](scope.md). Both versions are available, as `gcd_case` and `gcd_distinct`. The single-output requirement on the set or sequence is explicit in each statement.
+
+`general` allows the strict bound with a natural-number scale. `strict_peaks` treats the open right endpoint, keeping the original normalization. The dyadic statements also allow the exponent zero. If the first inclusive cutoff is 1, positive density there forces 1 into the set. Primitivity then precludes positive density at unbounded cutoffs. The theorem remains an equivalence in that case.
+
+## Prior proof and license
+
+[PhalGemini.lean](../lean/Erdos892/PhalGemini.lean) is a port of [Phal and Gemini's Lean proof](https://github.com/shubhamphal/erdos-892/blob/60f362be1754a361c2bca8d6663a366afc58a92b/Erdos892.lean) under the [Apache License 2.0](../third_party/Phal-Gemini/LICENSE). The header documents the local compatibility changes. Run `python3 check/upstream.py` from the repository root to download both pinned originals, compare their SHA-256 hashes and reproduce the source edits. The normal Lean build has no dependency on the availability of the upstream proof repository.
+
+The gcd result in the main theorem uses the complete prior result. The new squarefree encoding uses the factorization and prime assignment lemmas, including `canonical_triple`, `validTag_base`, `validTag_step`, `tagPrime_spec` and `tagPrime_inj`, from the same source. Their proofs are checked locally. The density and general poset rounding arguments are independent of the prime assignment. The authors of the prior work are not responsible for the new uses of their results.

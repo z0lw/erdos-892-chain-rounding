@@ -1,8 +1,8 @@
 # Simultaneous rounding on the divisibility order
 
-[Read the paper (PDF)](paper/main.pdf) · [TeX source](paper/main.tex) · [Scope and earlier work](docs/scope.md) · [日本語の概要](docs/overview-ja.md)
+[Linear programs (PDF)](paper/main.pdf) · [Quadratic tests (PDF)](paper/quadratic.pdf) · [Lean proof](docs/formal.md) · [Earlier work](docs/scope.md) · [日本語の概要](docs/overview-ja.md)
 
-This repository gives a proposed solution to the general growth question in [Erdős problem 892](https://www.erdosproblems.com/892). A set of positive integers is *primitive* if no two different members divide one another.
+This repository gives proposed criteria for the growth and density questions in [Erdős problem 892](https://www.erdosproblems.com/892). A set of positive integers is *primitive* if no two different members divide one another.
 
 **Main theorem.** Suppose nonnegative weights on the positive integers sum to at most one on every finite divisibility chain. Write $F(x)$ for their sum through $x$. For every fixed $D\ge1$, there is one primitive set $A$ such that
 
@@ -30,6 +30,20 @@ Let $T_l$ be the optimum. **The criterion is $\inf_l T_l>0$.** Theorem 1.1 prove
 
 The condition is a uniform lower bound over all finite prefixes. A single numerical optimum cannot decide the infinite question. Section 2 gives another test with rational data, no prime list, and $\exp(O((\log\log X)^2))$ indices. Equation (2.7) compares the two optima up to absolute factors. The estimates do not give practical rounding constants.
 
+For growth, the first $h$ deadlines can be clipped to $\min(b_i,h)$. Merge equal cutoffs using their largest quota. The optimum of the ordinary program stays between one quarter of the original value and that value. This takes only $2h+1$ variables even if a deadline is exceptionally large.
+
+## A separate proof in Lean
+
+The [companion paper](paper/quadratic.pdf) gives two more numerical tests and an explicit comparison. If $D_h$ is the least integer dilation that works on the first $h$ deadlines, the quadratic test gives a number $G_h$ from just the clipped deadlines with
+
+$$
+ 2^{-9}\le D_h G_h\le 2^{18}.
+$$
+
+The proof combines rounding on all order ideals, a squarefree encoding of the integers and a way to combine multiple primitive sets into one. The two classification questions each have an equivalence in Lean. The affirmative gcd result is prior work by Phal and Gemini. The quadratic tests need no theorem from the first paper. They involve nonconvex optimization and have different computational guarantees.
+
+Read the [main statement](lean/Erdos892/Statements.lean), [numerical definitions](lean/Erdos892/Numbers.lean) and [build instructions](docs/formal.md). With Lean and the pinned dependencies installed, run `make formal` to build the project and check the axiom lists.
+
 ## Reproduce the checks
 
 Use Python 3.10 or newer. The example programs depend only on the standard library. From the repository root run
@@ -39,16 +53,17 @@ python3 check/verify.py
 python3 check/criteria.py ordinary growth 1 2 3 4 5 6 7 8 9 10
 python3 check/criteria.py ordinary peaks 1 2 3 4 5
 python3 check/criteria.py compressed peaks 4 8 12 17 20
+python3 check/criteria.py ordinary growth 1 3 5 1000000 1000000000 --clip
 ```
 
-The first two optima are $1/3$ and $8/21$. Each computation checks a rational feasible solution and a dual upper bound at the same value. The small simplex solver prioritizes transparency and is intended for small examples. The complexity statement in the paper uses polynomial-time rational linear programming.
+The first two optima are $1/3$ and $8/21$. The clipped optimum in the last example is $3/7$. Each computation checks a rational feasible solution and a dual upper bound at the same value. The small simplex solver prioritizes transparency and is intended for small examples. The complexity statement in the paper uses polynomial-time rational linear programming.
 
 [The verification script](check/verify.py) also compares against exhaustive enumeration of small primitive sets, checks hand-countable compressed instances and tests the ordering and coverage argument with miniature prime cells. These are finite checks. They do not formally certify the infinite theorem.
 
-To build the PDF using [Tectonic](https://tectonic-typesetting.github.io/), run `make paper`. This writes `build/main.pdf` and leaves the checked-in PDF untouched. The first build may fetch TeX resources. `make verify` and `make examples` run the commands above.
+To build both PDFs using [Tectonic](https://tectonic-typesetting.github.io/), run `make paper`. This writes `build/main.pdf` and `build/quadratic.pdf` and leaves the checked-in PDFs untouched. The first build may fetch TeX resources. `make verify` and `make examples` run the commands above.
 
 ## Status and credit
 
-This is an AI-generated research manuscript by OpenAI Codex, directed by the repository owner. Claude Fable provided mathematical criticism. The paper has not undergone independent human peer review. This release contains the written proof and computational checks. It makes no claim to a complete Lean verification, a priority determination by a third party, or an award.
+This is an AI-generated research manuscript by OpenAI Codex, directed by the repository owner. Claude Fable provided mathematical criticism. The paper has not undergone independent human peer review. The formal proof concerns the companion paper's criteria. The first paper's linear programming and compression theorems have written proofs with computational examples. There has been no external determination of priority or award.
 
-The [December 3 enumeration proposal](https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7834), [Phal and Gemini’s gcd theorem](https://github.com/shubhamphal/erdos-892) and [Davis’s project on prescribed density](https://github.com/1337isnot1337/solved-conjectures/tree/8203a4c98295bdfdff7b6b19ee3b616be6020de5/results/erdos-primitive-sequence) are prior work. Our claim concerns uniform rounding at arbitrary densities, the general fractional criterion and the smaller rational test. See [the source comparison](docs/scope.md) for qualifications.
+The [December 3 enumeration proposal](https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7834), [Phal and Gemini’s gcd theorem](https://github.com/shubhamphal/erdos-892) and [Davis’s project on prescribed density](https://github.com/1337isnot1337/solved-conjectures/tree/8203a4c98295bdfdff7b6b19ee3b616be6020de5/results/erdos-primitive-sequence) are prior work. The main new assertions concern uniform rounding at arbitrary densities, the general fractional criterion and the smaller rational test. The companion paper includes a separate quantitative comparison. See [the source comparison](docs/scope.md) for qualifications.

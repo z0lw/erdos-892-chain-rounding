@@ -83,7 +83,11 @@ after summation over $n$, since counting multiples of any product of
 the distinct primes has rounding error at most one. There are at most
 $Y_j^{1/2}$ tuples. In the independent moment, a prime occurring once
 gives zero, and every centered moment of order at least two has absolute
-value at most $1/p$. Grouping equal positions gives the stated bound.
+value at most $1/p$. For each partition of the $s$ positions into
+$r$ equal-prime classes of size at least two, drop the distinctness
+requirement in the resulting upper bound. The sum of absolute values
+is then at most $\mu^r$. There are $O_s(1)$ partitions and
+$r\le s/2$, giving the stated main term after multiplication by $Z$.
 Divide by $(e_j/2)^s$ and use $Z\ge Y_j$.
 The resulting proportion is $O_s(2^{-sj/4})$, as required.
 \end{proof}

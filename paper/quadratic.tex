@@ -1,0 +1,327 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.12in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{13,68,99}
+\usepackage[unicode,colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\hypersetup{pdftitle={Finite quadratic tests for primitive sequences},
+ pdfsubject={Counting functions of primitive sets and Erdos problem 892},
+ pdfauthor={Codex research project}}
+\urlstyle{same}
+\usepackage{enumitem}
+\setlist{leftmargin=*,itemsep=3pt,topsep=5pt}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Pp}{\mathcal P}
+\newcommand{\B}{\mathcal B}
+\newcommand{\D}{\mathcal D}
+\newcommand{\U}{\mathcal U}
+\newcommand{\G}{\mathcal G}
+\newcommand{\T}{\mathcal T}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\logt}{\log_2}
+\newcommand{\sm}{\setminus}
+\DeclareMathOperator{\lcm}{lcm}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\boxx}{\mathcal W}
+\begin{document}
+\title{\bfseries Finite quadratic tests for primitive sequences\\[4pt]
+\large A companion to \emph{Simultaneous rounding on the divisibility order}}
+\author{\normalsize Codex research project}
+\date{\small December 2026}
+\maketitle
+\begin{abstract}
+We compare the least dilation needed on a finite list of $h$ deadlines
+with a number calculated from their truncations at $h$. The bounds are
+explicit and uniform in $h$. The proof uses simultaneous rounding on
+order ideals and a squarefree encoding that packs many primitive sets into one.
+Both tests in this note and the comparison for growth are formalized in Lean.
+The separate linear programming results of the first paper
+use different arguments.
+\end{abstract}
+
+\section{Two numbers determined by the input}
+Let $\N$ start at one. A primitive set contains no two distinct positive
+integers comparable by divisibility. All its members are positive.
+Write $A(x)=\card{A\cap[1,x]}$. For $1\le x\le N$ and $w\in[0,1]^N$ put
+\begin{equation}\label{eq:q}
+ Q_x(w;N)=\sum_{u\le x} w_u\left(1-\sum_{\substack{u\mid v\\u<v\le N}}w_v\right),
+ \qquad
+ \boxx_N=\left[\frac{1}{4N^2},\frac12\right]^N.
+\end{equation}
+The upper limit of the inner sum is always $N$, including when $x<N$.
+There are $O(N\log(2N))$ interaction terms, shared by all the sums.
+
+\paragraph{Growth.}
+Given $b_1,\ldots,b_h\in\N$, define
+\begin{equation}\label{eq:g}
+G_h=\max_{\substack{d\in\{1,\ldots,h\}\\w\in\boxx_h}}
+  \frac{1}{d}\left(\max\left\{0,\min\left\{1,\min_{1\le i\le h}
+  \frac{Q_{\min(db_i,h)}(w;h)}{i}\right\}\right\}\right)^2.
+\end{equation}
+Only the $h$ integers $\min(b_i,h)$ are read. One can equivalently
+maximize $t$ subject to $td\le r^2$, $0<r\le1$ and the $h$ lower
+bounds $Q_{\min(db_i,h)}\ge ri$, including zero as a fallback.
+This is the form used in Lean.
+
+\paragraph{Density.}
+For nondecreasing positive integer cutoffs $X_i$, take $N=X_h$ and put
+\begin{equation}\label{eq:p}
+ P_h=\max_{w\in\boxx_N}
+ \max\left\{0,\min_{1\le i\le h}\frac{Q_{X_i}(w;N)}{X_i}\right\}.
+\end{equation}
+Both maxima exist by continuity on a compact box, with finitely many
+choices of $d$ in \eqref{eq:g}. These are generally nonconvex tests.
+The box has $h$ coordinates in \eqref{eq:g} and $X_h$ in \eqref{eq:p}.
+
+\begin{theorem}\label{th:num}
+For each $h\ge1$ let $D_h$ be the least positive integer $D$ for which
+a primitive set $A$ satisfies $A(Db_i)\ge i$ for $1\le i\le h$.
+Let $R_h$ be the largest possible $\min_{i\le h} A(X_i)/X_i$.
+Then
+\[
+              2^{-9}\le D_h G_h\le 2^{18},\qquad
+              R_h/4\le P_h\le R_h.
+\]
+Consequently, for the two classification questions in \cite{E,EP},
+\begin{enumerate}[label=(\roman*)]
+\item There is a strictly increasing primitive sequence with $a_i\ll b_i$
+exactly when $\inf_h G_h>0$.
+\item One primitive set has $A(X_i)\gg X_i$ at every $X_i$ exactly when
+$\inf_h P_h>0$. In particular one can take $X_i=2^{n_i}$.
+\end{enumerate}
+In either condition one can replace the infimum by a limit superior.
+\end{theorem}
+
+The questions for increasing sequences are included. In fact, for
+growth the $b_i$ can be arbitrary positive integers. The interval
+$(h,2h]$ shows that $D_h\le 2h$. Both finite optima $D_h,R_h$
+can be witnessed by finite sets, by truncation. The number $G_h$
+uses an internal scale search with a fixed range.
+Its comparison with $1/D_h$ is separate from the first paper's
+linear program, which has no scale variable.
+
+\section{Rounding simultaneously on all ideals}
+The full-box objective on the entire ground set of a comparability
+graph is the independent-set formula of Harant \cite[Theorem~7]{Harant}.
+We need a single choice for many restricted objectives.
+
+\begin{lemma}\label{lem:round}
+Let $S$ be a finite partially ordered set with $0\le w_u\le1$.
+Put $s_u=\sum_{v>u}w_v$ and $p_u=w_u(1-s_u)$.
+Let $B$ be the set of minimal elements of $\{u:p_u>0\}$.
+For every order ideal $T\subseteq S$,
+\[
+          \sum_{u\in T}p_u\le \card{B\cap T}.
+\]
+\end{lemma}
+\begin{proof}
+Every positive term in $T$ lies above or at an element $a$ of $B\cap T$.
+For each such $a$, the total of the positive terms at or above it is at most
+$w_a(1-s_a)+s_a\le1$, since $s_a<1$ and every strict successor
+contributes at most its weight. Summing gives the assertion even if
+some terms are counted more than once.
+\end{proof}
+
+For divisibility on $[1,N]$, $B$ is primitive and every $[1,x]$ is an
+ideal. Thus $B(x)\ge Q_x(w;N)$ simultaneously, without rounding any
+required quota down. Conversely, for the indicator of a primitive
+set $A$ all the scores equal $A(x)$. For instance an arbitrary finite
+list of exact count lower bounds is feasible if and only if it is
+feasible for the scores on the full box. The penalty coefficient one
+cannot be decreased in this assertion. On a chain of two vertices
+with both weights one, coefficient $c<1$ gives $2-c>1$.
+
+For the smaller box $\boxx_N$, use weight $1/2$ on $A$ and
+$\epsilon=1/(4N^2)$ elsewhere. For $u\in A$ all strict successors
+have weight $\epsilon$. For $u\notin A$ the loss is at most $N\epsilon$.
+In both cases
+$p_u\ge\ind_A(u)/2-N\epsilon$. Hence
+\begin{equation}\label{eq:shade}
+ Q_x(w;N)\ge A(x)/2-1/4\ge A(x)/4\qquad\text{if }A(x)\ge1.
+\end{equation}
+The last inequality and the lemma prove the bounds for $P_h$.
+
+
+\section{One encoding for all integers}
+We use the prime assignment of Phal and Gemini
+\cite[Sections 3 and 5, Theorem~5.2]{PG}. Here is the precise
+part needed. A base index $i$ can consist of a $\{2,3\}$-smooth factor
+$s$, a squarefull factor $d$ supported on primes at least $5$, and the
+unit layer. Its weight is $W_0(i)=sd$. Allow $s=d=1$. For each
+base index there is a tag of this weight. For any nonempty finite
+set $S$ of valid tags there is a tag of weight
+$W_0(i)\prod_{\delta\in S}q_\delta$. Tags $\gamma$ have distinct
+assigned primes satisfying
+\[
+       1024\,\mathrm{wt}(\gamma)<q_\gamma
+                   \le 16384\,\mathrm{wt}(\gamma).
+\]
+The construction is well-founded because every tag in $S$ has smaller
+weight than the one formed from $S$. The cited result proves the
+supply of primes, including all such tags. This ingredient is checked
+in the accompanying port of the authors' Lean proof.
+
+\begin{lemma}\label{lem:code}
+There is one function $f$ on the positive integers such that
+$f(n)$ is squarefree, $1024n<f(n)\le16384n$, and
+$f(m)\mid f(n)$ implies $m\mid n$.
+\end{lemma}
+\begin{proof}
+Factor $n=sdu$ by putting the full powers of 2 and 3 in $s$,
+the full powers of other primes of exponent at least two in $d$,
+and the remaining primes in $u$. Then $u$ is squarefree. Form $S$
+from all tags whose assigned primes divide $u$. This set is finite
+by injectivity. Let $e=\prod_{\delta\in S}q_\delta$ and $v=u/e$.
+Choose the tag $\gamma$ of weight $sde$ provided by the rule above,
+using a base tag if $S$ is empty. Put $f(n)=q_\gamma v$.
+No assigned prime divides $v$, so this value is squarefree and the
+bounds follow from $\mathrm{wt}(\gamma)v=n$. Divisibility of two
+outputs forces equality of their assigned primes, hence of the tags
+and their weights. Cancelling the prime gives divisibility of the
+two residual factors. Multiplying by the common weight proves the claim.
+\end{proof}
+
+\begin{corollary}\label{cor:amp}
+If $I$ is primitive and $A_j$ is primitive for each $j\in I$, all maps
+$a\mapsto j^2 f(a)$, $a\in A_j$, give disjoint, injective images in
+a single primitive set. In particular for any primitive $A$ and
+$m\ge1$ there exists a primitive $B$ with
+\[
+             B(65536m^2 x)\ge mA(x) \qquad(x\in\N).
+\]
+\end{corollary}
+\begin{proof}
+If $j^2f(a)\mid k^2f(b)$, then $2v_p(j)\le 2v_p(k)+1$
+for every prime $p$. This forces $j\mid k$, so $j=k$. The lemma
+then gives $a\mid b$ and hence $a=b$. For the last assertion
+take the $m$ labels $m<j\le2m$ and $A_j=A$ for all of them.
+\end{proof}
+
+\section{The finite comparison and the infinite conclusion}
+Suppose $A(Db_i)\ge i$ for all $i\le h$. Put
+\[
+ B=\{2a:a\in A,\ 2a<h\}
+      \ \cup\ \{y\in\N:y\text{ odd},\ h/2\le y\le h\}.
+\]
+This is primitive. No even member divides an odd member, and a proper
+multiple of one of the odd members is at least $h$, with equality only
+possible for the even multiple $2y$. The odd interval contains at least
+$\lceil h/4\rceil$ members, as seen by writing $h=4q+j$ with $0\le j<4$.
+Set $d=\min(2D,h)$. If $2Db_i<h$, the even members supply $i$ values
+through $db_i$. Otherwise the cutoff is $h$ after truncation. Thus
+\[
+                 B(\min(db_i,h))\ge i/4\qquad(i\le h).
+\]
+By \eqref{eq:shade} this gives $r=1/16$ and $G_h\ge1/(512 D)$.
+
+Conversely let $d,r,w$ give a positive trial $t\le r^2/d$.
+Lemma~\ref{lem:round} gives a primitive $A$ with $A(db_i)\ge ri$
+for $i\le h$. Put $m=\lceil1/r\rceil$, so $1\le mr\le2$.
+Corollary~\ref{cor:amp} supplies $D=65536m^2 d$ with
+$D t\le 65536(mr)^2\le 2^{18}$. This proves the comparison.
+
+For the passage to infinity, $D_h$ is nondecreasing and $R_h$
+nonincreasing. Thus a positive lower bound for $G_h$ or $P_h$
+along any unbounded subsequence supplies a uniform dilation or
+a uniform positive count ratio for the respective finite problems.
+Take a subsequence of the witnessing sets whose membership at each
+integer stabilizes. Primitivity and all count bounds pass to the
+limit since every individual constraint uses finitely many coordinates.
+For growth, the limiting counts imply infinitude. Its increasing
+enumeration satisfies the required deadlines. Conversely, taking the
+range of such a sequence and rounding its dilation up gives a uniform
+bound for $D_h$. A set attaining the required densities bounds all
+$R_h$ away from zero. This proves Theorem~\ref{th:num}.
+
+For the special gcd question, Phal and Gemini \cite[Theorem~1.1]{PG}
+give the uniform dilation $16384$ when $\gcd(b_i,b_j)$ never belongs
+to the sequence for incomparable inputs. Thus $G_h\ge2^{-23}$ under
+their hypothesis. The same statement holds with the pairwise distinct
+indices convention, since a gcd of comparable inputs equals an input.
+Both formulations of the cited result are included in the Lean project.
+
+\section{Comparison with the linear test}
+This section uses the first paper \cite{LP}. Write $T_h$ for its
+ordinary program evaluated on the corresponding data. For density
+with $X_1\ge2$, Theorem~1.2(a) there, at $D=1$, gives
+$R_h\gg T_h$ by extending optimal weights by zero. Also $R_h\le T_h$
+by taking indicators. Thus $P_h\asymp T_h$ with absolute constants.
+
+For growth let $T_h=t>0$. The same rounding at $D=1$ gives one primitive
+set $A$ with $A(2b_i)\ge cti$ for $i\le h$, even if $b_1=1$.
+Here $0<c\le1$ is absolute. Taking $m=\lceil 1/(ct)\rceil$ in
+Corollary~\ref{cor:amp} gives $D_h\ll t^{-2}$, hence $G_h\gg T_h^2$.
+In the other direction $G_h\ge\eta>0$ implies
+$D_h\le D=\lceil2^{18}/\eta\rceil$. Apply the first paper's
+Theorem~1.2(a) with this $D$ to a witnessing indicator. Use the
+resulting indicator in the linear program, averaging it with that
+of $\{1\}$ if needed at the first cutoff. For increasing $b_i$ this
+gives $T_h\gg_\eta1$ uniformly in $h$. The first paper and the present
+note give two different routes to a test, with different quantitative
+guarantees.
+
+\paragraph{Formal scope and priority.}
+The Lean code uses the namespace \code{PrimitiveGrowth}.
+The theorem \code{erdos\_892} gives all three answers. The theorem
+\code{finite\_comparison} gives the growth bounds. Lean starts indices at zero,
+so $h=l+1$. The two estimates for density follow from
+\code{round\_finite} and \code{row\_of\_primitive}. The comparison
+with the linear test in this section is a written argument.
+A previous proposal \cite{Enum} already tests finite prefixes by
+inclusion--exclusion. Our contribution here is quantitative, including
+the simultaneous ideal inequality and the squarefree packing argument.
+We do not infer efficient evaluation of a nonconvex program.
+OpenAI Codex developed this note and the new Lean modules under the
+direction of the repository owner. Claude Fable gave mathematical
+criticism. Prior work incorporated in the proof is identified above.
+
+\begin{thebibliography}{9}
+\bibitem{E}
+P.~Erd\H{o}s, \href{https://users.renyi.hu/~p_erdos/1980-03.pdf#page=13}
+{A survey of problems in combinatorial number theory}, \emph{Ann.
+Discrete Math.} \textbf{6} (1980), 89--115, p.~101.
+\bibitem{EP}
+T.~F.~Bloom, \href{https://www.erdosproblems.com/892}
+{Erd\H{o}s Problem \#892}, accessed 12 December 2026 (UTC).
+See also \href{https://users.renyi.hu/~p_erdos/1970-09.pdf#page=3}
+{Erd\H{o}s, S\'ark\"ozy and Szemer\'edi (1970)}, pp.~37--38, 41--42.
+\bibitem{PG}
+S.~M.~Phal and Gemini,
+\href{https://github.com/shubhamphal/erdos-892/blob/60f362be1754a361c2bca8d6663a366afc58a92b/paper/erdos_892.pdf}
+{Primitive majorants of integer sequences without nontrivial greatest
+common divisors}, 1 December 2026, Theorems 1.1 and 5.2.
+\bibitem{Harant}
+J.~Harant,
+\href{https://www.dmgt.uz.zgora.pl/publish/pdf.php?doi=1107}
+{Some news about the independence number of a graph},
+\emph{Discuss. Math. Graph Theory} \textbf{20} (2000), 71--79, Theorem 7.
+\bibitem{Enum}
+CGandGameEngineLearner project,
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7834}
+{Finite-prefix tests for problem 892}, 3 December 2026.
+\bibitem{LP}
+Codex research project,
+\href{https://github.com/z0lw/erdos-892-chain-rounding/blob/main/paper/main.pdf}
+{Simultaneous rounding on the divisibility order}, December 2026.
+\end{thebibliography}
+\end{document}
