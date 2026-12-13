@@ -1,0 +1,724 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.12in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{13,68,99}
+\usepackage[unicode,colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\hypersetup{pdftitle={Integer tests for primitive sequences},
+ pdfsubject={Counting functions of primitive sets and Erdos problem 892},
+ pdfauthor={Codex research project}}
+\urlstyle{same}
+\usepackage{enumitem}
+\setlist{leftmargin=*,itemsep=3pt,topsep=5pt}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\pr}{\mathrm{prime}}
+\newcommand{\wt}[1]{\mathcal S_{#1}}
+\newcommand{\Lean}[1]{\texttt{\detokenize{#1}}}
+\begin{document}
+\title{\bfseries Integer tests for primitive sequences\\[5pt]
+\large Prime walks, finite obstructions and computable witnesses}
+\author{\normalsize Codex research project\thanks{AI-generated research manuscript.
+Section~\ref{sec:verification} describes prior work and verification.}}
+\date{\small December 2026}
+\maketitle
+
+\begin{abstract}
+We characterize growth and prescribed density of primitive sequences
+by series indexed by positive integer tables on prime multiples.
+An edge into $n$ has only $n^2$ choices. The finite row conditions can
+be checked by integer arithmetic. One may require exact conservation
+in every infinite row. This gives walks of full support whose
+probabilities of hitting $n$ are multiples of $1/n^2$.
+For computable inputs for which no primitive sequence exists,
+one such divergent witness can be computed from the input.
+Yet no uniformly computable list of fixed tables suffices, even
+on computable inputs. We also give sharp order bounds for the loss
+in approximating real flows by rational walks. The classifications,
+approximation estimates and finite construction of a divergent
+table have Lean~4 proofs, including the simultaneous rounding
+result used to pass to primitive sets.
+\end{abstract}
+
+\section{A test with integer entries}\label{sec:statement}
+A set $A$ of positive integers is \emph{primitive} if no two
+distinct elements divide one another. Write $A(x)=\card{A\cap[1,x]}$.
+We study the two classification questions of
+Erd\H{o}s, S\'ark\"ozy and Szemer\'edi \cite{ESS,E80,EP}.
+
+Draw an arrow $a\to n$ when $n=ap$ for a prime $p$.
+Write a positive integer $g(a,n)$ on each arrow. Define
+\begin{equation}\label{eq:credit}
+ c(1)=1,\qquad c(n)=\sum_{a\to n}g(a,n)\quad(n>1),\qquad
+ V(n)=\frac{c(n)}{n^2},\qquad m_g(x)=\min_{1\le n\le x} V(n).
+\end{equation}
+A table is \emph{legal} if for all positive integers $a,N$,
+\begin{equation}\label{eq:local}
+                  \sum_{\substack{a\to n\\n\le N}}\frac{g(a,n)}{n^2}
+                       \le V(a).
+\end{equation}
+A table is \emph{full} if the sum over each entire row equals $V(a)$.
+All finite checks in \eqref{eq:local} are rational. For example,
+multiplying by $(N!)^2$ suffices when $a\le N$. The condition itself
+implies $g(a,n)\le c(n)\le n^2$.
+
+\newpage
+\begin{theorem}\label{th:main}
+In each test below we may use all legal tables or only full ones.
+\begin{enumerate}[label=(\roman*)]
+\item For positive integers $b_1\le b_2\le\cdots$, a strictly increasing
+primitive sequence with $a_i\le C b_i$ for some $C$ and all $i$ exists
+if and only if, for every table $g$,
+\[
+                         \sum_{i\ge1} m_g(b_i)<\infty .
+\]
+\item For positive integers $n_1<n_2<\cdots$, let $X_i=2^{n_i}$.
+A single primitive set $A$ with $\inf_i A(X_i)/X_i>0$ exists
+if and only if, for every table $g$,
+\[
+                         \sum_{i\ge1} X_i m_g(X_i)<\infty .
+\]
+\end{enumerate}
+Convergence for each table implies a bound on the sums independent
+of the table. For increasing nonnegative exponents one must also
+require $n_1>0$.
+\end{theorem}
+
+A finite version uses the following data. Let $X_i$ be nondecreasing
+positive integers and $w_i\ge0$. Write
+\[
+ q_i=\sum_{j\le i} w_j,\qquad
+ \wt l(H)=\sum_{i=1}^l w_i\min_{1\le n\le X_i} H(n).
+\]
+Let $B_l$ be the maximum of $\wt l(V)$ over the finite tables through
+$N=X_l$. Only arrows with target at most $N$ are assigned integers.
+Use \eqref{eq:credit} and check \eqref{eq:local} just at this $N$
+for $1\le a\le N$. No infinite extension is required.
+
+\begin{theorem}\label{th:finite}
+Take $(X_i,w_i)=(b_i,1)$ in (i) and $(X_i,w_i)=(2^{n_i},2^{n_i})$
+in (ii). In both cases the criterion is $\sup_l B_l<\infty$.
+More generally if $X_1\ge2$, this criterion is equivalent to
+the existence of one primitive set $A$ with $A(X_i)\ge c q_i$
+for all $i$ and some $c>0$.
+\end{theorem}
+
+Thus the infinite quantifier over tables can be replaced by one
+boundedness question about explicitly computable numbers. There is
+no assertion of a finite stopping rule for infinite inputs. Our
+interest in $B_l$ is as a source of finite certificates. The ordinary
+linear program from \cite{LP,Elementary} is more efficient for numerical
+evaluation.
+
+\section{A finite alternative on prime multiples}\label{sec:alternative}
+Call $b(a,n)\ge0$ a \emph{flow} with source $R\ge0$ if
+\[
+ I(1)=R,\quad I(n)=\sum_{a\to n}b(a,n)\quad(n>1),
+ \qquad O(a)=\sum_{a\to n} b(a,n)\le I(a).
+\]
+Here $b$ is an edge function independent of the input sequence $b_i$.
+The row inequality means that every finite partial sum satisfies it.
+Flow may stop. We use $O_N$ for the row sum up to $N$. Cancellation
+of internal edges gives, for $N\ge1$,
+\begin{equation}\label{eq:net}
+        \sum_{a\le N}\bigl(I(a)-O_N(a)\bigr)=R .
+\end{equation}
+All summands are nonnegative and $O_N(N)=0$, so $I(N)\le R$.
+In particular a legal table gives a flow $b(a,n)=g(a,n)/n^2$
+with $I=V$ and $R=1$. Any finite table gives such a flow by setting
+all later edges to zero. This proves the asserted bounds on the entries.
+
+A \emph{plan} through $N=X_l$ at level $t\ge0$ consists of real numbers
+$f_n,z_n$ satisfying
+\begin{align}
+ f_n&\ge0,\quad z_n\le1,\quad f_1\le z_1,
+       &z_a+f_n&\le z_n\quad(a\to n,\ n\le N), \label{eq:edges}\\
+ F(X_i)&:=\sum_{n\le X_i} f_n\ge t q_i &&(i\le l).\label{eq:quotas}
+\end{align}
+There is an incoming edge at each $n>1$, so induction gives
+$0\le f_n\le z_n$. Factoring quotients into primes shows that $f$
+has sum at most one on each divisibility chain. Conversely one may
+take $z_n$ to be the maximum weight of a chain ending at $n$.
+
+\begin{theorem}\label{th:dual}
+A plan exists if and only if
+\begin{equation}\label{eq:dual}
+                t\,\wt l(I)\le1\qquad\text{for every flow of source 1}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Given a plan, multiply each edge inequality by its flow and the
+root inequality by $R$. Summing gives
+\[
+       \sum_{n\le N} I(n) f_n
+       \le \sum_{n\le N}z_n\bigl(I(n)-O_N(n)\bigr)\le R .
+\]
+Put $m_i=\min_{n\le X_i}I(n)$ and $m_{l+1}=0$.
+Then $I(n)\ge\sum_{i:\,n\le X_i}(m_i-m_{i+1})$ and
+\[
+ t\wt l(I)=t\sum_{i\le l}q_i(m_i-m_{i+1})
+ \le\sum_{i\le l} F(X_i)(m_i-m_{i+1})\le R .
+\]
+
+Conversely, if the finite inequalities are inconsistent, some
+nonnegative combination has zero left side and negative right side,
+with all inequalities written as upper bounds. For completeness, one
+can eliminate a variable by retaining the rows in which it is absent
+and comparing each lower bound for it with each upper bound. Each
+comparison is a nonnegative combination with this variable canceled.
+A solution of the smaller system extends by choosing a point between
+the two finite lists, with a missing side imposing no restriction.
+Induction ends with a violated constant inequality.
+
+Denote the multipliers for $-f_n$, $z_n$, the edge constraints, the
+root constraint and the negative prefix sums by $u_n,d_n,b(a,n),R,y_i$,
+respectively. Put $b=0$ beyond $N$. The vanished coefficients of
+$f_n,z_n$ and the negative right side say
+\[
+ I(n)=u_n+\sum_{i:\,n\le X_i} y_i,\qquad
+ d_n=I(n)-O_N(n),\qquad
+ \sum_{n\le N}d_n<t\sum_{i=1}^l y_i q_i .
+\]
+In particular $b$ is a flow. By \eqref{eq:net}, its source is
+$\sum d_n$. For every $j\le l$ all $n\le X_j$ satisfy
+$I(n)\ge\sum_{i\ge j} y_i$. Consequently
+\[
+ R<t\sum_{i\le l}y_i q_i=t\sum_{j\le l}w_j\sum_{i\ge j}y_i
+     \le t\wt l(I).
+\]
+Source zero is impossible by $0\le I(n)\le R$. Dividing by $R$
+contradicts \eqref{eq:dual}.
+\end{proof}
+
+
+\section{One integer at every arrow}\label{sec:grid}
+The following estimate leaves a useful margin. For the primes $2,3$
+use the exact terms and for the rest sum over all odd integers from
+$5$ onwards. This gives
+\begin{equation}\label{eq:prime}
+ \sigma=\sum_{p\ \pr}\frac1{p^2}
+ \le\frac14+\frac19+\sum_{k\ge2}\frac1{4k(k+1)}
+ =\frac{35}{72}.
+\end{equation}
+In particular, the constant table $g=1$ is legal, so every finite
+maximum $B_l$ is over a nonempty set.
+
+\begin{lemma}[One source unit]\label{lem:digit}
+Given a real flow $b$ of source one, suppose the numbers $d(a,n)$
+satisfy, on each arrow,
+\[
+           0\le d(a,n)\le b(a,n),\qquad n^2\bigl(b(a,n)-d(a,n)\bigr)
+           \le \tfrac14 .
+\]
+Then $V(n)\ge I(n)/32$ holds for every $n$ for the legal table defined by
+\begin{equation}\label{eq:floor}
+           g(a,n)=1+\floor{\frac{n^2 d(a,n)+31}{32}} .
+\end{equation}
+\end{lemma}
+\begin{proof}
+The floor estimate gives
+\[
+ \frac{b(a,n)}{32}+\frac{123}{128 n^2}
+ \le\frac{g(a,n)}{n^2}
+ \le\frac{b(a,n)}{32}+\frac{63}{32 n^2}.
+\]
+Every $n>1$ has at least one predecessor, and at $n=1$ the available
+unit also suffices. Thus
+\[
+ V(a)\ge\frac{I(a)}{32}+\frac{123}{128a^2},
+ \qquad
+ \sum_{a\to n}\frac{g(a,n)}{n^2}
+ \le\frac{I(a)}{32}+\frac{63\sigma}{32a^2}
+ \le\frac{I(a)}{32}+\frac{245}{256a^2}.
+\]
+The incoming margin exceeds the last error by $1/(256a^2)$.
+\end{proof}
+
+Allow a positive integer source $S$ by setting $c(1)=S$ in
+\eqref{eq:credit}. We use the same $V(n)=c(n)/n^2$, so $V(n)\le S$.
+The normalized visit mass is $V(n)/S$.
+
+\begin{lemma}[Completion]\label{lem:complete}
+For every $S$ a legal table can be increased coordinate by coordinate
+to a full table with the same source.
+\end{lemma}
+\begin{proof}
+Process $a=1,2,\ldots$ in order. When processing $a$ all its incoming
+entries have their final values. Subtract the cost of the \emph{entire}
+original outgoing row from this updated $V(a)$ and call the nonnegative
+remainder $r$. Visit $n=ap$ in increasing order of $p$. Add
+$\floor{n^2r}$ to the entry and reduce $r$ by that integer divided by
+$n^2$. The new remainder belongs to $[0,1/n^2)$. Primes are unbounded,
+so the final sum equals $V(a)$. This row construction is a definition
+by induction on $a$ and does not require finishing an infinite loop
+before passing to the next row.
+\end{proof}
+
+\begin{theorem}[Uniform approximation]\label{th:accuracy}
+Every source-one flow is dominated, up to the factor $\alpha_S$
+below, by a full table of source $S$,
+\[
+  \alpha_S I(n)\le\frac{V(n)}S\quad\text{for all }n,\qquad
+  \alpha_1=\frac1{32},\quad
+  \alpha_S=1-\frac1S\quad(S\ge2).
+\]
+\end{theorem}
+\begin{proof}
+For $S=1$ use Lemma~\ref{lem:digit} with $d=b$ and complete.
+For $S\ge2$ put $K=S-1$ and use
+\[
+                     g(a,n)=2+\floor{K n^2 b(a,n)} .
+\]
+For every $a$, including 1, we have
+$V(a)\ge K I(a)+1/a^2$. By \eqref{eq:prime} the outgoing cost is at
+most $K I(a)+2\sigma/a^2\le V(a)$. Completion can only improve the
+lower bound.
+\end{proof}
+
+\subsection{Exact finite thresholds and the size of the loss}
+A full table defines a walk starting at 1. At $a$ multiply by the
+prime $p$ with probability
+\begin{equation}\label{eq:walk}
+ P(a,p)=\frac{g(a,ap)}{p^2 c(a)} .
+\end{equation}
+These probabilities are strictly positive, sum to one, and have
+denominators at most $S(ap)^2$. Write $H(n)$ for the probability
+of visiting $n$. Equivalently use the arithmetic recursion
+\[
+ H(1)=1,\qquad H(n)=\sum_{\substack{p\mid n\\p\ \pr}} H(n/p)P(n/p,p).
+\]
+Induction gives $H(n)=c(n)/(Sn^2)$. Conversely every walk with
+arbitrary nonnegative transition probabilities summing to one
+gives a source-one flow $b(a,ap)=H(a)P(a,p)$ with $I=H$.
+
+Put $U_l=\sup_b\wt l(I)$ over real flows of source one. This is finite,
+since $I(n)\le1$. Let $J_l(S)$ be the supremum of $\wt l(H)$ over
+strictly positive rational walks with the above denominator bound.
+By Theorem~\ref{th:accuracy},
+\begin{equation}\label{eq:bounds}
+          \alpha_S U_l\le J_l(S)\le U_l,\qquad
+          U_l/32\le B_l\le U_l .
+\end{equation}
+Indeed, restricting the approximating full table to the horizon
+gives the second lower bound when $S=1$. A finite legal table, extended
+by zero as a flow, gives the second upper bound.
+By Theorem~\ref{th:dual}, feasibility at level $t$ is exactly the
+inequality $t\wt l(H)\le1$ for every positive rational walk satisfying
+the denominator bound with \emph{some} $S$. This is also equivalent
+to testing all rational walks, zeros allowed. If $U_l>0$ the
+largest feasible $t$ equals $1/U_l$.
+
+The order $1/S$ of the loss is necessary. At the single cutoff 2 with
+weight 1 we have $U_1=1$ by putting the whole mass on $1\to2$.
+Every walk counted by $J_1(S)$ must give $1\to3$ probability at least
+$1/(9S)$, so $H(2)\le1-1/(9S)$. In particular testing the boundary
+using just one precision may change the answer. We make no optimality
+claim for $1/32$ or for the power of $n$ in the denominator bound.
+
+\section{From finite to infinite}\label{sec:infinite}
+\begin{proposition}\label{prop:uniform}
+For any nonnegative increments and nondecreasing positive cutoffs,
+the following are equivalent.
+\begin{enumerate}[label=(\alph*)]
+\item Some $t>0$ permits a plan for each prefix.
+\item $\sup_l U_l<\infty$.
+\item $\sup_l B_l<\infty$.
+\item For every full table of source one, $\sup_l\wt l(V)<\infty$.
+\end{enumerate}
+The last assertion is unchanged if all legal tables are used.
+\end{proposition}
+\begin{proof}
+Theorem~\ref{th:dual} and \eqref{eq:bounds} give the first three
+equivalences, including the case of zero increments. They imply a
+common bound for all legal tables. If $U_l$ is unbounded, choose for
+each $j\ge1$ a unit flow $b_j$ and an index $l_j$ with
+$\wt {l_j}(I_j)>4^j$. Set $b=\sum_{j\ge1}2^{-j}b_j$ on every edge.
+Incoming sums are finite sums of convergent series, and every finite
+outgoing inequality is preserved. Hence this is a unit flow with
+$I\ge 2^{-j}I_j$ for every $j$. Its running minima satisfy the same
+inequalities. A single full table from Theorem~\ref{th:accuracy} with
+$S=1$ has $\wt {l_j}(V)>2^j/32$. This proves the contrapositive.
+\end{proof}
+
+\subsection{Application to primitive sets}
+We state the input from the companion papers precisely
+\cite[Theorem~1.2]{LP}, \cite[Theorem~1.1]{Elementary}.
+For nonnegative $f$ summing to at most one on each divisibility
+chain, with cumulative sum $F$, we use the following two conclusions.
+\begin{enumerate}[label=(\roman*)]
+\item For fixed $D\ge1$ one primitive $A$ satisfies
+$A(x)\ge c_D F(Dx)$ at every integer $x\ge2$, where $c_D>0$
+is independent of $f$.
+\item For each $K>0$ there is a positive integer $D_K$, independent
+of $f$, such that some primitive $A$ satisfies
+$A(D_K x)\ge K F(x)$ at every positive integer $x$.
+\end{enumerate}
+A finite plan extends by zero weights. When a fixed quota inequality
+is met by some primitive set on each finite prefix, one primitive set
+meets it on all prefixes. In fact, take a subsequence along which
+membership of each integer stabilizes. Each forbidden pair and each
+prefix inequality involve only finitely many coordinates.
+
+\begin{proof}[Proof of Theorems~\ref{th:main} and \ref{th:finite}]
+First let $X_1\ge2$. A plan at common level $t>0$ and conclusion
+(i) with $D=1$ give $A(X_i)\ge c_1 t q_i$ on each finite prefix.
+The preceding compactness argument gives one set for all $i$.
+Conversely the indicator of such a set gives plans by the chain
+condition. This proves the general assertion via
+Proposition~\ref{prop:uniform}. In the density question
+$X_i\le q_i\le2X_i$ because the cutoffs at least double. A cutoff of 1
+forces $1\in A$ and so excludes positive densities along an unbounded
+sequence.
+
+For growth, a plan at level $t>0$ has $F(b_i)\ge ti$. Apply (ii) with
+$K=1/t$ and use compactness at the new cutoffs $D_K b_i$. Enumerating
+the resulting set gives the required sequence. Conversely take
+$a_i\le C b_i$, increase $C$ to a positive integer, and apply (i) to
+the indicator of the sequence with $D=C$. The resulting set has at
+least $c_C i$ terms through $b_i$ whenever $b_i\ge2$. Use half its
+indicator weight and half the indicator of $\{1\}$. This is a chain
+plan, and $b_i=1$ implies $i\le C$. Hence the common level
+$\min(c_C/2,1/(2C))$ works at every cutoff. Conclude by
+Proposition~\ref{prop:uniform}.
+\end{proof}
+
+
+\section{A computable obstruction}\label{sec:algorithm}
+For the next theorem an input is a procedure giving exact values
+of nondecreasing positive integer $X_i$ and nonnegative rational
+$w_i$. A table is computable if its integer on any specified arrow
+can be computed. We state separately which bounds concern the number
+of finite certificates and which concern the time to find them.
+
+\begin{theorem}\label{th:computable}
+On inputs failing condition (a) of Proposition~\ref{prop:uniform},
+there is a uniform procedure computing a full table of source one
+and indices $l_j$ with $\wt {l_j}(V)>j+1$ for $j\ge0$.
+Before completion the entry on an arrow into $n$ requires only
+the first $1+\floor{\log_2(4n^2)}$ finite certificates.
+\end{theorem}
+\begin{proof}
+Set $\eta_j=2^{-j-1}$. For each $j\ge0$ find a finite legal table
+of source one with
+\begin{equation}\label{eq:witness}
+        \wt {l_j}(V_j)>\frac{32(j+1)}{\eta_j}.
+\end{equation}
+Searching successive prefixes and their finite tables works by
+Proposition~\ref{prop:uniform}. The comparison is strict and
+rational. One can also seek large values of the real linear program
+and round by Lemma~\ref{lem:digit}, since its values $U_l$ are
+unbounded. Here $U_l$ can be maximized with edge variables and
+lower bounds for the prefix minima, using a finite rational linear
+program as in \cite{Walks}. There is no general bound on search time.
+
+Use each table as a unit flow $b_j$ by extension by zero, and put
+$b=\sum_{j\ge0}\eta_j b_j$. On the arrow $a\to n$ compute the
+rational number
+\[
+ d(a,n)=\sum_{0\le j<L(n)}\eta_j b_j(a,n),
+ \qquad L(n)=1+\floor{\log_2(4n^2)} .
+\]
+Since each edge mass is at most one, the error is at most
+$2^{-L(n)}<1/(4n^2)$. Apply \eqref{eq:floor}. This computes a legal
+table of source one. There is no need to take the floor of a real
+number given just by approximations. We have
+$V\ge I/32\ge\eta_j I_j/32$, so \eqref{eq:witness} gives the
+claimed rate.
+
+To make completion effective we first show that each original
+infinite row total is computable. Fix $a,J$ and let $M$ be at least
+the endpoints $X_{l_j}$ for $j<J$. The part of the row with
+$n>M$ has cost at most
+\[
+ \frac1{32}\sum_{j\ge J}\eta_j+\frac{63}{32}\sum_{n>M}\frac1{n^2}
+                    \le\frac{2^{-J}}{32}+\frac{63}{32M}.
+\]
+Both errors can be made as small as desired. To calculate the extra
+payment at $n$ in Lemma~\ref{lem:complete}, compute a rational
+\emph{upper} bound for the original row total within $1/n^2$.
+Subtract this upper bound and the earlier extra payments from the
+final incoming mass, and take the maximum with zero. The resulting
+rational $r'$ satisfies $0\le r'\le r$ and $r-r'\le1/n^2$.
+Pay $\floor{n^2 r'}/n^2$. The new residual is less than $2/n^2$,
+so equality of the infinite row sum is preserved. To compute an entry
+only finitely many earlier payments in this row and incoming entries
+from smaller rows are needed. Recursion terminates by the strict
+decrease in row index. Completion only increases the certified sums.
+\end{proof}
+
+The procedure is partial. On an input that admits a plan at a
+common positive level, sufficiently demanding searches never end.
+The theorem gives a useful contrast with fixed lists of tests.
+
+\begin{corollary}\label{cor:families}
+On computable inputs in either part of Theorem~\ref{th:main},
+it suffices to require convergence separately for each computable
+full table. No fixed uniformly computable list of legal tables can
+replace this family in the separate convergence tests.
+\end{corollary}
+\begin{proof}
+The first assertion follows from Theorem~\ref{th:computable}.
+For the second we give the effective specialization of the diagonal
+argument of \cite[Section~5]{Walks}. The obstruction to countably
+many local criteria for unrestricted inputs is due to \cite{MM}.
+Write $D_r=(2^{r-1},2^r]\cap\N$. For a fixed legal table the quantities
+\[
+            2^r m_g(2^r),\qquad \sum_{b\in D_r}m_g(b)
+\]
+both tend to zero. For the first, every infinite set of exponents
+contains an infinite subset supporting positive prescribed density
+\cite[Lemma~5.1]{Walks}. An infinite subsequence bounded away from
+zero would contradict Theorem~\ref{th:main} on such a subset.
+The second quantity is at most $2^{r-1}m_g(2^{r-1})$.
+
+Now both quantities are exact rationals uniformly in the table
+index and $r$. At stage $j\ge1$ find a run of $j$ consecutive exponents
+beyond all previous runs on which the total of each quantity for each
+of the first $j$ tables is less than $2^{-j}$. This finite search
+terminates by the limits just proved. The union $E$ and the increasing
+enumeration of $\bigcup_{r\in E}D_r$ are computable and pass every
+listed test. On any run of $j$ consecutive exponents, for $j$ large,
+\cite[Lemma~4.1]{Walks} gives one unit flow with running minimum at
+$2^r$ at least $c\sqrt{\log j}/(j2^r)$ throughout the run, for
+an absolute $c>0$. Thus the total for those exponents is at least
+$c\sqrt{\log j}$, and the total on the integer blocks is at least
+half as large by monotonicity of the minimum. These are unbounded
+lower bounds on $U_l$ for the two inputs. Proposition~\ref{prop:uniform}
+excludes both. The argument concerns separate convergence. A common
+bound over a list is a different requirement.
+\end{proof}
+
+\subsection{A bounded number of revisions}
+The dependence on the input can also be made total if each displayed
+integer may be revised. The following observation concerns legal
+tables, without requiring full rows.
+\begin{proposition}\label{prop:revision}
+Fix any computable nondecreasing unbounded function $L(n)\ge1$
+with integer values. On all inputs there is a uniform computation
+of successive legal tables, nondecreasing on each arrow, whose
+limit detects failure by divergence of its series. An entry into $n$
+changes at most $L(n)$ times.
+\end{proposition}
+\begin{proof}
+Put $T_0=1$. For $j\ge1$ let $A_j$ be the largest $n$ with $L(n)\le j$,
+or zero for the empty set. This integer is computable by searching
+for the first $n$ with $L(n)>j$. Set
+\[
+         T_j=\frac{2^{-j}}{4(A_j+1)^2},\qquad
+         \eta_j=T_j-T_{j+1}\quad(j\ge0),
+\]
+where the formula for $T_j$ is used only at $j\ge1$.
+The coefficients are positive and sum to one.
+Use these $\eta_j$ in \eqref{eq:witness}. At stage $s$ run the first
+$s$ searches for $s$ computation steps, taking the first answer
+from each completed search. For the others use the zero edge flow
+with source one. In the construction of $d(a,n)$ retain the
+first $L(n)$ terms. At every stage the error relative to that stage's
+mixture is bounded by $T_{L(n)}<1/(4n^2)$, since $n\le A_{L(n)}$.
+The integer table from \eqref{eq:floor} is legal. Each retained
+summand can change only once and only increase, giving the stated
+revision bound. The stabilized table satisfies all the finite row
+conditions. If the input fails, every search succeeds and the
+previous divergence argument applies to the limit. Otherwise
+every legal table has a convergent series.
+\end{proof}
+
+
+\section{A finite example and a distinction about extension}\label{sec:example}
+A maximizing finite table need not be the restriction of an infinite
+positive table. At $N=2$, assigning $g(1,2)=4$ uses the entire
+source when $S=1$.
+
+More precisely, a finite legal table through $N$ extends, keeping all
+of its entries, if and only if for each $a\le N$,
+\begin{equation}\label{eq:extend}
+       c(a)-\sum_{p\le N/a,\ p\ \pr}\frac{g(a,ap)-1}{p^2}\ge\sigma .
+\end{equation}
+Indeed the smallest possible continuation gives every new entry 1,
+leading exactly to \eqref{eq:extend}. The new rows have $c(a)\ge1$
+and cost $\sigma/a^2$. To obtain a full extension, use
+Lemma~\ref{lem:complete} with extra payments restricted to $n>N$,
+still an unbounded set of targets in each row.
+
+For $b_i=i$, $1\le i\le6$, the continuous optimum is $U_6=8/3$.
+The command below reproduces the table.
+\begin{center}
+\small\verb|python3 check/grid.py growth 1 2 3 4 5 6 --enumerate --rows|
+\end{center}
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Source-one table & Number considered & Score\\
+\midrule
+All finite tables, maximum & $16\,896$ & $373/150$\\
+Extendible finite tables, maximum & $8\,376$ & $211/90$\\
+Rounding one optimal flow by \eqref{eq:floor} & $1$ & $3613/1800$\\
+After effective completion & $1$ & $349/150$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Use arrow order $(1,2),(1,3),(1,5),(2,4),(2,6),(3,6)$. The two
+maxima are attained by $(2,3,4,6,1,5)$ and $(2,2,5,4,1,7)$,
+respectively. For the rounding example the starting flow has mass
+$1/3$ on every arrow except $(2,6)$, where it is zero.
+The last two rows have entries $(2,2,2,2,1,2)$ and $(2,3,2,7,1,11)$.
+To check \eqref{eq:extend}, sum $1/p^2$ through $M$ rounding down
+to multiples of $1/M^2$, then add $2/M$ for an upper bound.
+Rounding costs at most $1/M$, and the omitted tail costs at most
+another $1/M$. The code uses $M=4\cdot64^2$ for the extension check.
+Every comparison in this example is decisive. The code reports
+inconclusive intervals separately, with no assumption about
+irrationality of $\sigma$.
+
+The completion in this computation has a constant baseline beyond
+the finite support. Write each original entry as $d$ plus a finite
+correction, where $d=1$ or 2. The row total is $d\sigma/a^2$
+plus an exact rational. To make a payment at $n=ap$, take $M=4p^2$
+in the preceding estimate. The error in the row total is at most
+$1/n^2$ as required. The two density examples in
+\Lean{check/grid.py} and \Lean{check/walks.py} use respectively
+$w_i=X_i$ and $q_i=X_i$. The infinite criteria are equivalent,
+but their finite optima may differ.
+
+\section{Scope, prior work and verification}\label{sec:verification}
+The starting point is the simultaneous rounding theorem
+\cite{LP,Elementary}. The real walk criterion and a rational version
+without denominator bounds appeared in our companion paper
+\cite{Walks}. That paper used finite linear programming duality and
+then approximated each transition probability. Here we round
+\emph{edge mass} with a common integer source, control the total error
+at every vertex and spend the residual explicitly. This yields
+\eqref{eq:floor}, Theorem~\ref{th:accuracy}, the finite certificates
+and the effective witness constructions. Weighted divisibility
+chains and Markov descriptions also appear in \cite{Chains}.
+None of the underlying tools of linear elimination, summation by
+parts or countable mixtures is claimed as new.
+
+Earlier work on problem 892 includes finite inclusion--exclusion
+tests \cite{CG}, the gcd implication \cite{Phal}, an obstruction
+to countable lists of local tests \cite{MM}, and the positive-density
+transport criterion \cite{Davis}. An exhaustive finite test combined
+with compactness may already answer the literal existence question.
+The results here concern a different criterion and quantitative bounds.
+The gcd implication is retained with attribution in the combined
+formal statement. The proofs of the two series criteria do not use it.
+
+The Lean project is built by \Lean{make formal} in the repository root.
+The following theorem names are in \Lean{PrimitiveGrowth.Flow}.
+Entries of a transition table in Lean are indexed by $(a,n)$ with
+$n=ap$ and set to zero off the arrows. The sequence index $l$ in
+Lean refers to $l+1$ cutoffs.
+\begin{center}
+\small
+\begin{tabular}{@{}p{.45\linewidth}p{.49\linewidth}@{}}
+\toprule
+Statement & Lean declarations\\
+\midrule
+Finite elimination and duality & \Lean{Prices.feasible}, \Lean{finite_iff}\\
+One unit and completion & \Lean{digitize_grid}, \Lean{saturate_dom}\\
+Accuracy and unavoidable loss & \Lean{rational_dom}, \Lean{first_step_loss}\\
+Exact threshold using walks & \Lean{precision_iff}, \Lean{rational_iff}\\
+Weighted criteria & \Lean{series_iff}, \Lean{quota_grid}\\
+Growth and prescribed density & \Lean{growth_grid}, \Lean{density_all}\\
+Finite search and strict violations & \Lean{bound_iff}, \Lean{certificates}\\
+Finite assembly and rate & \Lean{approx_close}, \Lean{assembly}\\
+Real and rational walk tests & \Lean{real_walks}, \Lean{rational_walks}, \Lean{small_walks}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The combined theorem is \Lean{PrimitiveGrowth.erdos_892_series}.
+The proofs of computability and the quantitative revision guarantee
+are on paper. The extension comparison \eqref{eq:extend} is
+\Lean{extension_iff} in Lean, with the inequality divided by $a^2$.
+Lean proves the finite certificate inequalities, the recipe for
+each entry given the certificates, and the divergence rate.
+It does not certify a running time or formalize the Python interpreter.
+Run \Lean{make verify} for exact finite cross-checks.
+Fable was consulted on the mathematics and exposition. Its comments
+are advisory and do not constitute independent peer review.
+
+\small
+\begin{thebibliography}{15}
+\setlength{\itemsep}{3pt}
+\bibitem{ESS}
+P.~Erd\H{o}s, A.~S\'ark\"ozy and E.~Szemer\'edi,
+\href{https://users.renyi.hu/~p_erdos/1970-09.pdf}{On divisibility
+properties of sequences of integers}, in \emph{Number Theory,
+Debrecen 1968}, Colloq. Math. Soc. J\'anos Bolyai \textbf{2} (1970),
+35--49. See pp.~37--38 and 41--42.
+\bibitem{E80}
+P.~Erd\H{o}s,
+\href{https://users.renyi.hu/~p_erdos/1980-03.pdf#page=13}{A survey
+of problems in combinatorial number theory}, \emph{Ann. Discrete Math.}
+\textbf{6} (1980), 89--115, p.~101.
+\bibitem{EP}
+T.~F.~Bloom, \href{https://www.erdosproblems.com/892}{Erd\H{o}s
+Problem \#892}, accessed 13 December 2026 (UTC).
+\bibitem{LP}
+Codex research project,
+\href{https://github.com/z0lw/erdos-892-chain-rounding/blob/36d5d8d3e9ebb57ea9c4259008a1c8f88a086357/paper/main.pdf}
+{Simultaneous rounding on the divisibility order}, Theorems 1.1 and 1.2,
+December 2026.
+\bibitem{Chains}
+B.~Alexeev, K.~Barreto, Y.~Li, J.~D.~Lichtman, L.~Price, J.~I.~Shah,
+Q.~Tang and T.~Tao, \href{https://arxiv.org/abs/2605.00301v1}
+{Primitive sets and von Mangoldt chains: Erd\H{o}s Problem \#1196
+and beyond}, arXiv:2605.00301v1 (2026), Remark~1.8 and Section~2.
+\bibitem{CG}
+CGandGameEngineLearner project,
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7834}
+{Finite-prefix tests for problem 892},
+issue 7834 and \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/7835}
+{pull request 7835}, 3 December 2026.
+\bibitem{Phal}
+S.~M.~Phal and Gemini,
+\href{https://github.com/shubhamphal/erdos-892/blob/60f362be1754a361c2bca8d6663a366afc58a92b/paper/erdos_892.pdf}
+{Primitive majorants of integer sequences without nontrivial greatest
+common divisors}, Theorem~1.1, with
+\href{https://github.com/shubhamphal/erdos-892/tree/60f362be1754a361c2bca8d6663a366afc58a92b}
+{Lean sources}, 1 December 2026.
+\bibitem{MM}
+\texttt{martinezmarcos/open-conjectures} project,
+\href{https://github.com/martinezmarcos/open-conjectures/blob/60728522be5d2472115e0888e8d32a232ee5e379/results/erdos892/general-astra.md}
+{Erd\H{o}s \#892 --- limits of convergence tests and a moment
+criterion for dense scales}, report dated 11 December 2026,
+commit \texttt{6072852} of 12 December 2026.
+\bibitem{Davis}
+C.~Davis's project with OpenAI Codex,
+\href{https://github.com/1337isnot1337/solved-conjectures/tree/8203a4c98295bdfdff7b6b19ee3b616be6020de5/results/erdos-primitive-sequence}
+{Erd\H{o}s's primitive sets at prescribed scales},
+including \href{https://github.com/1337isnot1337/solved-conjectures/blob/8203a4c98295bdfdff7b6b19ee3b616be6020de5/results/erdos-primitive-sequence/transport.md}
+{When can a primitive set be dense at prescribed scales?},
+and \href{https://github.com/1337isnot1337/solved-conjectures/blob/8203a4c98295bdfdff7b6b19ee3b616be6020de5/results/erdos-primitive-sequence/intervals.md}
+{How many primitive density peaks fit in a translated interval?},
+12 December 2026.
+\bibitem{Elementary}
+Codex research project,
+\href{https://github.com/z0lw/erdos-892-chain-rounding/blob/517402d8c527b95c1e9566da7ce249361f9fbe1c/paper/elementary.pdf}
+{An elementary proof of simultaneous divisibility rounding},
+December 2026, Theorem~1.1.
+\bibitem{Walks}
+Codex research project,
+\href{https://github.com/z0lw/erdos-892-chain-rounding/blob/517402d8c527b95c1e9566da7ce249361f9fbe1c/paper/walks.pdf}
+{Convergence tests for growth and density of primitive sequences},
+December 2026.
+\end{thebibliography}
+\end{document}

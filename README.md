@@ -1,6 +1,6 @@
 # Simultaneous rounding on the divisibility order
 
-[Elementary proof (PDF)](paper/elementary.pdf) · [Linear programs (PDF)](paper/main.pdf) · [Convergence tests (PDF)](paper/walks.pdf) · [Quadratic tests (PDF)](paper/quadratic.pdf) · [Placement (PDF)](paper/placement.pdf) · [Counting functions (PDF)](paper/envelopes.pdf) · [Dilation (PDF)](paper/scales.pdf) · [Density (PDF)](paper/peaks.pdf) · [Lean proof](docs/formal.md) · [Earlier work](docs/scope.md) · [日本語の概要](docs/overview-ja.md)
+[Elementary proof (PDF)](paper/elementary.pdf) · [Linear programs (PDF)](paper/main.pdf) · [Convergence tests (PDF)](paper/walks.pdf) · [Integer tests (PDF)](paper/integers.pdf) · [Quadratic tests (PDF)](paper/quadratic.pdf) · [Placement (PDF)](paper/placement.pdf) · [Counting functions (PDF)](paper/envelopes.pdf) · [Dilation (PDF)](paper/scales.pdf) · [Density (PDF)](paper/peaks.pdf) · [Lean proof](docs/formal.md) · [Earlier work](docs/scope.md) · [日本語の概要](docs/overview-ja.md)
 
 This repository gives proposed criteria for the growth and density questions in [Erdős problem 892](https://www.erdosproblems.com/892). A set of positive integers is *primitive* if no two different members divide one another.
 
@@ -61,6 +61,22 @@ Here $p$ ranges over the distinct prime divisors of $n$. The hitting probabiliti
 - **Prescribed density** is possible exactly when $\sum_i 2^{n_i} m(2^{n_i})$ converges for every such table.
 
 The [convergence paper](paper/walks.pdf) proves an exact duality identity for finite prefixes. The simultaneous rounding theorem makes the tests sufficient for a single infinite set. If the requested sequence is impossible, a single table witnesses divergence. No countable list of fixed nonnegative weights can characterize either problem by requiring convergence of all the corresponding sums. This obstruction is a special case of [earlier work on local tests](https://github.com/martinezmarcos/open-conjectures/blob/60728522be5d2472115e0888e8d32a232ee5e379/results/erdos892/general-astra.md). Section 5 also shows that deciding either property on total computable increasing inputs is equivalent to deciding whether a computable binary stream has finitely many ones.
+
+## Integer entries suffice
+
+The [integer test](paper/integers.pdf) assigns an integer $g(a,n)$ from $1$ to $n^2$ to each arrow $a\to n=ap$ with $p$ prime. Start with $c(1)=1$ and put $c(n)=\sum_{a\to n}g(a,n)$ for $n>1$. Require the following inequality for every $a,N\ge1$.
+
+$$
+\sum_{\substack{a\to n\\ n\le N}}\frac{g(a,n)}{n^2}\le\frac{c(a)}{a^2}.
+$$
+
+Use $H(n)=c(n)/n^2$ in the two series above. Convergence for every such table is necessary and sufficient. One can even require equality in each infinite row. This gives a walk with every prime step positive and every transition into $n$ having denominator at most $n^2$.
+
+For a finite test, take the maximum partial sum over tables stopping at the last cutoff. The criterion is that these maxima stay bounded. Each row comparison can be made with integers. The finite tables need not extend to infinite ones. Section 6 of the paper proves an exact extension condition.
+
+If the input is computable and the requested primitive sequence or set does not exist, there is a procedure that computes a single table with a divergent series. There is no fixed, uniformly computable list of legal tables that works for all computable inputs. The proof and a bound on revisions when the input is read in stages are in Section 5.
+
+[Lean statements](lean/Erdos892/SeriesSolution.lean) include the real and rational walk tests, the integer versions and the two finite criteria. The [combined theorem](lean/Erdos892/GridCombined.lean) adds the prior gcd result. The [finite assembly proof](lean/Erdos892/FiniteBlend.lean) gives a divergence rate from any list of successful finite searches.
 
 ## A separate proof in Lean
 
@@ -123,6 +139,8 @@ python3 check/criteria.py compressed peaks 4 8 12 17 20
 python3 check/criteria.py ordinary growth 1 3 5 1000000 1000000000 --clip
 python3 check/walks.py growth 1 2 3 4 5 6 7 8 9 10 --rows
 python3 check/walks.py peaks 1 2 3 4 5
+python3 check/grid.py growth 1 2 3 4 5 6 --enumerate --rows
+python3 check/grid.py peaks 1 2 3 4 5 --source 16
 python3 check/placement.py
 python3 check/ranks.py
 python3 check/scales.py 1 2 3 4 5 6 7 8 9 10 --exact
@@ -130,6 +148,8 @@ python3 check/scales.py 1 3 5 1000000 1000000000 --exact
 ```
 
 The first two optima are $1/3$ and $8/21$. The clipped growth optimum is $3/7$. The two walk maxima are $3$ and $21/8$. They are reciprocal to the corresponding chain optima without the cap $t\le1$. Each LP computation checks a rational feasible solution and a dual upper bound at the same value. The small simplex solver prioritizes transparency and is intended for small examples. The complexity statement in the paper uses polynomial-time rational linear programming.
+
+The [integer example](check/grid.py) with six consecutive deadlines gives an unrestricted real optimum of $8/3$, a finite integer maximum of $373/150$ and a maximum of $211/90$ among extendible tables. The exhaustive `--enumerate` option is intended for tiny cutoffs. In `peaks` mode, `grid.py` uses the weights $2^{n_i}$ in the series, hence cumulative quotas. The older `walks.py` example uses quotas $2^{n_i}$. The two formulations agree on the infinite question.
 
 The [placement example](check/placement.py) starts with squarefree inputs and rational targets differing by just one third. The terms change order when sorted. The largest relative error after sorting is under 2.8%, within the guaranteed 25% for this choice of parameters.
 
@@ -139,10 +159,10 @@ The [scale scan](check/scales.py) reports both rational estimates. The optional 
 
 [The verification script](check/verify.py) also compares against exhaustive enumeration of small primitive sets, checks hand-countable compressed instances and tests the ordering and coverage argument with miniature prime cells. These are finite checks. They do not formally certify the infinite theorem.
 
-To build the PDFs using [Tectonic](https://tectonic-typesetting.github.io/), run `make paper`. This writes `main.pdf`, `walks.pdf`, `quadratic.pdf`, `placement.pdf`, `envelopes.pdf`, `scales.pdf`, `peaks.pdf` and `elementary.pdf` to `build/` and leaves the checked-in PDFs untouched. The first build may fetch TeX resources. `make verify` and `make examples` run the commands above.
+To build the PDFs using [Tectonic](https://tectonic-typesetting.github.io/), run `make paper`. This writes `main.pdf`, `walks.pdf`, `quadratic.pdf`, `placement.pdf`, `envelopes.pdf`, `scales.pdf`, `peaks.pdf`, `elementary.pdf` and `integers.pdf` to `build/` and leaves the checked-in PDFs untouched. The first build may fetch TeX resources. `make verify` and `make examples` run the commands above.
 
 ## Status and credit
 
-This is an AI-generated research manuscript by OpenAI Codex, directed by the repository owner. Claude Fable provided mathematical criticism. The paper has not undergone independent human peer review. The formal proof covers the ordinary linear and quadratic criteria for both questions, the general simultaneous rounding theorem, sharp clipping, elementary placement results and finite counting arguments for prime labels. The profile compression, walk criterion, scale estimates and analytic counting-function theorems have written proofs with computational examples. There has been no external determination of priority or award.
+This is an AI-generated research manuscript by OpenAI Codex, directed by the repository owner. Claude Fable provided mathematical criticism. The paper has not undergone independent human peer review. The formal proof covers the ordinary linear and quadratic criteria, the series criteria with integer tables and prime walks, the general simultaneous rounding theorem, sharp clipping, elementary placement results and finite counting arguments for prime labels. The profile compression, computability arguments, scale estimates and analytic counting-function theorems have written proofs. There has been no external determination of priority or award.
 
 The [December 3 enumeration proposal](https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7834), [Phal and Gemini’s gcd theorem](https://github.com/shubhamphal/erdos-892) and [Davis’s project on prescribed density](https://github.com/1337isnot1337/solved-conjectures/tree/8203a4c98295bdfdff7b6b19ee3b616be6020de5/results/erdos-primitive-sequence) are prior work. The main new assertions concern the proof of uniform rounding at arbitrary densities, the resulting general fractional criterion and the smaller rational test. The conjecture about the fractional criterion predates this project. The companion paper includes a separate quantitative comparison. See [the source comparison](docs/scope.md) for qualifications.

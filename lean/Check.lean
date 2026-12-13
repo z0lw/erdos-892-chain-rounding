@@ -4,6 +4,10 @@ import Erdos892
    foundational dependencies fails the guard for that theorem. -/
 
 #check PrimitiveGrowth.erdos_892_linear
+#check PrimitiveGrowth.erdos_892_series
+#check PrimitiveGrowth.Flow.rational_walks
+#check PrimitiveGrowth.Flow.assembly
+#check PrimitiveGrowth.Flow.extension_iff
 #check PrimitiveGrowth.linear_rows
 #check PrimitiveGrowth.uniform_rounding
 #check PrimitiveGrowth.simultaneous_contract

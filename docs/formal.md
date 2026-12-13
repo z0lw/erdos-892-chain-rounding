@@ -1,8 +1,8 @@
 # Reproducing the Lean proof
 
-[Elementary proof](../paper/elementary.pdf) · [Linear statement](../lean/Erdos892/LinearCombined.lean) · [Quadratic proof](../paper/quadratic.pdf) · [Quadratic statement](../lean/Erdos892/Statements.lean)
+[Elementary proof](../paper/elementary.pdf) · [Linear statement](../lean/Erdos892/LinearCombined.lean) · [Integer tests](../paper/integers.pdf) · [Series statement](../lean/Erdos892/GridCombined.lean) · [Quadratic proof](../paper/quadratic.pdf) · [Quadratic statement](../lean/Erdos892/Statements.lean)
 
-Lean proves both the general linear and quadratic classifications, together with real-cutoff simultaneous rounding, the optimal uniform clipping factor and the applications described below. The additional compression from the first paper and its analytic estimates remain written proofs.
+Lean proves the linear, quadratic and series classifications, together with real-cutoff simultaneous rounding, the optimal uniform clipping factor and the applications described below. The additional compression from the first paper and its analytic estimates remain written proofs.
 
 ## From a fresh checkout
 
@@ -68,6 +68,38 @@ These two targets do not import [PhalGemini](../lean/Erdos892/PhalGemini.lean). 
 | Final statements | [ChainMass](../lean/Erdos892/ChainMass.lean) turns chain inequalities into potentials. [Simultaneous](../lean/Erdos892/Simultaneous.lean) handles real cutoffs and makes the quantifier order explicit. [UniformRounding](../lean/Erdos892/UniformRounding.lean) starts from the finite chain inequalities in the earlier report and concludes with one infinite primitive sequence. |
 
 The Lean optimum is a supremum with zero included. Its positive lower bounds are used with a small loss when an actual feasible point is required. No compactness theorem for spaces of infinite weight functions is needed.
+
+## Integer tables and prime walks
+
+[GridCombined](../lean/Erdos892/GridCombined.lean) contains `PrimitiveGrowth.erdos_892_series`. The two classifications can be built without the prior gcd theorem. From `lean/` run
+
+```sh
+lake build Erdos892.SeriesSolution Erdos892.GridExtension
+lake env lean --stdin <<'EOF'
+import Erdos892.SeriesSolution
+import Erdos892.GridExtension
+open PrimitiveGrowth.Flow
+#check growth_grid
+#check density_all
+#check rational_walks
+#check extension_iff
+#print axioms assembly
+#print axioms precision_iff
+EOF
+```
+
+A walk is indexed by source and target in Lean. The paper writes the second coordinate as the multiplier. Thus Lean's `P a (a*p)` is the paper's $P(a,p)$. Entries off the prime arrows are zero. [PrimeWalk](../lean/Erdos892/PrimeWalk.lean) proves the row sum over multipliers. [WalkTests](../lean/Erdos892/WalkTests.lean) proves `hits_primes`, the hitting recursion over distinct prime divisors, and `grid_iff`, `full_iff` and `walk_iff`.
+
+| Result in [Integer tests](../paper/integers.pdf) | Modules and declarations in `PrimitiveGrowth.Flow` |
+| --- | --- |
+| Exact finite alternative | [Elimination](../lean/Erdos892/Elimination.lean) proves `Prices.feasible`. [PrimeFlow](../lean/Erdos892/PrimeFlow.lean), [PrefixPrices](../lean/Erdos892/PrefixPrices.lean), [ChainDual](../lean/Erdos892/ChainDual.lean) and [DualRows](../lean/Erdos892/DualRows.lean) give `finite_iff`. |
+| A single divergent witness | [FlowMix](../lean/Erdos892/FlowMix.lean) and [FlowSeries](../lean/Erdos892/FlowSeries.lean) give `EveryFlow.uniform` and `series_iff`. [FlowCriteria](../lean/Erdos892/FlowCriteria.lean) connects these to the growth and density questions. |
+| One unit and full support | [PrimeSquares](../lean/Erdos892/PrimeSquares.lean) and [Grid](../lean/Erdos892/Grid.lean) establish the error budget. [GridResidual](../lean/Erdos892/GridResidual.lean) and [GridCompletion](../lean/Erdos892/GridCompletion.lean) prove `saturate_dom` and preservation of any fixed prefix. |
+| Approximation at all scales | [RefinedGrid](../lean/Erdos892/RefinedGrid.lean), [RefinedWalk](../lean/Erdos892/RefinedWalk.lean) and [ExactWalk](../lean/Erdos892/ExactWalk.lean) prove `rational_dom`, `first_step_loss` and the exact threshold `rational_iff`. |
+| Integer certificates | [FiniteGrid](../lean/Erdos892/FiniteGrid.lean) uses bounded vectors. [FiniteBlend](../lean/Erdos892/FiniteBlend.lean) proves `assembly` from any sequence of strict finite violations. [GridExtension](../lean/Erdos892/GridExtension.lean) gives `extension_iff`, the reserve test in Section 6 divided by $a^2$. |
+| Main statements | [SeriesSolution](../lean/Erdos892/SeriesSolution.lean) gives `density_all`, `rational_walks`, `real_walks`, `small_walks`, `growth_finite` and `density_finite`. |
+
+The formal proof covers the exact feasibility threshold in the [walk paper](../paper/walks.pdf). Its attainment proof, analytic obstructions, computability arguments and the finite-revision result of the [integer paper](../paper/integers.pdf) are written proofs. The [Python calculations](../check/grid.py) use exact fractions. Their role is to reproduce examples.
 
 ## Quadratic theorem
 
