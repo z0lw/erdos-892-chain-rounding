@@ -2,7 +2,7 @@
 from collections import defaultdict
 from fractions import Fraction as Q
 from itertools import combinations, product
-from math import comb, prod
+from math import ceil, comb, prod
 from random import Random
 
 from criteria import clip_growth, compressed, ordinary, profiles, require
@@ -53,7 +53,7 @@ def check_scales():
                 raw = clip_growth([d*b for b in values])
                 require(d == e and u == compressed(raw).solve()[0],
                         "grouped height changed the profile optimum")
-                require(d < D or t >= Q(1, 4), "clipping a witness")
+                require(d < D or t >= Q(1, 3), "clipping a witness")
     # The binary searches do not enumerate entries of the implicit list.
     h = 2**75 + 11
     for d in scales(h):
@@ -120,9 +120,81 @@ def check_clipping():
             clipped = clip_growth(b)
             initial = ordinary(pairs).solve()[0]
             reduced = ordinary(clipped).solve()[0]
-            require(initial/4 <= reduced <= initial, "growth comparison failed")
+            W = (h+1)//2
+            j = max((i for i, x in enumerate(b, 1) if x <= h), default=1)
+            strengthened = W*initial / (W+(h-j)*initial)
+            require(initial/3 <= strengthened <= reduced <= initial,
+                    "growth comparison failed")
             require(clipped[-1] == (h, h), "wrong final quota")
-    print("Clipped growth programs satisfy both comparison bounds.")
+    for h in range(2, 8):
+        for horizon in range(1, 11):
+            b = [1] + [horizon+i for i in range(1, h)]
+            W = (horizon+1)//2
+            rows = dict((min(x, horizon), i) for i, x in enumerate(b, 1))
+            require(ordinary(list(rows.items())).solve()[0] == Q(W, W+h-1),
+                    "bad extremal value at a fixed horizon")
+    sample = [1, 9, 10, 11]
+    require(ordinary(clip_growth(sample)).solve()[0] == Q(2, 5)
+            and ordinary(list(zip(sample, range(1, 5)))).solve()[0] == Q(2, 3),
+            "sharp clipping example")
+    print("Sharp clipping and extremal values at fixed horizons checked.")
+
+
+def check_refining_grid():
+    """Check the exact injection and interval endpoints of Lemma 6.1."""
+    for h in range(1, 6):
+        for e in range(1, min(4, h+1)):
+            r, T = 2**h, 2**(e+h)
+            for E in range(e, e+h+1):
+                q, M, K = 2**E, 2**(e+h-E), 2**(E-e)
+                counts = defaultdict(int)
+                for i, j in product(range(r), range(2*q)):
+                    counts[j*M-i-1] += 1
+                used = set()
+                for n in range(2*T-r):
+                    require(counts[n] >= K, "grid has too few preimages")
+                    for k in range(K):
+                        i, j = k*M + M-1-n%M, n//M+k+1
+                        require(0 <= i < r and 0 <= j < 2*q, "grid address")
+                        require(j*M-i-1 == n and (i, j) not in used,
+                                "refinement is not injective")
+                        used.add((i, j))
+    # A miniature profile. Read one cell at a time, keeping negative
+    # addresses and repeated heights. The final cell uses a link supplied
+    # by an earlier cell, beyond the initial precision.
+    B = 4
+    depth = B
+    hist = {j: 1 for j in range(2*2**B)}
+    cost = Q(0)
+    heights = []
+    for e, h in ((4, 4), (4, 4), (4, 7), (7, 9)):
+        require(e <= B or any(e <= j < h for j in heights), "missing link")
+        require(e <= depth <= e+h, "unreadable test profile")
+        heights.append(h)
+        shifted = defaultdict(int)
+        for j, multiplicity in hist.items():
+            for i in range(2**h):
+                shifted[j*2**(e+h-depth)-i-1] += multiplicity
+        hist, depth = shifted, e+h
+        T = 2**depth
+        cost += Q(1, 2**e)
+        total = sum(hist.values())
+        last = (2-cost)*T
+        require(cost <= Q(1, 4) and last.denominator == 1, "grid budget")
+        require(min(hist) == -int(cost*T) and max(hist) < 2*T,
+                "a boundary address was lost or folded back")
+        require(all(hist.get(n, 0)*2*T >= total for n in range(int(last))),
+                "successive refinements lose a grid point")
+        prefix = [0]
+        for n in range(T):
+            prefix.append(prefix[-1]+hist.get(n, 0))
+        points = sorted({Q(0), Q(1), Q(1, 3), Q(1, 7), Q(1, 2),
+                         Q(1, T), Q(1, 2*T), Q(T-1, T), Q(2*T-1, 2*T)})
+        for b, c in combinations(points, 2):
+            count = prefix[ceil(c*T)] - prefix[ceil(b*T)]
+            require(c-b <= Q(2*count, total)+Q(1, T),
+                    "half-open interval bound")
+    print("Exact grid injection, repeated heights and half-open endpoints checked.")
 
 
 def check_placement():
@@ -282,6 +354,7 @@ def check_digits():
 if __name__ == "__main__":
     check_ordinary()
     check_clipping()
+    check_refining_grid()
     check_walks()
     check_placement()
     check_cube()

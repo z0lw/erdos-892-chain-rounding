@@ -16,6 +16,16 @@ of how small the densities are. The test \eqref{eq:profilequot} also
 removes the individual divisibility constraints and the individual variables
 indexed by candidate elements.
 
+The earlier report \cite[Section~3]{MM} conjectured the implication
+from chain feasibility at $Cb_i$ to primitive assignments on all
+prefixes at $Db_i$, with $D$ depending on the sequence and $C$.
+We located this formulation after the first version of this paper.
+Theorem~\ref{th:round}(b) gives $D=JC$ with $J$ absolute, by extending
+each finite weight by zero and using $K=1$. The companion note
+\href{https://github.com/z0lw/erdos-892-chain-rounding/blob/main/paper/elementary.pdf}
+{An elementary proof of simultaneous divisibility rounding}
+gives another proof, formalized in Lean.
+
 The prescribed-density argument in \cite{Davis} converts a fixed
 positive density into a bounded number of ranks and uses prime labels.
 Its analytic results for regularly spaced cutoffs address finer questions
@@ -97,4 +107,10 @@ over primes without R.H.}, arXiv:1002.0442 (2010), Theorems 6.9--6.10.
 \bibitem{Schrijver}
 A.~Schrijver, \emph{Theory of Linear and Integer Programming},
 Wiley, 1986, Chapter~13.
+\bibitem{MM}
+\texttt{martinezmarcos/open-conjectures} project,
+\href{https://github.com/martinezmarcos/open-conjectures/blob/60728522be5d2472115e0888e8d32a232ee5e379/results/erdos892/general-astra.md}
+{Erd\H{o}s \#892 --- limits of convergence tests and a moment
+criterion for dense scales}, report dated 11 December 2026,
+commit \texttt{6072852} of 12 December 2026.
 \end{thebibliography}

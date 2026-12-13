@@ -5,6 +5,7 @@ import Erdos892
 
 #check PrimitiveGrowth.erdos_892_linear
 #check PrimitiveGrowth.linear_rows
+#check PrimitiveGrowth.uniform_rounding
 #check PrimitiveGrowth.simultaneous_contract
 #check PrimitiveGrowth.simultaneous_expand
 #check PrimitiveGrowth.GrowthLP.sharp_universal

@@ -31,7 +31,7 @@ prime factors all have range index $>k$, with precisely $r_v$ primes
 in each cell $v$. The empty profile gives $r=1$. For all sufficiently
 large $k$, every allowed profile occurs. The number of its tails satisfies
 \begin{equation}\label{eq:tailcount}
- \prod_v {N_v\choose r_v}\asymp
+ \prod_v \binom{N_v}{r_v}\asymp
                   \prod_v\frac{w_v^{r_v}}{r_v!}.
 \end{equation}
 Indeed, using $m_j\le 2^j$, the absolute logarithmic error is at most
@@ -161,7 +161,7 @@ Each input $n=dr\le2^H$ in this class has $s(\nu)\le H$
 by \eqref{eq:tailsize}. The total assigned weight of the entire class,
 including any inputs beyond this cutoff, is exactly
 \[
-  \card{\D_{k,h}}\left(\prod_v{N_v\choose r_v}\right)g(\nu)
+  \card{\D_{k,h}}\left(\prod_v\binom{N_v}{r_v}\right)g(\nu)
               \ll_b W(\nu)g(\nu)
 \]
 by Lemma~\ref{lem:heads} and \eqref{eq:tailcount}.

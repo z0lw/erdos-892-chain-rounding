@@ -1,8 +1,8 @@
 # Reproducing the Lean proof
 
-[Companion paper](../paper/quadratic.pdf) · [Main formal statement](../lean/Erdos892/Statements.lean) · [Definitions of the numbers](../lean/Erdos892/Numbers.lean)
+[Elementary proof](../paper/elementary.pdf) · [Linear statement](../lean/Erdos892/LinearCombined.lean) · [Quadratic proof](../paper/quadratic.pdf) · [Quadratic statement](../lean/Erdos892/Statements.lean)
 
-The Lean project proves a classification for all positive input sequences using the quadratic scores in the companion paper. The first paper gives the stronger algorithmic result about linear programs. The Lean project does not assume the first paper and does not formalize the compression or prime distribution estimates there.
+Lean proves both the general linear and quadratic classifications, together with real-cutoff simultaneous rounding, the optimal uniform clipping factor and the applications described below. The additional compression from the first paper and its analytic estimates remain written proofs.
 
 ## From a fresh checkout
 
@@ -37,6 +37,39 @@ lake env leanchecker --fresh --verbose Erdos892
 ## What the statements mean
 
 The index `l` in the code corresponds to a prefix of length $h=l+1$. Sequence indices begin at zero. All positive integers from 1 through each cutoff are counted, including the cutoff. The bounds hold for every index with a common positive constant. A sequence of optimal but incompatible finite sets would require a compactness argument, which is included.
+
+## Linear theorem and uniform rounding
+
+[LinearCombined](../lean/Erdos892/LinearCombined.lean) contains `PrimitiveGrowth.erdos_892_linear`, the three-part result. Its middle conjunct explicitly uses the previous gcd theorem. To build only the general linear tests and uniform rounding in a fresh checkout with the Mathlib dependencies prepared, the following suffices from `lean/`.
+
+```sh
+lake build Erdos892.LinearSolution Erdos892.UniformRounding
+lake env lean --stdin <<'EOF'
+import Erdos892.LinearSolution
+import Erdos892.UniformRounding
+#print axioms PrimitiveGrowth.simultaneous_contract
+#print axioms PrimitiveGrowth.simultaneous_expand
+#print axioms PrimitiveGrowth.linear_rows
+#print axioms PrimitiveGrowth.uniform_rounding
+#print axioms PrimitiveGrowth.GrowthLP.sharp_universal
+EOF
+```
+
+These two targets do not import [PhalGemini](../lean/Erdos892/PhalGemini.lean). They use Mathlib's Chebyshev bounds through [PrimeSupply](../lean/Erdos892/PrimeSupply.lean). The proof uses shared definitions of order, enumeration, compactness and finite suprema.
+
+| Part of the [elementary paper](../paper/elementary.pdf) | Where to check |
+| --- | --- |
+| Sections 1–2 | [LinearSolution](../lean/Erdos892/LinearSolution.lean) gives the equivalences for all positive integer inputs. In `linear_rows` the finite vectors have one entry per positive integer up to the prefix length. [LinearRows](../lean/Erdos892/LinearRows.lean) proves equivalence of prime steps with all comparable pairs. [RoundCriteria](../lean/Erdos892/RoundCriteria.lean) provides both compactness directions. |
+| Exact factor | [SharpClip](../lean/Erdos892/SharpClip.lean) proves the stronger fractional bound before weakening it to one third. [ClipExtremal](../lean/Erdos892/ClipExtremal.lean) uses chains starting at odd integers, with 1 adjoined. [ClipSharpness](../lean/Erdos892/ClipSharpness.lean) proves the extremal horizon and universal claims. |
+| Section 3 | [SparseKernel](../lean/Erdos892/SparseKernel.lean), [SparseCode](../lean/Erdos892/SparseCode.lean), [RoundLoss](../lean/Erdos892/RoundLoss.lean), [SparseClosure](../lean/Erdos892/SparseClosure.lean) and [RoundAnchor](../lean/Erdos892/RoundAnchor.lean) give the counting, factor-removal and error absorption lemmas. |
+| Section 4 | [PrimeCells](../lean/Erdos892/PrimeCells.lean), [CleanInput](../lean/Erdos892/CleanInput.lean), [LateTransfer](../lean/Erdos892/LateTransfer.lean), [LastJump](../lean/Erdos892/LastJump.lean) and [TailProfile](../lean/Erdos892/TailProfile.lean) reduce the inputs to full classes. |
+| Section 5 | [HeadSupply](../lean/Erdos892/HeadSupply.lean), [LabelSieve](../lean/Erdos892/LabelSieve.lean), [LabelArrays](../lean/Erdos892/LabelArrays.lean) and [UniqueLabel](../lean/Erdos892/UniqueLabel.lean) provide labels for all classes and prove recovery from divisibility. |
+| Section 6 | [GridTile](../lean/Erdos892/GridTile.lean), [GridPhase](../lean/Erdos892/GridPhase.lean), [Selection](../lean/Erdos892/Selection.lean), [MeshLoss](../lean/Erdos892/MeshLoss.lean), [BlockMass](../lean/Erdos892/BlockMass.lean) and [Assembly](../lean/Erdos892/Assembly.lean) give the sampling inequality, primitivity and simultaneous count. |
+| Final statements | [ChainMass](../lean/Erdos892/ChainMass.lean) turns chain inequalities into potentials. [Simultaneous](../lean/Erdos892/Simultaneous.lean) handles real cutoffs and makes the quantifier order explicit. [UniformRounding](../lean/Erdos892/UniformRounding.lean) starts from the finite chain inequalities in the earlier report and concludes with one infinite primitive sequence. |
+
+The Lean optimum is a supremum with zero included. Its positive lower bounds are used with a small loss when an actual feasible point is required. No compactness theorem for spaces of infinite weight functions is needed.
+
+## Quadratic theorem
 
 | File | Declarations and content |
 | --- | --- |
@@ -94,4 +127,4 @@ The linear program has a feasible zero vector. Its supremum in the code includes
 
 [PhalGemini.lean](../lean/Erdos892/PhalGemini.lean) is a port of [Phal and Gemini's Lean proof](https://github.com/shubhamphal/erdos-892/blob/60f362be1754a361c2bca8d6663a366afc58a92b/Erdos892.lean) under the [Apache License 2.0](../third_party/Phal-Gemini/LICENSE). The header documents the local compatibility changes. Run `python3 check/upstream.py` from the repository root to download both pinned originals, compare their SHA-256 hashes and reproduce the source edits. The normal Lean build has no dependency on the availability of the upstream proof repository.
 
-The gcd result in the main theorem uses the complete prior result. The new squarefree encoding uses the factorization and prime assignment lemmas, including `canonical_triple`, `validTag_base`, `validTag_step`, `tagPrime_spec` and `tagPrime_inj`, from the same source. Their proofs are checked locally. The density and general poset rounding arguments are independent of the prime assignment. The authors of the prior work are not responsible for the new uses of their results.
+The gcd result in both combined theorems uses the complete prior result. The squarefree encoding of the quadratic proof uses the factorization and prime assignment lemmas, including `canonical_triple`, `validTag_base`, `validTag_step`, `tagPrime_spec` and `tagPrime_inj`, from the same source. Their proofs are checked locally. The density and general poset rounding arguments are independent of the prime assignment. The authors of the prior work are not responsible for the new uses of their results.

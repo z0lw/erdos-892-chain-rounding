@@ -1,6 +1,6 @@
 # Simultaneous rounding on the divisibility order
 
-[Linear programs (PDF)](paper/main.pdf) · [Convergence tests (PDF)](paper/walks.pdf) · [Quadratic tests (PDF)](paper/quadratic.pdf) · [Placement (PDF)](paper/placement.pdf) · [Counting functions (PDF)](paper/envelopes.pdf) · [Dilation (PDF)](paper/scales.pdf) · [Density (PDF)](paper/peaks.pdf) · [Lean proof](docs/formal.md) · [Earlier work](docs/scope.md) · [日本語の概要](docs/overview-ja.md)
+[Elementary proof (PDF)](paper/elementary.pdf) · [Linear programs (PDF)](paper/main.pdf) · [Convergence tests (PDF)](paper/walks.pdf) · [Quadratic tests (PDF)](paper/quadratic.pdf) · [Placement (PDF)](paper/placement.pdf) · [Counting functions (PDF)](paper/envelopes.pdf) · [Dilation (PDF)](paper/scales.pdf) · [Density (PDF)](paper/peaks.pdf) · [Lean proof](docs/formal.md) · [Earlier work](docs/scope.md) · [日本語の概要](docs/overview-ja.md)
 
 This repository gives proposed criteria for the growth and density questions in [Erdős problem 892](https://www.erdosproblems.com/892). A set of positive integers is *primitive* if no two different members divide one another.
 
@@ -10,7 +10,9 @@ $$
  |A\cap[1,x]|\ge c_D F(Dx)\qquad(x\ge2).
 $$
 
-The constant $c_D>0$ is independent of the weights. In particular, it works when the average weight tends to zero. Theorem 1.2 also gives the version with no loss of mass and a constant enlargement of the cutoffs. The proof in Sections 2–5 uses no finite experiments.
+The constant $c_D>0$ is independent of the weights. In particular, it works when the average weight tends to zero. Theorem 1.2 of the [first paper](paper/main.pdf) also allows any specified gain in mass with a constant enlargement of the cutoffs. A [second, elementary proof](paper/elementary.pdf) establishes both statements in [Lean 4](lean/Erdos892/Simultaneous.lean). Neither proof uses finite experiments.
+
+**An earlier conjecture.** Section 3 of a [December 11 report](https://github.com/martinezmarcos/open-conjectures/blob/60728522be5d2472115e0888e8d32a232ee5e379/results/erdos892/general-astra.md) asked if fractional chain solutions for all prefixes at $Cb_i$ with quotas $i$ suffice for primitive assignments at a fixed larger scale. They do. One absolute integer $J$ gives a single infinite primitive sequence with $a_i\le JC b_i$ for all $i$. See [the direct formal statement](lean/Erdos892/UniformRounding.lean) and Corollary 1.3 of the elementary proof.
 
 ## How to use the criterion
 
@@ -30,7 +32,13 @@ Let $T_l$ be the optimum. **The criterion is $\inf_l T_l>0$.** Theorem 1.1 prove
 
 The condition is a uniform lower bound over all finite prefixes. A single numerical optimum cannot decide the infinite question. Section 2 gives another test with rational data, no prime list, and $\exp(O((\log\log X)^2))$ indices. Equation (2.7) compares the two optima up to absolute factors. The estimates do not give practical rounding constants.
 
-For growth, the first $h$ deadlines can be clipped to $\min(b_i,h)$. Merge equal cutoffs using their largest quota. The optimum of the ordinary program stays between one quarter of the original value and that value. This takes only $2h+1$ variables even if a deadline is exceptionally large.
+For growth, the first $h$ deadlines can be clipped to $\min(b_i,h)$. Merge equal cutoffs using their largest quota. If $T$ is the original optimum and $T'$ the clipped one, then
+
+$$
+  T/3\le \frac{\lceil h/2\rceil T}{\lceil h/2\rceil+(h-1)T}\le T'\le T.
+$$
+
+The constant $1/3$ is best possible uniformly in $h$. The [formal proof](lean/Erdos892/ClipSharpness.lean) includes sharpness for each fixed horizon. Only $2h+1$ variables are needed, regardless of deadline sizes. For the comparison inequalities one may use just $v/u$ prime. The [finite-vector statement](lean/Erdos892/LinearSolution.lean) even allows arbitrary order and repetitions of positive integer deadlines.
 
 ### A direct Lean proof for prescribed density
 
@@ -52,7 +60,7 @@ Here $p$ ranges over the distinct prime divisors of $n$. The hitting probabiliti
 - **Growth** is possible exactly when $\sum_i m(b_i)$ converges for every such table.
 - **Prescribed density** is possible exactly when $\sum_i 2^{n_i} m(2^{n_i})$ converges for every such table.
 
-The [convergence paper](paper/walks.pdf) proves an exact duality identity for finite prefixes. The simultaneous rounding theorem makes the tests sufficient for a single infinite set. If the requested sequence is impossible, a single table witnesses divergence. No countable list of fixed nonnegative weights can characterize either problem by requiring convergence of all the corresponding sums. Section 5 also shows that deciding either property on total computable increasing inputs is equivalent to deciding whether a computable binary stream has finitely many ones.
+The [convergence paper](paper/walks.pdf) proves an exact duality identity for finite prefixes. The simultaneous rounding theorem makes the tests sufficient for a single infinite set. If the requested sequence is impossible, a single table witnesses divergence. No countable list of fixed nonnegative weights can characterize either problem by requiring convergence of all the corresponding sums. This obstruction is a special case of [earlier work on local tests](https://github.com/martinezmarcos/open-conjectures/blob/60728522be5d2472115e0888e8d32a232ee5e379/results/erdos892/general-astra.md). Section 5 also shows that deciding either property on total computable increasing inputs is equivalent to deciding whether a computable binary stream has finitely many ones.
 
 ## A separate proof in Lean
 
@@ -131,10 +139,10 @@ The [scale scan](check/scales.py) reports both rational estimates. The optional 
 
 [The verification script](check/verify.py) also compares against exhaustive enumeration of small primitive sets, checks hand-countable compressed instances and tests the ordering and coverage argument with miniature prime cells. These are finite checks. They do not formally certify the infinite theorem.
 
-To build the PDFs using [Tectonic](https://tectonic-typesetting.github.io/), run `make paper`. This writes `main.pdf`, `walks.pdf`, `quadratic.pdf`, `placement.pdf`, `envelopes.pdf`, `scales.pdf` and `peaks.pdf` to `build/` and leaves the checked-in PDFs untouched. The first build may fetch TeX resources. `make verify` and `make examples` run the commands above.
+To build the PDFs using [Tectonic](https://tectonic-typesetting.github.io/), run `make paper`. This writes `main.pdf`, `walks.pdf`, `quadratic.pdf`, `placement.pdf`, `envelopes.pdf`, `scales.pdf`, `peaks.pdf` and `elementary.pdf` to `build/` and leaves the checked-in PDFs untouched. The first build may fetch TeX resources. `make verify` and `make examples` run the commands above.
 
 ## Status and credit
 
-This is an AI-generated research manuscript by OpenAI Codex, directed by the repository owner. Claude Fable provided mathematical criticism. The paper has not undergone independent human peer review. The formal proof covers the quadratic criteria, the ordinary linear criterion for prescribed density, the elementary placement results and the finite counting argument for the prime labels. The general linear growth criterion, profile compression, convergence, dilation and analytic counting-function theorems have written proofs with computational examples. There has been no external determination of priority or award.
+This is an AI-generated research manuscript by OpenAI Codex, directed by the repository owner. Claude Fable provided mathematical criticism. The paper has not undergone independent human peer review. The formal proof covers the ordinary linear and quadratic criteria for both questions, the general simultaneous rounding theorem, sharp clipping, elementary placement results and finite counting arguments for prime labels. The profile compression, walk criterion, scale estimates and analytic counting-function theorems have written proofs with computational examples. There has been no external determination of priority or award.
 
-The [December 3 enumeration proposal](https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7834), [Phal and Gemini’s gcd theorem](https://github.com/shubhamphal/erdos-892) and [Davis’s project on prescribed density](https://github.com/1337isnot1337/solved-conjectures/tree/8203a4c98295bdfdff7b6b19ee3b616be6020de5/results/erdos-primitive-sequence) are prior work. The main new assertions concern uniform rounding at arbitrary densities, the general fractional criterion and the smaller rational test. The companion paper includes a separate quantitative comparison. See [the source comparison](docs/scope.md) for qualifications.
+The [December 3 enumeration proposal](https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7834), [Phal and Gemini’s gcd theorem](https://github.com/shubhamphal/erdos-892) and [Davis’s project on prescribed density](https://github.com/1337isnot1337/solved-conjectures/tree/8203a4c98295bdfdff7b6b19ee3b616be6020de5/results/erdos-primitive-sequence) are prior work. The main new assertions concern the proof of uniform rounding at arbitrary densities, the resulting general fractional criterion and the smaller rational test. The conjecture about the fractional criterion predates this project. The companion paper includes a separate quantitative comparison. See [the source comparison](docs/scope.md) for qualifications.

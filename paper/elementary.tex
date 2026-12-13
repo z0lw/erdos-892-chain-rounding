@@ -1,0 +1,956 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.12in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{13,68,99}
+\usepackage[unicode,colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\hypersetup{pdftitle={An elementary proof of simultaneous divisibility rounding},
+ pdfsubject={Counting functions of primitive sets and Erdos problem 892},
+ pdfauthor={Codex research project}}
+\urlstyle{same}
+\usepackage{enumitem}
+\setlist{leftmargin=*,itemsep=3pt,topsep=5pt}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Pp}{\mathcal P}
+\newcommand{\B}{\mathcal B}
+\newcommand{\D}{\mathcal D}
+\newcommand{\U}{\mathcal U}
+\newcommand{\G}{\mathcal G}
+\newcommand{\T}{\mathcal T}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\logt}{\log_2}
+\newcommand{\sm}{\setminus}
+\DeclareMathOperator{\lcm}{lcm}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\boxx}{\mathcal W}
+\newcommand{\htn}{\operatorname{ht}}
+\newcommand{\W}{\mathcal W}
+\newcommand{\prim}{\operatorname{Prim}}
+\newcommand{\ms}{\mathcal M}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\av}{\mathbb E}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\labelset}{\mathcal L}
+\newcommand{\ff}{\overline f}
+\newcommand{\zz}{\overline z}
+\begin{document}
+\title{\bfseries An elementary proof of simultaneous\\divisibility rounding\\[5pt]
+\large A formal linear criterion for Erd\H{o}s problem 892\\and a sharp truncation bound}
+\author{\normalsize Codex research project\thanks{AI-generated research manuscript.
+The last section describes provenance and the scope of verification.
+The proofs use no numerical experiments.}}
+\date{\small December 2026}
+\maketitle
+
+\begin{abstract}
+A nonnegative weight of total mass at most one on every divisibility
+chain can be rounded simultaneously at every cutoff, with a constant
+loss independent of the weight. We give an elementary proof using
+complete groups of primes in short intervals, finite averages and a
+decreasing threshold whose precision improves by reading the choices
+of those primes. The proof gives a linear programming characterization
+of growth rates of primitive sequences, including at zero density.
+For the first $h$ deadlines it suffices to work on $[1,h]$.
+The optimum retains at least one third of its value, and no larger
+factor works for all $h$. The rounding theorem, the characterization
+and the optimal factor are proved in Lean~4.
+\end{abstract}
+
+\section{Statements and application}\label{sec:statements}
+
+Write $\N=\{1,2,\ldots\}$. A set $A\subseteq\N$ is \emph{primitive} if
+$a,b\in A$ and $a\mid b$ imply $a=b$. Put $A(x)=\card{A\cap[1,x]}$
+and $F(x)=\sum_{n\le x} f(n)$, with real cutoffs throughout.
+A \emph{chain} is a finite subset of $\N$ totally ordered by divisibility.
+
+\begin{theorem}[Simultaneous rounding]\label{th:round}
+Suppose $f\colon\N\to[0,\infty)$ and $\sum_{n\in C}f(n)\le1$ on every chain $C$.
+\begin{enumerate}[label=(\alph*)]
+\item For every $D>0$ there is $c_D>0$ such that some primitive $A$ satisfies
+\[
+                     A(x)\ge c_D F(Dx) \qquad(x\ge2).
+\]
+\item For every $K>0$ there is a positive integer $D_K$ such that some
+primitive $A$ satisfies
+\[
+                     A(D_Kx)\ge K F(x) \qquad(x\ge1).
+\]
+\end{enumerate}
+Both constants can be chosen before $f$. In each part the set may depend on
+$f$ and the specified scale, and is the same for all $x$.
+\end{theorem}
+
+Theorem~1.2 of \cite{LP} gives both conclusions by a different method.
+One may increase $D$ and $K$ to at least 1 and round the enlargement up.
+Here we work directly with integers and use only elementary bounds
+for primes. The new proof admits a full formalization. The restriction
+$x\ge2$ in (a) matters. A positive lower bound at 1 would force $1\in A$,
+which precludes any further member.
+
+A \emph{plan} is a pair $(f,z)$ satisfying, on positive integers,
+\begin{equation}\label{eq:plan}
+ 0\le f(n)\le z(n)\le1,\qquad
+ z(a)+f(b)\le z(b) \quad(a\mid b,\ a<b).
+\end{equation}
+The possible $f$ are exactly the weights in Theorem~\ref{th:round}.
+Sum the inequalities on a chain for one direction. For the other,
+take $z(n)$ to be the maximum weight of a chain of divisors of $n$.
+Adjoining $b$ to a maximizing chain for $a$ proves the required inequality.
+One may retain only pairs with $b/a$ prime, by iteration. A finite plan on
+$[1,N]$ extends to all integers by putting $(f,z)=(0,1)$ beyond $N$.
+
+\subsection{A finite test on the input}
+
+For positive integer deadlines $b_1,\ldots,b_h$ and $N\ge1$, let $L_N$
+be the maximum $t\in[0,1]$ for which \eqref{eq:plan} on $[1,N]$ permits
+\begin{equation}\label{eq:quota}
+                F(\min(b_i,N))\ge it\quad(1\le i\le h).
+\end{equation}
+This is a nonempty compact linear program, with $2N+1$ variables.
+All coefficients are integers. When $N=h$ there are $O(h\log(2h))$
+constraints, by summing $\lfloor h/a\rfloor$ over $a\le h$.
+Every $L_N$ here refers to the specified prefix.
+
+\begin{theorem}[Growth]\label{th:growth}
+Let $(b_i)_{i\ge1}$ be any positive integer sequence. There is a strictly
+increasing sequence $(a_i)$ with primitive range and $a_i\ll b_i$ for all $i$
+if and only if
+\begin{equation}\label{eq:criterion}
+               \inf_{h\ge1} L_h(b_1,\ldots,b_h)>0 .
+\end{equation}
+It is equivalent to ask for a common positive lower bound along an unbounded
+subsequence of prefix lengths. For strictly increasing $b_i$ one may also use
+$L_{b_h}$ in \eqref{eq:criterion}.
+\end{theorem}
+
+\begin{proof}
+Suppose $a_i\le D b_i$. Apply Theorem~\ref{th:round}(a) to the indicator of the
+range. The resulting primitive set has count at least $c_D i$ through each
+$b_i\ge2$. At $b_i=1$ we have $i\le D$. Average its indicator with that
+of $\{1\}$. The resulting weight meets every quota with
+$t=\min(1,c_D/2,1/(2D))$ at the original deadlines. On each prefix,
+Proposition~\ref{prop:clip} below allows clipping at $h$, retaining at least
+$t/3$.
+
+Conversely suppose $L_h\ge t>0$ for arbitrarily large $h$.
+Extend the corresponding plans to all of $\N$. Theorem~\ref{th:round}(b)
+with $K=1/t$ gives a primitive set $A_h$ with $A_h(D_K b_i)\ge i$
+for $i\le h$. The scale $D_K$ is common to the whole family.
+Take a diagonal subsequence of their indicators converging at every integer.
+Both primitivity and each fixed counting inequality persist since any
+violation has a finite witness. The limit set is infinite and its increasing
+enumeration satisfies $a_i\le D_K b_i$. For increasing $b_i$ we have
+$b_h\ge h$, so monotonicity in $N$ and Proposition~\ref{prop:clip} give the
+last assertion.
+\end{proof}
+
+\subsection{The uniform rounding conjecture}
+
+A report in the \texttt{martinezmarcos/open-conjectures} project
+\cite[Section~3]{MM} formulated the following problem before our
+first paper. Suppose one integer $C$ works for all finite chain programs
+at the enlarged deadlines $Cb_i$, with full integer quotas $i$.
+Does some multiplier, allowed to depend on the sequence and on $C$,
+suffice for primitive assignments on all prefixes? The following stronger conclusion follows already from
+\cite[Theorem~1.2(b)]{LP}. We give an elementary proof and formalize
+it starting directly from the conjecture's hypotheses.
+
+\begin{corollary}\label{cor:mm}
+There is an integer $J\ge1$ with the following property.
+Let $b_1<b_2<\cdots$ be positive integers and $C\in\N$. Suppose
+that for every $m$ there are weights $w_d\ge0$ for $1\le d\le Cb_m$
+with
+\[
+    \sum_{d\in L}w_d\le1\quad\text{on each divisibility chain }L,
+    \qquad \sum_{d\le Cb_i}w_d\ge i\quad(1\le i\le m).
+\]
+Then there is a single strictly increasing primitive sequence with
+$a_i\le JC b_i$ for every $i$.
+\end{corollary}
+
+\begin{proof}
+Extend each weight by zero and apply Theorem~\ref{th:round}(b)
+with $K=1$. Use the diagonal argument of Theorem~\ref{th:growth}
+at the common scale $JC$, where $J=D_1$.
+\end{proof}
+
+\subsection{Quotas at fixed cutoffs}
+
+More generally, let $2\le X_1\le X_2\le\cdots$ be integers and let $q_i$
+be arbitrary positive quotas. A single primitive set can satisfy
+$A(X_i)\ge c q_i$ for some $c>0$ and every $i$ if and only if there is
+$t>0$ such that every prefix admits a plan through $X_h$ with
+$F(X_i)\ge t q_i$ for $i\le h$. Necessity follows by taking the indicator.
+For sufficiency, use part (a) with $D=1$ and the same compactness argument.
+The constants are independent of the ratios $q_i/X_i$.
+For $X_i=q_i=2^{n_i}$ this includes the density question from \cite{E80}.
+The uncompressed test for positive density is prior work of Davis's project
+\cite{Davis}. Outside the range $X_i\ge2$, an infinite strictly increasing exponent
+sequence starting at zero cannot have such a bound. Its first cutoff
+forces $1\in A$, and $\{1\}$ has density tending to zero.
+\section{The exact worst loss from clipping}\label{sec:clip}
+
+\begin{proposition}\label{prop:clip}
+Put $W=N-\floor{N/2}=\ceil{N/2}$. For all positive $h,N,M$,
+\begin{equation}\label{eq:clip}
+       L_N \ \ge\ \frac{W L_M}{W+(h-1)L_M}
+             \ \ge\ \frac{W}{W+h-1}\, L_M .
+\end{equation}
+For fixed $h,N$ the last factor is best possible, even over strictly
+increasing deadlines with $M=b_h\ge N$. In particular
+$L_h\ge L_{b_h}/3$, and the constant $1/3$ cannot be increased uniformly
+in $h$.
+\end{proposition}
+
+\begin{proof}
+Take a plan attaining $t=L_M$ and put $(f,z)=(0,1)$ beyond $M$. Write
+$\lambda=W/(W+(h-1)t)$. If some deadline is at most $N$, the extended plan has
+$F(N)\ge t$. Give the plan weight $\lambda$ and the indicator of
+$(N/2,N]$ weight $1-\lambda$. This interval is primitive and contains
+$W$ integers. At the early deadlines we retain a fraction $\lambda$,
+and the final count is at least
+\[
+          \lambda t+(1-\lambda)W=\lambda ht.
+\]
+If all deadlines exceed $N$, simply use the indicator of $(N/2,N]$,
+since $\lambda ht\le W$. This proves \eqref{eq:clip}.
+In fact, if some $b_j\le N$, replacing $h-1$ by $h-j$ works in the first
+bound since $F(N)\ge jt$.
+
+For sharpness, partition $[1,N]\cap\N$ into the $W$ doubling chains
+starting at the odd integers. Add 1 to each chain that lacks it.
+Summing the chain inequalities gives
+\begin{equation}\label{eq:width}
+                    F(N)+(W-1)f(1)\le W.
+\end{equation}
+With $b_1=1$ we must have $f(1)\ge t$ and $F(N)\ge ht$.
+Thus $L_N\le W/(W+h-1)$. If $b_i\ge N$ for each $i>1$, equality follows
+by putting weight $W/(W+h-1)$ on the indicator of $\{1\}$ and the remaining
+weight on the upper half. This includes $N=1$, when the two indicators
+coincide.
+
+For $h\ge2$ take $b_1=1$ and $b_i=R+i-1$ for $i\ge2$, with $R\ge N$.
+Then $L_N$ has exactly the stated value, and $L_{b_h}\ge L_R\to1$
+as $R\to\infty$ by the same calculation. For $h=1$ every score is 1, and one may take $b_1=N$.
+Finally along $N=h=2k$ the factor $k/(3k-1)$ tends to $1/3$.
+\end{proof}
+
+For example, the four deadlines $1,9,10,11$ give $L_4=2/5$
+and $L_{11}=2/3$. To see the second value take the mixture above
+using $(11/2,11]$ and $W=6$. By 9 it has mass $2$, by 10 it has
+$7/3$, and by 11 it has $8/3$. The upper bound follows from
+\eqref{eq:width}. This example illustrates why sharpness of a
+\emph{uniform} ratio is a limiting statement.
+
+\section{Reduction to sparse exceptional factors}\label{sec:budget}
+
+The remainder proves Theorem~\ref{th:round}. We give the constants
+for the main counting steps to match the formal proof. They can be
+made much smaller. No effective small value of $c_D$ is claimed.
+
+\subsection{Counting with windows of ratio 16}
+Use the height $h(n)=\floor{\log_{16} n}$ for $n\ge1$ and $h(0)=0$.
+The notation $h$ in this part denotes a height. Define
+\[
+  u_j=\frac1{(j+1)(j+2)},\qquad
+  C_j=16^j u_j,\qquad \loss(X)=C_{h(X)}\quad(j,X\ge0).
+\]
+For a set of positive integers $I$ call $c>0$ a \emph{budget} if
+$I(16^{j+1})\le c C_j$ for all $j\ge0$. We will use
+\begin{equation}\label{eq:kernel}
+  4C_j\le C_{j+1}\le16C_j,\quad
+  \sum_{j=0}^n C_j\le 2C_n,\quad
+  \sum_{j=0}^n C_j C_{n-j}\le 4C_n .
+\end{equation}
+The first pair follows by taking a ratio. For the last bound use
+$u_i u_j\le2(u_i+u_j)u_{i+j}$, obtained by clearing denominators,
+and $\sum_{j\ge0}u_j=1$. In particular
+\begin{equation}\label{eq:budget}
+  \sum_{\substack{i\in I\\i\le X}}\loss(\floor{X/i})\le4c\loss(X)
+\end{equation}
+by sorting $i$ by height, since $h(\floor{X/i})\le h(X)-h(i)$.
+
+The elementary prime estimates used here are consequences of
+Chebyshev's inequalities in Mathlib \cite{Mathlib}. Write $\pi(x)$
+for the number of primes up to $x$ and $\theta(x)=\sum_{p\le x}\log p$.
+Since $\theta(x)\le x\log 4$, there are at most $x/j$ primes in
+$[16^j,x]$ when $j\ge1$. Thus the sum of $1/p$ for $h(p)=j$ is at
+most $16/j$. For $j\ge32$ we have
+\[
+  \pi(16^j)\le \frac{2\cdot16^j}{j},\qquad
+  \pi(16^{j+1})\ge \frac{3\cdot16^j}{j}.
+\]
+Indeed, the upper estimate follows from
+$\pi(x)\le x\log 4/\log\sqrt{x}+\sqrt{x}$ and $j\le4^j$.
+The lower follows from $\pi(n)\ge n\log 2/\log n$ for $n\ge4$.
+For $j\ge32$ reserve a set $P_j$ of $\floor{C_j/8}$ primes in
+$(16^j,16^{j+1}]$. We have $C_j/16\le\card{P_j}\le C_j/8$.
+Use $P_j=\varnothing$ for earlier $j$. Call a prime in their union reserved.
+\subsection{Encoding a family of primitive sets}
+
+\begin{lemma}\label{lem:encode}
+If $I$ has a budget, there exist an integer $K\ge1$ and an injection
+$\Phi\colon I\times\N\to\N$ such that
+\begin{align*}
+       2<\Phi(i,m)&\le Kim,\\
+       \Phi(i,m)\mid\Phi(i',m')&\quad\Longrightarrow\quad
+                     i=i'\ \text{ and }\ m\mid m'.
+\end{align*}
+If $m$ is odd, the image is odd.
+\end{lemma}
+
+\begin{proof}
+Write $m=dr$ uniquely, where every prime factor of $d$ is reserved
+and none of $r$ is. With $c$ a budget for $I$, the number of pairs
+$(i,d)$ with $id\le16^{n+1}$ is at most $2cC_n$. Indeed, $d=1$
+contributes at most $cC_n$. Otherwise remove one prime in some $P_j$,
+$1\le j\le n$. The remaining product is at most $16^{n-j+1}$.
+Inducting on $n$, the contribution is bounded by
+\[
+        \sum_{j=1}^n (C_j/8)\, 2cC_{n-j}\le cC_n
+\]
+by \eqref{eq:kernel}. This proof allows repeated factors and overcounting.
+
+Choose an integer $s\ge32$ with $4^s/16\ge2c$. For the pairs
+with $h(id)=n$, assign distinct primes $p(i,d)$ from $P_{n+s}$,
+which contains at least $C_{n+s}/16\ge 2cC_n$ primes. Put
+$\Phi(i,m)=p(i,d)r$. The size bound holds with $K=16^{s+1}$.
+Divisibility between two images forces their unique reserved primes
+to agree, hence both $i$ and $d$ agree and $r\mid r'$. This also
+gives injectivity. All reserved primes are odd and exceed 2.
+\end{proof}
+
+If $A_i$ is primitive for every $i\in I$, their images under this code
+form one primitive set. For $I=[1,m]\cap\N$ this gives a constant
+$J_m$ such that the resulting set has at least $\sum_i A_i(X)$ elements
+through $J_m X$, simultaneously for all $X$. Finite sets have a budget
+since $C_j\ge1/2$.
+
+We can also ensure the presence of 2 at constant cost. The set of powers
+of 2 has budget 10 since $4(j+1)+1\le10C_j$. Encode each integer
+$2^i r$ with $r$ odd by using index $2^i$ and argument $r$.
+This sends a primitive set to an odd primitive set missing 1, with
+bounded multiplicative increase. Adjoin 2. In particular, for some
+fixed integer $W\ge1$ we can combine any two primitive sets $A,C$ into
+one primitive set $S$ containing 2 with
+\begin{equation}\label{eq:anchor}
+                  S(WX)\ge A(X)+C(X)\qquad(X\ge1).
+\end{equation}
+
+\subsection{Rounding with a summable error}
+
+For $S\subseteq\N$ write $\mathcal R(S)$ if, for every integer $D\ge1$,
+there exists $c>0$ such that for every plan there is one primitive $A$
+satisfying
+\begin{equation}\label{eq:rounds}
+  \sum_{\substack{n\in S\\ n\le X}} f(n)
+          \le c\big(A(\floor{X/D})+\loss(X)\big)
+                          \qquad(X=0,1,2,\ldots).
+\end{equation}
+The adjective summable refers to $\sum_j 16^{-j}\loss(16^j)<\infty$.
+
+\begin{lemma}\label{lem:transfer}
+If $S\subseteq I T=\{im:i\in I,\ m\in T\}$, $I$ has a budget and
+$\mathcal R(T)$ holds, then $\mathcal R(S)$ holds.
+\end{lemma}
+
+\begin{proof}
+Take $K,\Phi$ from Lemma~\ref{lem:encode} and a budget $c_I$ for $I$.
+For each $i$ apply $\mathcal R(T)$ at scale $KD$ to the plan
+$(f(im),z(im))_{m\ge1}$, obtaining a set $A_i$ and a common constant $c$.
+Combine the $A_i$ by $\Phi$ into $A$. By nonnegativity, the left
+side of \eqref{eq:rounds} is bounded by
+\[
+  c\sum_{\substack{i\in I\\i\le X}}
+     \big(A_i(\floor{X/(iKD)})+\loss(\floor{X/i})\big)
+        \le c\big(A(\floor{X/D})+4c_I\loss(X)\big).
+\]
+The first terms use injectivity and the size bound. The other terms
+use \eqref{eq:budget}.
+\end{proof}
+
+The squares have budget 8 by $4^{j+1}\le8C_j$. Thus it suffices
+to establish $\mathcal R$ for the squarefree integers. We may further
+discard multiples of all members of any set $G\subseteq[2,\infty)\cap\N$
+with budget $1/8$, repeating this operation finitely often. To see this,
+let $M$ consist of 1 and all finite products from $G$. Induction on $X$
+using \eqref{eq:budget} gives
+\[
+ M(X)\le1+\sum_{\substack{d\in G\\d\le X}} M(\floor{X/d})
+       \le1+2\loss(X)\le4\loss(X).
+\]
+In particular $M$ has budget 64. In a domain closed under taking divisors,
+remove factors belonging to $G$ until none divides the remainder.
+Lemma~\ref{lem:transfer} applies with $I=M$. The remaining domain is
+still closed under taking divisors.
+
+\begin{proposition}\label{prop:absorb}
+$\mathcal R(\N)$ implies Theorem~\ref{th:round}.
+\end{proposition}
+
+\begin{proof}
+For each fixed integer $T\ge1$ we have
+\begin{equation}\label{eq:cover}
+                 \loss(X)\ll_T 1+\pi(\floor{X/T}).
+\end{equation}
+Indeed, for $n=h(X)>T+33$ the primes of $P_{n-T-1}$ are at most
+$16^{n-T}\le X/T$, and their number is at least
+$C_n/(16^{T+1}\cdot16)$. For smaller heights the error is bounded.
+
+For an integer $D\ge1$, take $T=WD$ with $W$ as in \eqref{eq:anchor}.
+Use \eqref{eq:rounds} at scale $T$ and combine the resulting set with
+the primes as in \eqref{eq:anchor}. For every integer $X\ge2$ the combined
+count $S(X)$ is at least 1 and bounds both $A(\floor{DX/T})$ and
+$\pi(\floor{DX/T})$. Equations \eqref{eq:rounds} and \eqref{eq:cover}
+give $F(DX)\ll_D S(X)$. For real $D>0$ and $x\ge2$, apply this conclusion
+with $\ceil{2D}$ and $X=\floor{x}$, since $Dx\le\ceil{2D}\floor{x}$.
+
+To get part (b), use part (a) with $D=1$ at $2X$ for integers $X\ge1$.
+Combine $m$ copies of the resulting set for $mc_1\ge K$, obtaining
+the required inequality at scale $2J_m$. Taking $X=\floor{x}$ proves
+the assertion for real $x\ge1$.
+\end{proof}
+\section{Prime choices and a decomposition of the inputs}\label{sec:jump}
+
+We now construct the set in \eqref{eq:rounds}. The sparse exceptions
+will let us vary the prime factors of a typical integer almost without
+changing its size. Some of these factors will provide the digits of
+a threshold. We replace the others by labels that both supply its
+initial digits and prevent divisibility across different choices of label.
+
+\subsection{Cells}
+
+Put $H_0=256\cdot4096\cdot4\cdot5$. At each height $j\ge H_0$
+partition the primes according to $\floor{p/4^j}$. In each part list the
+primes in increasing order, taking successive full groups of $2^j$ primes,
+called \emph{cells}. Omit the final incomplete group. A cell $a$ of
+height $j=j(a)$ has entries $p(a,i)$, $0\le i<2^j$.
+
+At each such height form three exceptional families of divisors.
+The right column gives upper bounds for their cardinalities.
+\[
+\begin{array}{cll}
+\toprule
+ r & \text{Divisors at height parameter }j &\text{Upper bound}\\
+\midrule
+ 1 & \text{omitted primes} &16\cdot 8^j\\
+ 2 & p(p+i),\ h(p)=j,\ p\text{ prime},\ 0\le i<4^j
+       &16^{j+1}4^j\\
+ 3 & \text{products of three primes of height }j
+       &(16^{j+1}/j)^3\\
+\bottomrule
+\end{array}
+\]
+For the first bound there are at most $16\cdot4^j$ parts. For the third
+use the prime estimate of Section~\ref{sec:budget}. Every divisor
+in row $r$ is at least $16^{rj}$. In each row the count is bounded by
+\[
+      4096\cdot16^{rj}/j^3\le C_{rj}/256
+\]
+using $j^3\le2^j$ and $(rj+1)(rj+2)\le20j^2$ in this range.
+Each row, united over $j\ge H_0$, has budget $1/8$ since
+$\sum_{rj\le n+1} C_{rj}\le2C_{n+1}\le32C_n$ for fixed $r$.
+
+By Section~\ref{sec:budget} we can restrict attention to squarefree
+integers divisible by no such exceptional divisor. At heights $j\ge H_0$
+all their prime factors lie in cells. At most two have any given height,
+and at most one is in any given cell. Indeed, two in the same cell
+would differ by less than $4^j$, producing a divisor in row 2.
+
+Fix $D\in\N$ for the rest of the construction. We may even require
+all prime factors of the remaining inputs to have height at least
+\[
+                      H_* = 16^{8(D+64)}.
+\]
+Call inputs satisfying all these restrictions \emph{late}. This extra
+restriction costs only a constant depending on $D$ in \eqref{eq:rounds}.
+In fact write each of the previous inputs as $am$ with $m$ late,
+putting all the lower primes into $a$. By squarefreeness
+$a\le V=(16^{H_*})!$. The uniform average over $1\le a\le V$ of the
+plans $(f(am),z(am))_m$ is a plan. Through every $X$ its mass on
+late integers multiplied by $V$ dominates the previous mass, since
+$m\le am$ and the terms are nonnegative. Only the single inequality \eqref{eq:rounds} at this specified $D$
+is needed on the late domain. The average transfers that inequality
+at the same scale. Since $D$ was arbitrary, this proves
+$\mathcal R$ for the fixed domain before imposing $H_*$.
+
+\subsection{How much precision a cell can add}
+
+For heights $j\ge H_0$ set
+\[
+    e(j)=8(h(j)+1)+4,\qquad \delta_j=2^{-e(j)}.
+\]
+We have $e(j)\le j$ and $\delta_j\le u_j/8$. Indeed,
+$16h(j)\le j$ in this range, and
+$(j+1)(j+2)\le 2\cdot 16^{2(h(j)+1)}$.
+Two primes $p,p'$ in a cell of height $j$ satisfy
+$p'\ge(1-\delta_j)p$ since their relative difference is at most
+$4^j/16^j\le\delta_j$.
+
+A \emph{profile} $s$ is a finite set of cells, with at most two cells
+of any height. A \emph{word} $u$ on $s$ chooses one index $i_a$
+in each $a\in s$. Denote the set of words by $\U(s)$ and put
+\[
+ W(u)=\prod_{a\in s}p(a,i_a),\qquad
+ \cost(s)=\sum_{a\in s}\delta_{j(a)}\le\tfrac14.
+\]
+The empty word has product 1. Unique factorization recovers the
+profile and the word from $W(u)$. Divisibility is precisely extension
+of words, including agreement on the smaller profile. For words on
+the same profile we have
+\begin{equation}\label{eq:near}
+ W(u')\ge (1-\cost(s))W(u),\qquad W(u)\le2W(u').
+\end{equation}
+
+For an initial precision $B\ge H_0$, use only profiles with all
+$j(a)\ge B$ and with the following property, called \emph{readability}:
+for each $a\in s$,
+\begin{equation}\label{eq:read}
+       e(j(a))\le B\quad\text{or}\quad
+       e(j(a))\le j(b)<j(a)\ \text{ for some } b\in s .
+\end{equation}
+Thus in order of increasing height, the previous precision will suffice
+to use the next cell. In particular removing one cell of maximum height
+preserves readability.
+
+\subsection{Choosing the initial precision}
+
+Let $n>1$ be late. Call a height occupied if a prime divisor of $n$
+has that height. Call an occupied height $H$ a jump if every
+strictly smaller occupied height is less than $2e(H)$.
+The least occupied height is a jump. Take the greatest jump $H$,
+one prime $p\mid n$ of height $H$, and let $x$ be the product of
+all prime factors of $n$ at strictly smaller heights.
+Put $d=xp$, called the \emph{head}. The remaining factors, including
+a possible second prime at height $H$, give a word $u$ with $n=dW(u)$.
+
+Use the parameters
+\begin{equation}\label{eq:params}
+\begin{gathered}
+ k=\floor{h(H)/8},\quad U=16^{8k-4},\quad q=\floor{H/U},
+       \quad B=qU,\\
+ E_k=16^6 k^2,\qquad v=h(d),\qquad Y=16^{v-3k}.
+\end{gathered}
+\end{equation}
+Then $k\ge D+64$, $16^4\le q<16^{12}$ and
+$B\le H<B+U\le2B$, by $16^{8k}\le H<16^{8(k+1)}$.
+In particular $B\ge16^{8k}\ge\max(H_0,100k)$.
+The choice of jump gives
+\[
+ h(x)\le 2(2e(H))^2\le E_k,\qquad B\le v\le B+2U\le 2B .
+\]
+Indeed, below height $2e(H)$ there are at most $2\cdot2e(H)$ factors,
+each at most $16^{2e(H)}$. Also $2e(H)\le512k$ and
+$E_k+1\le16^{2k}\le U$, which gives the bound for $h(xp)$.
+
+The profile of $u$ is readable at $B$. At height $H$ we have
+$e(H)\le B$. At any greater occupied height $j$ the failure of the
+jump condition supplies an occupied height $t$ with $2e(j)\le t<j$.
+If $t\le H$ then $e(j)\le H/2\le B$. Otherwise a prime at height $t$
+occurs in the word itself.
+
+\subsection{Full classes}\label{sec:class}
+
+Consider all triples $(k,q,v)$ satisfying
+\[
+  k\ge D+64,\qquad 16^4\le q<16^{12},\qquad B\le v\le B+2U,
+\]
+with $U,B,E_k,Y$ defined as in \eqref{eq:params}. For each such triple
+use the following entire set of heads
+\[
+  \HH=\{d:h(d)=v,\ d=xp,\ x\in\N,\ h(x)\le E_k,\
+                  p\text{ prime},\ h(p)\ge B\}.
+\]
+A class consists of the triple and a readable profile $s$ at $B$
+with heights at least $B$. Its inputs are all pairs
+$(d,u)\in\HH\times\U(s)$, representing $dW(u)$.
+We have proved that these classes cover every late $n>1$.
+We allow repeated representations and include pairs whose product
+is outside the late domain. This gives a common head set and uniform
+word distribution for the averages below.
+
+For fixed $j=h(x)$ there are at most $16^{j+1}$ choices of $x$ and
+at most $16^{v+1-j}/B$ choices of $p$, since $p\ge16^B$ and
+$p<16^{v+1-j}$. Consequently
+\begin{equation}\label{eq:heads}
+       \card{\HH}\le(E_k+1)16^{v+2}/B\le Y/32,\qquad
+       R:=2\cdot2^B\le Y/32 .
+\end{equation}
+Use $E_k+1\le16^{2k}$ and $B\ge16^{8k}$ for the first bound,
+$v\ge B\ge100k$ for the second.
+\section{Labels that separate the outputs}\label{sec:labels}
+
+For a fixed triple let a \emph{ticket} be a pair $(l,j)$ where
+\[
+     0\le l<1+\floor{\card{\HH}/R},\qquad 0\le j<R .
+\]
+There are at least $\card{\HH}$ and at most $\card{\HH}+R$ tickets.
+Each copy indexed by $l$ gives a full row of equally spaced initial
+thresholds $j/2^B$.
+
+\subsection{A supply of small labels}
+
+Write $\omega(t)$ for the number of distinct prime divisors of $t$ and
+$L_k=16^5(k+1)$. We can assign to the tickets distinct integers $t$ with
+\begin{equation}\label{eq:stock}
+  Y/16<t\le Y,\quad t\text{ squarefree},\quad
+  h(p)<B\ (p\mid t,\ p\text{ prime}),\quad \omega(t)\le L_k.
+\end{equation}
+Here are the estimates. Among the integers up to $Y$, at most
+$Y(1/4+\sum_{m\ge3}m^{-2})\le3Y/4$ fail to be squarefree, by
+$m^{-2}\le1/((m-1)m)$ for $m\ge3$. Those with a prime factor
+of height at least $B$ number at most
+\[
+       Y\sum_{j=B}^{v}16/j\le16Y(2U+1)/B\le Y/32.
+\]
+Finally,
+\[
+ \sum_{t\le Y}\omega(t)
+ \le Y\sum_{p\le Y}\frac1p
+ \le Y\left(16+16\sum_{j=1}^{v}\frac1j\right)
+ \le Y\big(16+256(h(v)+1)\big)
+ \le Y L_k/32 .
+\]
+In the middle inequality group the integers $j$ by height, each group
+contributing at most 16 to the harmonic sum. The last inequality uses
+$v\le2B<2\cdot16^{8(k+1)}$. Thus the last restriction in \eqref{eq:stock}
+also excludes at most $Y/32$ integers. Removing the initial $Y/16$
+leaves at least $Y/8$, sufficient by \eqref{eq:heads}.
+
+For every $(k,q,w)$ with $k\ge64$, $16^4\le q<16^{12}$ and
+$0\le w\le L_k$, choose a distinct prime $m(k,q,w)$ from $P_k$.
+We allow an extra factor $k$ in counting the possible indices $q$,
+as in the formal proof. There is room since
+\[
+        (16^{12}k)(L_k+1)\,16(k+1)(k+2)
+                 \le 2^{78}k^4\le16^k
+\]
+using $L_k+1\le16^6k$ and $k^4\le2^k$ in this range.
+For the integer $t$ assigned to a ticket $\tau=(l,j)$ set
+\[
+                a_\tau=m(k,q,\omega(t))^2 t .
+\]
+Since $k\ge D+4$ and $2D\le16^{D+1}$,
+\begin{equation}\label{eq:shrink}
+      2D a_\tau\le 2D\cdot16^{2(k+1)}Y\le 16^v\le d
+                                     \qquad(d\in\HH).
+\end{equation}
+
+\subsection{Recovery}
+
+For each class take as candidate outputs all
+\begin{equation}\label{eq:candidate}
+                   y=a_\tau W(u),\qquad u\in\U(s).
+\end{equation}
+The following two facts allow us to control every cutoff at once.
+
+\begin{lemma}\label{lem:recover}
+If one candidate divides another, they have the same triple and ticket
+and the second word extends the first. In particular all candidates
+are distinct across the full construction. If any input of a class
+is at most $X$, every candidate of that class is at most $X/D$.
+\end{lemma}
+
+\begin{proof}
+The integer $tW(u)$ is squarefree because the two factors are
+squarefree with prime factors on opposite sides of height $B$.
+Exactly one prime has its square dividing $y$, namely $m(k,q,\omega(t))$.
+That prime has height $k<B$, so it cannot divide $W(u)$.
+It may divide $t$ without affecting the assertion. Divisibility forces the
+two such primes to agree, so $k,q,\omega(t)$ agree, and hence so does $B$.
+Cancel the common prime square. The factors of height less than $B$
+now give $t\mid t'$. Equal numbers of prime factors and squarefreeness
+force $t=t'$. With $k$ fixed, the intervals
+$(16^{v-3k-1},16^{v-3k}]$ are disjoint as $v$ varies. Thus $v$ agrees,
+and the injective assignment in \eqref{eq:stock} recovers the ticket.
+The remaining divisibility is exactly extension of words.
+Equality implies extension both ways. Finally if $dW(u')\le X$,
+then \eqref{eq:near} and \eqref{eq:shrink} give
+$D a_\tau W(u)\le dW(u')$ for every ticket and word of the class.
+\end{proof}
+\section{A decreasing threshold with improving precision}\label{sec:grid}
+
+The arithmetic labels let us use the same rule inside every triple.
+A fixed threshold for selecting by a plan can miss different quotas
+at different places \cite[Section~3]{MM}. We let the threshold decrease
+when a new prime joins a word. At the same time, the choice of this
+prime refines the grid on which the threshold is sampled.
+
+\subsection{An exact finite averaging inequality}
+
+Fix a readable profile $s$ at $B$. Take $j$ uniform on $0\le j<R$
+and $u$ uniform on $\U(s)$, independently. Define
+\begin{align}
+ P(s)&=\max\big(\{B\}\cup\{e(j(a))+j(a):a\in s\}\big),\label{eq:prec}\\
+ \phi(j,u)&=\frac j{2^B}
+       -\sum_{a\in s}\frac{i_a+1}{2^{e(j(a))+j(a)}} .\label{eq:phase}
+\end{align}
+The total subtracted is at most $\cost(s)$. The phase is allowed
+to be negative and there is no reduction modulo any period.
+
+\begin{lemma}\label{lem:grid}
+For $P=P(s)$ and any nonnegative $g\colon\R\to\R$ vanishing on
+$[2-\cost(s),\infty)$,
+\begin{equation}\label{eq:mean}
+   \av_{j,u} g(\phi(j,u))\ \ge\
+       \frac1{2\cdot2^P}\sum_{0\le n<2\cdot2^P} g(n/2^P).
+\end{equation}
+Consequently, for $0\le b\le c\le1$,
+\begin{equation}\label{eq:hit}
+        c-b\le 2\Pr\{\phi(j,u)\in[b,c)\}+2^{-P}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Use induction on $\card{s}$. The empty case gives equality.
+Remove a cell of greatest height $a_*$, denoting the remaining profile
+by $s_0$. Every required witness in \eqref{eq:read} has strictly smaller
+height than the cell it serves, so $s_0$ is readable. Put
+$e_*=e(a_*)$ and $E=P(s_0)$. Readability of the removed cell gives
+the first inequality below. Monotonicity of $j\mapsto e(j)+j$ and
+$a_*\ge B$ give the rest.
+\[
+                         e_*\le E\le P=e_*+a_*.
+\]
+Write $Q=2^E$, $T=2^{e_*+a_*}$ and $r=2^{a_*}$. For a fixed new digit $i<r$
+the function $g(x-(i+1)/T)$ satisfies the induction hypothesis since
+$(i+1)/T\le\delta_{a_*}$. Thus the left side of \eqref{eq:mean} dominates
+the uniform mean of $g(j'/Q-(i+1)/T)$ over $j'<2Q$ and $i<r$,
+with both indices starting at zero.
+
+Write $M=2^{e_*+a_*-E}$ and $L=2^{E-e_*}$, so $T=QM$ and
+$r=LM$. Each $n/T$ for $0\le n<2T-r$ is hit at least $L$ times.
+In fact for each $0\le b<L$ take
+\[
+        i=bM+(M-1-(n\bmod M)),\qquad
+        j'=\floor{n/M}+b+1 .
+\]
+Then $0\le i<r$, $0\le j'<2Q$ and $j'M-(i+1)=n$.
+The map is injective since the pair determines $n$ and
+$b=\floor{i/M}$. For $n\ge2T-r$ the function vanishes at $n/T$.
+Nonnegativity and $L/(2Qr)=1/(2T)$ give the induction step.
+
+Apply \eqref{eq:mean} to the indicator of $[b,c)$, which vanishes
+as required since $\cost(s)\le1/4$. The grid count is
+$\ceil{2^P c}-\ceil{2^P b}\ge 2^P(c-b)-1$. This gives \eqref{eq:hit}
+also for intervals with a grid point as an endpoint.
+\end{proof}
+
+\subsection{Selection by averaging full classes}
+
+Ignore triples with $\HH=\varnothing$. For each remaining triple and
+readable profile $s$ take the finite uniform means
+\[
+       \ff_s=\av_{d,u} f(dW(u)),\qquad
+       \zz_s=\av_{d,u} z(dW(u)),
+      \qquad (d,u)\in\HH\times\U(s).
+\]
+For $s\subsetneq s'$ in the same triple sample one common head
+and a uniform word on $s'$. Its restriction is uniform on $s$,
+and multiplication by the extra primes gives a strictly larger
+multiple. The plan inequalities therefore imply
+\begin{equation}\label{eq:averages}
+   0\le\ff_s\le\zz_s\le1,\qquad
+   \zz_s+\ff_{s'}\le\zz_{s'}\quad(s\subsetneq s').
+\end{equation}
+This uses the full classes, with no restriction by a cutoff.
+
+Include $y=a_\tau W(u)$, $\tau=(l,j)$, in the output set $A$ precisely if
+\begin{equation}\label{eq:select}
+                     \zz_s-\ff_s\le\phi(j,u)<\zz_s .
+\end{equation}
+The resulting set is primitive. If a selected candidate properly divides
+another, Lemma~\ref{lem:recover} fixes the ticket and hence $j$.
+The second word properly extends the first, so its phase is smaller,
+while its interval starts at or above the upper endpoint of the first
+by \eqref{eq:averages}. This is impossible.
+
+\subsection{Charging the error to the outputs}
+
+Let $\mathcal Y$ be the candidate set of a class, before selection.
+Uniform sampling of a ticket and word gives the phase distribution
+of Lemma~\ref{lem:grid}. Since there are at least $\card{\HH}$ tickets,
+\eqref{eq:hit} gives
+\begin{equation}\label{eq:block}
+ \sum_{d\in\HH,\ u\in\U(s)} f(dW(u))
+ \le\card{\mathcal Y}\ff_s
+ \le 2\card{\mathcal Y\cap A}+\sum_{y\in\mathcal Y}2^{-P(s)}.
+\end{equation}
+Each prime in the word has height at most $P=P(s)$ and at most
+two occur per height. By \eqref{eq:shrink} and $v\le2B$,
+\[
+ y\le16^{2B+2(P+1)^2}\le16^{4(P+1)^2},\qquad
+ (h(y)+1)(h(y)+2)\le512P^4\le512\cdot2^P .
+\]
+Here $P\ge B\ge H_0$. Hence $2^{-P}\le512u_{h(y)}$.
+For all positive integers $X$ we have
+\begin{equation}\label{eq:meshsum}
+             \sum_{y\le X}u_{h(y)}
+                      \le16\sum_{j=0}^{h(X)}C_j\le32\loss(X).
+\end{equation}
+
+For each late $n\in(1,X]$ choose one representing class as in
+Section~\ref{sec:jump}. Sum \eqref{eq:block} once per distinct chosen
+class. On the left overcounting is harmless. On the right the
+\emph{entire} candidate sets are disjoint and lie below or at $X/D$,
+by Lemma~\ref{lem:recover}. Using \eqref{eq:meshsum} and adding
+$f(1)\le1\le2\loss(X)$ gives
+\[
+  \sum_{\substack{n\le X\\n\ \mathrm{late}}}f(n)
+    \le 2 A(\floor{X/D})+16386\loss(X).
+\]
+The estimate holds also for $X=0$. The choices of classes used in
+this accounting can vary with $X$, while the set $A$ was fixed by
+\eqref{eq:select}. The finite average from Section~\ref{sec:jump}
+and the transfers in Section~\ref{sec:budget} prove $\mathcal R(\N)$.
+Proposition~\ref{prop:absorb} completes the proof of
+Theorem~\ref{th:round}.
+\section{Provenance and verification}\label{sec:prior}
+
+Erd\H{o}s, S\'ark\"ozy and Szemer\'edi \cite{ESS} and Erd\H{o}s
+\cite{E80} are the original sources for the questions as discussed
+in \cite{EP}. The growth question asks for necessary and sufficient
+conditions. A December 3 proposal \cite{CG} already reduces existence
+to finite inclusion--exclusion counts and compactness. This may answer
+the literal question. The present linear programs have polynomial
+size in the number of growth deadlines, regardless of their magnitudes.
+The affirmative answer to the separate gcd question is due to
+Phal and Gemini \cite{Phal} and is not used here.
+
+The report \cite{MM} conjectured the finite-assignment statement
+with a multiplier depending on both the input sequence and $C$.
+Corollary~\ref{cor:mm} strengthens this as explained in Section~1.2.
+The report also proves a broader obstruction to countable convergence
+tests than the additive special case in \cite{Walks}, and gives a
+moment criterion for density.
+Davis's project \cite{Davis} gave the fixed positive density criterion
+in transport form. The recorded commit times for \cite{MM} and our
+\href{https://github.com/z0lw/erdos-892-chain-rounding/commit/29650c64aecd9087fa1b326fee75e6619fcc6efe}
+{first version} of \cite{LP} are, respectively, 02:06 and 20:55 UTC on
+12 December 2026. We found the earlier formulation after developing
+the general proof. We claim no priority for the conjecture
+or the additive obstruction. Our first paper \cite{LP} gave a different
+proof of simultaneous rounding and a further compression.
+The quadratic tests in \cite{Q} use a separate rounding argument.
+
+This paper was generated by OpenAI Codex under the direction of the
+repository owner. Claude Fable gave mathematical advice and read the draft critically.
+This was an AI review. The paper has not been refereed by a human.
+The following Lean~4 declarations are in namespace
+\code{PrimitiveGrowth}. The formalization uses indices starting at
+zero, so the last index $\ell$ means $h=\ell+1$ deadlines.
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Result & Lean declaration\\
+\midrule
+Theorem~\ref{th:round}(a) & \code{simultaneous\_contract}\\
+Theorem~\ref{th:round}(b) & \code{simultaneous\_expand}\\
+Theorem~\ref{th:growth}, prime edges & \code{linear\_rows}\\
+Unbounded subsequence & \code{GrowthLP.often\_criterion}\\
+Original horizons & \code{GrowthLP.general\_criterion}\\
+Corollary~\ref{cor:mm} & \code{uniform\_rounding}\\
+Fixed cutoffs & \code{quota\_criterion}\\
+Dyadic case, endpoint included & \code{PeakLP.dyadic\_all}\\
+Proposition~\ref{prop:clip}, first inequality & \code{GrowthLP.clip\_exact}\\
+Second bound in \eqref{eq:clip} & \code{GrowthLP.clip\_factor}\\
+Sharpness for fixed $h\ge2,N\ge1$ & \code{GrowthLP.sharp\_horizon}\\
+Optimal universal constant & \code{GrowthLP.sharp\_universal}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The Lean proof uses suprema of feasible levels and can avoid
+attainment of a finite optimum. The refinement using an early index $j$, the trivial
+sharpness case $h=1$ and the numerical example in Section~\ref{sec:clip}
+are paper arguments. The proof files, pinned dependencies and build
+instructions are in the
+\href{https://github.com/z0lw/erdos-892-chain-rounding}{project repository}.
+
+\small
+\begin{thebibliography}{15}
+\setlength{\itemsep}{2pt}
+\bibitem{ESS}
+P.~Erd\H{o}s, A.~S\'ark\"ozy and E.~Szemer\'edi,
+\href{https://users.renyi.hu/~p_erdos/1970-09.pdf}{On divisibility
+properties of sequences of integers}, in \emph{Number Theory,
+Debrecen 1968}, Colloq. Math. Soc. J\'anos Bolyai \textbf{2} (1970),
+35--49. See pp.~37--38 and 41--42.
+\bibitem{E80}
+P.~Erd\H{o}s,
+\href{https://users.renyi.hu/~p_erdos/1980-03.pdf#page=13}{A survey
+of problems in combinatorial number theory}, \emph{Ann. Discrete Math.}
+\textbf{6} (1980), 89--115, p.~101.
+\bibitem{EP}
+T.~F.~Bloom, \href{https://www.erdosproblems.com/892}{Erd\H{o}s
+Problem \#892}, accessed 12 December 2026 (UTC).
+\bibitem{CG}
+CGandGameEngineLearner project,
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7834}
+{Finite-prefix tests for problem 892},
+issue 7834 and \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/7835}
+{pull request 7835}, 3 December 2026.
+\bibitem{Davis}
+C.~Davis's project with OpenAI Codex,
+\href{https://github.com/1337isnot1337/solved-conjectures/tree/8203a4c98295bdfdff7b6b19ee3b616be6020de5/results/erdos-primitive-sequence}
+{Erd\H{o}s's primitive sets at prescribed scales},
+including \href{https://github.com/1337isnot1337/solved-conjectures/blob/8203a4c98295bdfdff7b6b19ee3b616be6020de5/results/erdos-primitive-sequence/transport.md}
+{When can a primitive set be dense at prescribed scales?},
+and \href{https://github.com/1337isnot1337/solved-conjectures/blob/8203a4c98295bdfdff7b6b19ee3b616be6020de5/results/erdos-primitive-sequence/intervals.md}
+{How many primitive density peaks fit in a translated interval?},
+12 December 2026.
+\bibitem{Phal}
+S.~M.~Phal and Gemini,
+\href{https://github.com/shubhamphal/erdos-892/blob/60f362be1754a361c2bca8d6663a366afc58a92b/paper/erdos_892.pdf}
+{Primitive majorants of integer sequences without nontrivial greatest
+common divisors}, Theorem~1.1, with
+\href{https://github.com/shubhamphal/erdos-892/tree/60f362be1754a361c2bca8d6663a366afc58a92b}
+{Lean sources}, 1 December 2026.
+\bibitem{LP}
+Codex research project,
+\href{https://github.com/z0lw/erdos-892-chain-rounding/blob/36d5d8d3e9ebb57ea9c4259008a1c8f88a086357/paper/main.pdf}
+{Simultaneous rounding on the divisibility order}, Theorems 1.1 and 1.2,
+December 2026.
+\bibitem{Q}
+Codex research project,
+\href{https://github.com/z0lw/erdos-892-chain-rounding/blob/36d5d8d3e9ebb57ea9c4259008a1c8f88a086357/paper/quadratic.pdf}
+{Finite quadratic tests for primitive sequences}, December 2026.
+\bibitem{MM}
+\texttt{martinezmarcos/open-conjectures} project,
+\href{https://github.com/martinezmarcos/open-conjectures/blob/60728522be5d2472115e0888e8d32a232ee5e379/results/erdos892/general-astra.md}
+{Erd\H{o}s \#892 --- limits of convergence tests and a moment
+criterion for dense scales}, report dated 11 December 2026,
+commit \texttt{6072852} of 12 December 2026.
+\bibitem{Walks}
+Codex research project,
+\href{https://github.com/z0lw/erdos-892-chain-rounding/blob/36d5d8d3e9ebb57ea9c4259008a1c8f88a086357/paper/walks.pdf}
+{Convergence tests for growth and density of primitive sequences},
+December 2026, Theorem~5.2.
+\bibitem{Mathlib}
+The Mathlib community,
+\href{https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Chebyshev.lean}
+{Chebyshev's functions and bounds for the prime counting function},
+Mathlib for Lean~4, revision \texttt{fc4f59e}.
+\end{thebibliography}
+\end{document}

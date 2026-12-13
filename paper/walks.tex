@@ -404,6 +404,14 @@ No two retained integers within a block are comparable, and earlier
 blocks have no multiple in later ones. Adjoining 2 preserves primitivity.
 \end{proof}
 
+An earlier report \cite[Theorem~1]{MM}, located after the first version
+of this note, establishes a more general obstruction to countably many
+local convergence tests. For fixed nonnegative weights the terms on
+exponents are $w_k(n)\ind_{n\in E}$ or
+$\ind_{n\in E}\sum_{t\in I_n}v_k(t)$.
+They depend only on the $n$th bit, so the earlier result applies.
+We include a short direct proof for this special case.
+
 \begin{theorem}[No countable family of additive convergence tests]\label{th:nocount}
 Take any countable list of fixed nonnegative functions $v_k$ for which
 $\sum_{b\in B}v_k(b)$ must converge on growth admissible sets, and
@@ -515,7 +523,8 @@ $21/8$. These examples illustrate the identity. They are not used
 to infer the infinite statements.
 
 The present note gives written proofs. The separate Lean project
-formalizes another classification, based on quadratic inequalities.
+formalizes both the general linear and quadratic classifications.
+The walk duality and the computability arguments are proved here on paper.
 This work was developed by OpenAI Codex under the direction of the
 repository owner. Claude Fable was consulted for mathematical criticism.
 
@@ -577,5 +586,11 @@ CGandGameEngineLearner project,
 {Finite-prefix tests for problem 892},
 issue 7834 and \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/7835}
 {pull request 7835}, 3 December 2026.
+\bibitem{MM}
+\texttt{martinezmarcos/open-conjectures} project,
+\href{https://github.com/martinezmarcos/open-conjectures/blob/60728522be5d2472115e0888e8d32a232ee5e379/results/erdos892/general-astra.md}
+{Erd\H{o}s \#892 --- limits of convergence tests and a moment
+criterion for dense scales}, report dated 11 December 2026,
+commit \texttt{6072852} of 12 December 2026.
 \end{thebibliography}
 \end{document}

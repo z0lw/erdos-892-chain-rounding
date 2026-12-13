@@ -26,6 +26,7 @@ paper:
 	tectonic --keep-logs --outdir build paper/envelopes.tex
 	tectonic --keep-logs --outdir build paper/scales.tex
 	tectonic --keep-logs --outdir build paper/peaks.tex
+	tectonic --keep-logs --outdir build paper/elementary.tex
 
 formal:
 	cd lean && lake build && lake env lean Check.lean
