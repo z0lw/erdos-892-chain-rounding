@@ -64,12 +64,12 @@ theorem step (h : Schedule D) (hf : Budget D W) (ha : Arc a n)
     _ ≤ _ := mul_le_mul_of_nonneg_right
       (potential_mono h hf _ (Nat.mul_pos (by decide) ha.1) h2) hr.le
 
-theorem compare_hits (h : Schedule D) (hf : Budget D W)
-    (hm : ∀ a, 0 < a → 2 * fee D W (2^m*a) ≤ fee D W a)
+theorem compare_potential {V : ℕ → ℝ} (hv : ∀ n, 0 < n → 0 ≤ V n)
+    (hs : ∀ a n, Arc a n → V a ≤ V n * (1-fee D W a))
     (hp : Kernel P) (hq : Kernel Q)
     (hle : ∀ a n, Arc a n → (1-fee D W a) * P a n ≤ Q a n)
     (n : ℕ) (hn : 0 < n) :
-    potential D W m 1 * hits P n ≤ potential D W m n * hits Q n := by
+    V 1 * hits P n ≤ V n * hits Q n := by
   induction n using Nat.strong_induction_on with
   | ind n ih =>
     by_cases he : n = 1
@@ -79,17 +79,27 @@ theorem compare_hits (h : Schedule D) (hf : Budget D W)
     refine sum_le_sum (fun a ha => ?_)
     have har := mem_pred.mp ha
     have hx := ih a har.lt har.1
-    have hy := step h hf har (hm a har.1)
+    have hy := hs _ _ har
     calc
-      _ = potential D W m 1 * hits P a * P a n := by ring
-      _ ≤ potential D W m a * hits Q a * P a n :=
+      _ = V 1 * hits P a * P a n := by ring
+      _ ≤ V a * hits Q a * P a n :=
         mul_le_mul_of_nonneg_right hx (hp.nonneg _ _)
-      _ ≤ potential D W m n * (1-fee D W a) * hits Q a * P a n :=
+      _ ≤ V n * (1-fee D W a) * hits Q a * P a n :=
         mul_le_mul_of_nonneg_right
           (mul_le_mul_of_nonneg_right hy (hq.hits_nonneg _)) (hp.nonneg _ _)
-      _ = potential D W m n * (hits Q a * ((1-fee D W a) * P a n)) := by ring
+      _ = V n * (hits Q a * ((1-fee D W a) * P a n)) := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_left
-        (mul_le_mul_of_nonneg_left (hle _ _ har) (hq.hits_nonneg _)) (potential_pos h hf m hn).le
+        (mul_le_mul_of_nonneg_left (hle _ _ har) (hq.hits_nonneg _)) (hv n hn)
+
+
+theorem compare_hits (h : Schedule D) (hf : Budget D W)
+    (hm : ∀ a, 0 < a → 2 * fee D W (2^m*a) ≤ fee D W a)
+    (hp : Kernel P) (hq : Kernel Q)
+    (hle : ∀ a n, Arc a n → (1-fee D W a) * P a n ≤ Q a n)
+    (n : ℕ) (hn : 0 < n) :
+    potential D W m 1 * hits P n ≤ potential D W m n * hits Q n :=
+  compare_potential (V := potential D W m) (fun _ hx => (potential_pos h hf m hx).le)
+    (fun a _ ha => step h hf ha (hm a ha.1)) hp hq hle n hn
 
 /-- The multiplicative guarantee holds at every target. The constant comes
 before the walk and the arbitrary choice of all numerator residues. -/
