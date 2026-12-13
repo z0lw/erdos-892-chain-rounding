@@ -1,6 +1,6 @@
 # Simultaneous rounding on the divisibility order
 
-[Linear programs (PDF)](paper/main.pdf) · [Convergence tests (PDF)](paper/walks.pdf) · [Quadratic tests (PDF)](paper/quadratic.pdf) · [Placement (PDF)](paper/placement.pdf) · [Counting functions (PDF)](paper/envelopes.pdf) · [Dilation (PDF)](paper/scales.pdf) · [Lean proof](docs/formal.md) · [Earlier work](docs/scope.md) · [日本語の概要](docs/overview-ja.md)
+[Linear programs (PDF)](paper/main.pdf) · [Convergence tests (PDF)](paper/walks.pdf) · [Quadratic tests (PDF)](paper/quadratic.pdf) · [Placement (PDF)](paper/placement.pdf) · [Counting functions (PDF)](paper/envelopes.pdf) · [Dilation (PDF)](paper/scales.pdf) · [Density (PDF)](paper/peaks.pdf) · [Lean proof](docs/formal.md) · [Earlier work](docs/scope.md) · [日本語の概要](docs/overview-ja.md)
 
 This repository gives proposed criteria for the growth and density questions in [Erdős problem 892](https://www.erdosproblems.com/892). A set of positive integers is *primitive* if no two different members divide one another.
 
@@ -31,6 +31,12 @@ Let $T_l$ be the optimum. **The criterion is $\inf_l T_l>0$.** Theorem 1.1 prove
 The condition is a uniform lower bound over all finite prefixes. A single numerical optimum cannot decide the infinite question. Section 2 gives another test with rational data, no prime list, and $\exp(O((\log\log X)^2))$ indices. Equation (2.7) compares the two optima up to absolute factors. The estimates do not give practical rounding constants.
 
 For growth, the first $h$ deadlines can be clipped to $\min(b_i,h)$. Merge equal cutoffs using their largest quota. The optimum of the ordinary program stays between one quarter of the original value and that value. This takes only $2h+1$ variables even if a deadline is exceptionally large.
+
+### A direct Lean proof for prescribed density
+
+For nondecreasing integer cutoffs $X_i\ge2$, take $x_i=q_i=X_i$ in the ordinary program. The [elementary density paper](paper/peaks.pdf) proves in Lean that a positive uniform lower bound on these optima is necessary and sufficient for a single primitive set with $A(X_i)\gg X_i$ for every $i$. The criterion is prior work of [Davis’s project](https://github.com/1337isnot1337/solved-conjectures/blob/8203a4c98295bdfdff7b6b19ee3b616be6020de5/results/erdos-primitive-sequence/transport.md). This proof uses an elementary divisor count and square labels, with no prime distribution estimates.
+
+For strictly increasing exponents starting at zero, the cutoff of 1 would force 1 into the primitive set. The [formal statement](lean/Erdos892/PeakCriterion.lean) includes the additional necessary condition of a positive first exponent. The fractional criterion for density has its own proof independent of the quadratic optimization below.
 
 ## A criterion by convergence of series
 
@@ -125,10 +131,10 @@ The [scale scan](check/scales.py) reports both rational estimates. The optional 
 
 [The verification script](check/verify.py) also compares against exhaustive enumeration of small primitive sets, checks hand-countable compressed instances and tests the ordering and coverage argument with miniature prime cells. These are finite checks. They do not formally certify the infinite theorem.
 
-To build the PDFs using [Tectonic](https://tectonic-typesetting.github.io/), run `make paper`. This writes `main.pdf`, `walks.pdf`, `quadratic.pdf`, `placement.pdf`, `envelopes.pdf` and `scales.pdf` to `build/` and leaves the checked-in PDFs untouched. The first build may fetch TeX resources. `make verify` and `make examples` run the commands above.
+To build the PDFs using [Tectonic](https://tectonic-typesetting.github.io/), run `make paper`. This writes `main.pdf`, `walks.pdf`, `quadratic.pdf`, `placement.pdf`, `envelopes.pdf`, `scales.pdf` and `peaks.pdf` to `build/` and leaves the checked-in PDFs untouched. The first build may fetch TeX resources. `make verify` and `make examples` run the commands above.
 
 ## Status and credit
 
-This is an AI-generated research manuscript by OpenAI Codex, directed by the repository owner. Claude Fable provided mathematical criticism. The paper has not undergone independent human peer review. The formal proof covers the quadratic criteria, the elementary placement results and the finite counting argument for the prime labels. The linear programming, compression, convergence, dilation and analytic counting-function theorems have written proofs with computational examples. There has been no external determination of priority or award.
+This is an AI-generated research manuscript by OpenAI Codex, directed by the repository owner. Claude Fable provided mathematical criticism. The paper has not undergone independent human peer review. The formal proof covers the quadratic criteria, the ordinary linear criterion for prescribed density, the elementary placement results and the finite counting argument for the prime labels. The general linear growth criterion, profile compression, convergence, dilation and analytic counting-function theorems have written proofs with computational examples. There has been no external determination of priority or award.
 
 The [December 3 enumeration proposal](https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7834), [Phal and Gemini’s gcd theorem](https://github.com/shubhamphal/erdos-892) and [Davis’s project on prescribed density](https://github.com/1337isnot1337/solved-conjectures/tree/8203a4c98295bdfdff7b6b19ee3b616be6020de5/results/erdos-primitive-sequence) are prior work. The main new assertions concern uniform rounding at arbitrary densities, the general fractional criterion and the smaller rational test. The companion paper includes a separate quantitative comparison. See [the source comparison](docs/scope.md) for qualifications.

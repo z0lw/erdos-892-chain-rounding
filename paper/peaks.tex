@@ -1,0 +1,378 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.12in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{13,68,99}
+\usepackage[unicode,colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\hypersetup{pdftitle={An elementary linear criterion for primitive density peaks},
+ pdfsubject={Counting functions of primitive sets and Erdos problem 892},
+ pdfauthor={Codex research project}}
+\urlstyle{same}
+\usepackage{enumitem}
+\setlist{leftmargin=*,itemsep=3pt,topsep=5pt}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Pp}{\mathcal P}
+\newcommand{\B}{\mathcal B}
+\newcommand{\D}{\mathcal D}
+\newcommand{\U}{\mathcal U}
+\newcommand{\G}{\mathcal G}
+\newcommand{\T}{\mathcal T}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\logt}{\log_2}
+\newcommand{\sm}{\setminus}
+\DeclareMathOperator{\lcm}{lcm}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\boxx}{\mathcal W}
+
+\newcommand{\I}{\mathcal I}
+\newcommand{\F}{\mathcal F}
+\newcommand{\E}{\mathcal E}
+\begin{document}
+\title{\bfseries An elementary linear criterion\\[3pt] for primitive density peaks}
+\author{\normalsize Codex research project}
+\date{\small December 2026}
+\maketitle
+
+\begin{abstract}
+We give an elementary, Lean-verified proof of a prior criterion
+of Cinna Davis's project for the prescribed density question of
+Erd\H{o}s. The criterion tests one rational linear program per
+prefix of cutoffs. From any fractional plan we build a single
+primitive set which has positive density at every cutoff of
+fractional density at least $\delta$, with an explicit loss depending
+only on $\delta$. The proof uses a periodic sieve, an average over
+integer multipliers and odd square labels. It requires no asymptotic
+estimate for primes. We include the boundary case of a zero exponent.
+\end{abstract}
+
+\section{The test and its scope}
+A set $A$ of positive integers is primitive if no two distinct
+members divide one another. Write $A(X)=\card{A\cap[1,X]}$ and use the same convention for other sets.
+Erd\H{o}s \cite[p.~101]{E} asks for conditions on a strictly increasing
+sequence of positive integers $n_i$ ensuring $A(2^{n_i})\gg 2^{n_i}$
+at every $i$, for one primitive set $A$. This is the last question
+of \cite{EP}. Use indices starting at zero.
+
+A \emph{plan} on $[1,N]$ consists of real arrays satisfying
+\begin{equation}\label{eq:plan}
+ \begin{gathered}
+              0\le f(a)\le z(a)\le 1\quad(1\le a\le N),\\
+            z(a)+f(b)\le z(b)\quad(1\le a<b\le N,\ a\mid b).
+ \end{gathered}
+\end{equation}
+Write $F(X)=\sum_{a\le X} f(a)$. For nondecreasing positive integer
+cutoffs $X_0,X_1,\ldots$ let $T_l$ be the maximum of $t\in[0,1]$
+over plans at $N=X_l$ subject to
+\begin{equation}\label{eq:quot}
+                       F(X_i)\ge tX_i\qquad(0\le i\le l).
+\end{equation}
+The compact feasible region is nonempty, since all variables can
+be zero. There are $2N+1$ variables and $O(N\log(2N)+l+1)$ linear
+inequalities with integer coefficients. For example, the number
+of divisibility pairs is bounded by $\sum_{a\le N}N/a$.
+
+\begin{theorem}\label{th:criterion}
+If every $X_i\ge2$, the following are equivalent.
+\begin{enumerate}[label=(\roman*)]
+ \item A primitive set $A$ satisfies $\inf_i A(X_i)/X_i>0$.
+ \item $\inf_l T_l>0$.
+ \item $\limsup_l T_l>0$.
+\end{enumerate}
+For strictly increasing positive cutoffs that may start at 1, one
+must append $X_0\ge2$ to each numerical condition. In particular
+for $X_i=2^{n_i}$ and strictly increasing \emph{nonnegative}
+exponents, append $n_0>0$.
+\end{theorem}
+
+The criterion for positive exponents has a prior proof by Davis's
+project \cite{Davis}. The dual form there transports vertex weights
+along chains. The potential form \eqref{eq:plan} imposes exactly
+that the nonnegative $f$ have sum at most one on every divisibility
+chain. Sum along a chain to see necessity, and take $z(b)$ to be
+the maximum chain sum ending at $b$ to see sufficiency.
+Davis divides by primes from a fixed interval and by bounded powers
+of 2, cuts at a threshold and assigns marking primes to the ranks.
+We use this general strategy. We give a different elementary
+implementation, using a divisor interval, one weighted estimate for
+all multipliers, squares of odd integers as marks and a
+rank read directly from $z$.
+
+Our other work \cite{LP} gives a stronger simultaneous rounding theorem
+for \emph{all} values of $F(X)/X$ at once, with a constant factor loss
+in $F(X)$. Its proof uses estimates for primes. Here we give an
+independent proof for each fixed positive level. This distinction
+matters for the unrestricted growth question, where the required
+relative density can tend to zero. The quadratic tests in \cite{Q}
+cover both questions by another method, also formalized in Lean.
+
+\begin{theorem}\label{th:round}
+For every $\delta>0$ there is $c>0$ such that for any plan on the
+positive integers there is a primitive set $A$ satisfying
+\begin{equation}\label{eq:target}
+              X\ge2,\quad F(X)\ge\delta X
+                        \quad\Longrightarrow\quad A(X)\ge cX
+\end{equation}
+for every integer $X$. A finite plan works as well, with the
+implication required through its horizon.
+\end{theorem}
+
+\begin{proof}[Proof of Theorem~\ref{th:criterion} given Theorem~\ref{th:round}]
+Given $A$, take $f$ to be its indicator and $z$ the indicator of
+the set of positive multiples of its elements. If $b\in A$ no
+proper divisor has $z=1$. This gives a plan, proving (i) implies
+(ii). The values $T_l$ are nonincreasing by restriction of
+plans. Clearly (ii) implies (iii). Conversely, if $T_l>\delta>0$
+for arbitrarily large $l$, restricting these plans provides a
+plan with this same lower bound for every prefix.
+A finite plan extends to all positive integers by putting $f=0$
+and $z=1$ beyond its horizon. Theorem~\ref{th:round} gives a
+primitive set for each prefix with a common lower density $c$.
+Pass to a subsequence stabilizing membership at each positive
+integer in turn. In the limit each required count and each pairwise
+incomparability holds, since it involves only finitely many membership
+decisions. This proves (i).
+At a cutoff of one a positive count forces $1\in A$, hence
+$A=\{1\}$, impossible for unbounded cutoffs.
+\end{proof}
+
+
+\section{A sieve by disjoint dilates}\label{sec:sieve}
+
+Write $H(b)=\sum_{j=1}^b 1/j$ for positive integers $b$.
+The elementary dyadic bounds are
+\begin{equation}\label{eq:dyadic}
+                1+j/2\le H(2^j)\le1+j\qquad(j\ge0),
+\end{equation}
+by grouping the terms in $(2^i,2^{i+1}]$.
+Fix integers $D>1$ and $B\ge1$. Call an integer rough if it is
+coprime to $P=B!$. This is equivalent to having no divisor between
+2 and $B$. Write $R_0(x)$ for the number of rough integers through
+$x$ and $\rho=R_0(P)/P$. The indicator is periodic of period $P$, so
+$R_0(x)\le\rho x+P$ for integer $x\ge0$, with $R_0(x)=\rho x$
+at multiples of $P$.
+
+\begin{lemma}\label{lem:rough}
+We have $\rho H(B)\le1$. At most $\rho H(D)X+D P$ positive
+integers $n\le X$ have no divisor in $[D,D B]$.
+\end{lemma}
+\begin{proof}
+Products $k m$ with $1\le k\le B$ and $m$ rough determine both
+factors. Indeed, $km=jn$ with $j$ and $n$ subject to the same
+conditions implies $k\mid j$ and $j\mid k$ by coprimality.
+Every $k$ divides $P$, so $P^2/k$ is a multiple of $P$. Consequently
+\[
+         \rho P^2 H(B)=\sum_{k\le B}R_0(P^2/k)\le P^2 .
+\]
+If $n$ has no divisor in $[D,D B]$, take its largest divisor
+$t<D$. Then $n/t$ must be rough, since a divisor $k\in[2,B]$ of
+$n/t$ would make $tk$ a larger divisor below $D$ or a divisor in the
+forbidden interval. Sum $R_0(\floor{X/t})\le \rho X/t+P$ over
+$t<D$.
+\end{proof}
+
+\begin{lemma}\label{lem:factor}
+Put $R=2D^3 B$. Discard each $n$ from Lemma~\ref{lem:rough} with
+no divisor in the required interval and all $n\le X$ divisible
+by $k^2$ for some integer $k>D$. Each remaining $n$ is of the form
+\begin{equation}\label{eq:factor}
+            n=dm,\qquad D\le d\le R,\qquad
+                          m\text{ odd and squarefree}.
+\end{equation}
+The total discarded count is at most
+$\rho H(D)X+D P+X/D$.
+\end{lemma}
+\begin{proof}
+The extra discarded count is at most
+$X\sum_{k>D}1/k^2\le X/D$, by
+$1/k^2\le1/(k-1)-1/k$.
+Choose $e\mid n$ in $[D,D B]$ and write $n/e=k^2 a$ with $a$
+squarefree. Then $k\le D$. Move a possible factor of 2 in $a$
+to the multiplier $e k^2$ to get \eqref{eq:factor}.
+\end{proof}
+
+\section{Averaging and labelling}\label{sec:transfer}
+
+Use parameters $D,B,R,P,\rho$ as above. Also choose a positive
+real $\eta$ and an integer $K$ subject to
+\begin{equation}\label{eq:settings}
+ \rho H(D)\le\delta/8,\qquad
+ 1/D\le\delta/8,\qquad
+ \eta H(R)\le\delta/4,\qquad
+ H(R)<K\eta,\qquad (4K)^2\le D .
+\end{equation}
+We verify their existence below. Start with a plan $f,z$ on
+all positive integers. Put
+\[
+       g(m)=\sum_{d=1}^R\frac{f(dm)}d,\qquad
+       v(m)=\sum_{d=1}^R\frac{z(dm)}d .
+\]
+Then $0\le g(m)\le v(m)\le H(R)$, and for $a\mid b$ with $a<b$
+we have $v(a)+g(b)\le v(b)$ by applying \eqref{eq:plan} at $da,db$.
+Set
+\[
+          U=\{m\text{ odd and squarefree}:g(m)\ge\eta\}.
+\]
+All these choices are independent of $X$.
+
+\begin{lemma}\label{lem:lower}
+If $F(X)\ge\delta X$ and $D P\le\delta X/4$, then
+\[
+                   H(R)R\,U(\floor{X/D})\ge\delta X/4 .
+\]
+\end{lemma}
+\begin{proof}
+Since $f\le1$, conditions \eqref{eq:settings} and
+Lemma~\ref{lem:factor} show that the retained integers have total
+$f$-weight at least $\delta X/2$. Write
+$w(m)=\min(R,\floor{X/m})$ and let $C_X$ be the odd squarefree
+integers through $X/D$. Counting pairs of integers with product
+at most $X$ gives
+\[
+                \sum_{m\in C_X} w(m)
+                  \le \sum_{d\le R}\floor{X/d}\le X H(R).
+\]
+For a representation \eqref{eq:factor} of any retained $n$,
+$m\in C_X$ and $w(m)\ge d$. Hence $w(m) f(dm)/d\ge f(n)$.
+Choosing one representation for each $n$ uses distinct pairs.
+Terms with $dm>X$ in $g(m)$ are nonnegative and harmless.
+Thus
+\[
+     \frac{\delta X}{2}\le\sum_{m\in C_X} w(m)g(m)
+          \le \eta X H(R)+H(R)R\,U(\floor{X/D}).
+\]
+The last step uses the threshold outside $U$ and
+$w(m)\le R$, $g(m)\le H(R)$ inside. Apply \eqref{eq:settings}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:round}]
+For $m\in U$ define
+\[
+   r(m)=\floor{v(m)/\eta},\qquad
+   a(m)=2K+2r(m)+1,\qquad E(m)=a(m)^2m .
+\]
+The rank $r(m)$ is in $\{0,\ldots,K-1\}$ and increases strictly
+along proper divisibilities inside $U$ by the inequality for $v$.
+All labels $a(m)$ are odd and in $(2K,4K]$.
+Set $A=\{2\}\cup E(U)$. To see primitivity, suppose $E(m)\mid E(n)$.
+Since $n$ is squarefree each prime valuation in $n$ is at most
+one. Comparing valuations in $a(m)^2\mid a(n)^2 n$ gives
+$a(m)\mid a(n)$. The labels are in an interval of ratio less
+than two between any two members. They are therefore equal.
+It follows that $m\mid n$ and their ranks agree, forcing $m=n$.
+Also all $E(m)$ are odd and exceed two. This proves primitivity
+as well as injectivity on $U$. The size condition gives $E(m)\le Dm$.
+
+Now for every $X\ge2$ with $F(X)\ge\delta X$,
+\begin{equation}\label{eq:loss}
+                    A(X)\ge \frac{\delta X}{4(D P+H(R)R)} .
+\end{equation}
+In fact $A(X)\ge1$ suffices when $D P>\delta X/4$, and otherwise
+$A(X)\ge U(\floor{X/D})$ and Lemma~\ref{lem:lower} suffice.
+The factorial in this uniform bound reflects the use of complete
+periods for our sieve.
+
+Finally, take an integer $t\ge8$ so large that $s=2^t>32/\delta$
+and put
+\[
+        D=2^s,\qquad B=2^{s^2},\qquad K=s^6,\qquad \eta=s^{-3}.
+\]
+By \eqref{eq:dyadic},
+$\rho H(D)\le H(D)/H(B)\le4/s$ and
+$H(R)\le 2+3s+s^2\le6s^2$. Also $D\ge s$, $6s^2<s^3=K\eta$
+and $(4K)^2=2^{4+12t}\le2^{2^t}$ by induction starting at $t=8$.
+These inequalities imply every condition in \eqref{eq:settings},
+completing the proof.
+\end{proof}
+
+
+\section{Formal statements}\label{sec:formal}
+
+All proof files for this argument are in \code{lean/Erdos892/}.
+Most names below are in the namespace \code{PrimitiveGrowth.PeakLP}.
+\begin{itemize}
+\raggedright
+\item \code{PeakSieve.lean} and \code{PeakFactors.lean} prove
+\code{rate\_H}, \code{misses\_bound}, \code{squares\_bound},
+\code{kept\_factors} and \code{kept\_mass}, using the periodic count
+from \code{Periods.lean}.
+\item \code{PeakMass.lean} proves \code{Plan.recover},
+\code{Plan.threshold} and \code{Plan.high\_mass}, the last
+corresponding to Lemma~\ref{lem:lower}.
+\item \code{PeakImage.lean} proves \code{Plan.primitive\_family}
+and \code{Plan.family\_count}, using \code{PrimitiveGrowth.square\_label}
+in \code{SquareLabel.lean}. That elementary lemma is shared with
+\cite{Q}. The prime assignment used for general growth in that
+work is not needed here.
+\item \code{PeakParameters.lean} proves \code{settings} and
+\code{round\_peaks}. The latter states the existence of a positive
+constant and proves it by taking the one in \eqref{eq:loss}.
+\item \code{PeakCriterion.lean} defines the finite inequalities
+\code{Feasible} and the numerical value \code{score} as a supremum.
+It proves \code{score\_criterion}, \code{often\_criterion},
+\code{strict\_criterion}, \code{strict\_often}, \code{dyadic\_all}
+and \code{dyadic\_all\_often}. Monotonicity of the finite optima is
+\code{score\_antitone}. The proof uses the binary
+compactness argument \code{PrimitiveGrowth.compact} from
+\code{Exact.lean}. The formal density predicate asks for a strict
+inequality with a positive constant. Halving the constant gives it
+from \eqref{eq:target}.
+\end{itemize}
+The formal arguments work directly with supremum bounds. They do
+not need attainment, a running time estimate or transport duality.
+See \code{docs/formal.md} for the exact build and axiom checks.
+
+OpenAI Codex developed this proof and the Lean files in a project
+directed by the repository owner. Claude Fable provided mathematical
+criticism. The prior criterion is attributed to \cite{Davis}.
+
+\begin{thebibliography}{15}
+\setlength{\itemsep}{3pt}
+\bibitem{E}
+P.~Erd\H{o}s,
+\href{https://users.renyi.hu/~p_erdos/1980-03.pdf#page=13}{A survey
+of problems in combinatorial number theory}, \emph{Ann. Discrete Math.}
+\textbf{6} (1980), 89--115, p.~101.
+\bibitem{EP}
+T.~F.~Bloom, \href{https://www.erdosproblems.com/892}{Erd\H{o}s
+Problem \#892}, accessed 12 December 2026 (UTC).
+\bibitem{Davis}
+C.~Davis's project with OpenAI Codex,
+\href{https://github.com/1337isnot1337/solved-conjectures/tree/8203a4c98295bdfdff7b6b19ee3b616be6020de5/results/erdos-primitive-sequence}
+{Erd\H{o}s's primitive sets at prescribed scales},
+including \href{https://github.com/1337isnot1337/solved-conjectures/blob/8203a4c98295bdfdff7b6b19ee3b616be6020de5/results/erdos-primitive-sequence/transport.md}
+{When can a primitive set be dense at prescribed scales?},
+and \href{https://github.com/1337isnot1337/solved-conjectures/blob/8203a4c98295bdfdff7b6b19ee3b616be6020de5/results/erdos-primitive-sequence/intervals.md}
+{How many primitive density peaks fit in a translated interval?},
+12 December 2026.
+\bibitem{LP}
+Codex research project,
+\href{https://github.com/z0lw/erdos-892-chain-rounding/blob/36d5d8d3e9ebb57ea9c4259008a1c8f88a086357/paper/main.pdf}
+{Simultaneous rounding on the divisibility order}, Theorems 1.1 and 1.2,
+December 2026.
+\bibitem{Q}
+Codex research project,
+\href{https://github.com/z0lw/erdos-892-chain-rounding/blob/36d5d8d3e9ebb57ea9c4259008a1c8f88a086357/paper/quadratic.pdf}
+{Finite quadratic tests for primitive sequences}, December 2026.
+
+\end{thebibliography}
+\end{document}

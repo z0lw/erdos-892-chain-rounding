@@ -194,3 +194,95 @@ import Erdos892
 /-- info: 'PrimitiveGrowth.RankLabels.periodic_transfer' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms PrimitiveGrowth.RankLabels.periodic_transfer
+
+#check PrimitiveGrowth.PeakLP.round_peaks
+#check PrimitiveGrowth.PeakLP.criterion
+#check PrimitiveGrowth.PeakLP.dyadic_all
+
+/-- info: 'PrimitiveGrowth.PeakLP.H_dyadic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.PeakLP.H_dyadic
+
+/-- info: 'PrimitiveGrowth.PeakLP.rate_H' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.PeakLP.rate_H
+
+/-- info: 'PrimitiveGrowth.PeakLP.misses_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.PeakLP.misses_bound
+
+/-- info: 'PrimitiveGrowth.PeakLP.squares_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.PeakLP.squares_bound
+
+/-- info: 'PrimitiveGrowth.PeakLP.kept_factors' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.PeakLP.kept_factors
+
+/-- info: 'PrimitiveGrowth.PeakLP.kept_mass' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.PeakLP.kept_mass
+
+/-- info: 'PrimitiveGrowth.PeakLP.Plan.recover' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.PeakLP.Plan.recover
+
+/-- info: 'PrimitiveGrowth.PeakLP.Plan.threshold' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.PeakLP.Plan.threshold
+
+/-- info: 'PrimitiveGrowth.PeakLP.Plan.high_mass' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.PeakLP.Plan.high_mass
+
+/-- info: 'PrimitiveGrowth.PeakLP.Plan.primitive_family' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.PeakLP.Plan.primitive_family
+
+/-- info: 'PrimitiveGrowth.PeakLP.Plan.family_count' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.PeakLP.Plan.family_count
+
+/-- info: 'PrimitiveGrowth.PeakLP.settings' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.PeakLP.settings
+
+/-- info: 'PrimitiveGrowth.PeakLP.round_peaks' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.PeakLP.round_peaks
+
+/-- info: 'PrimitiveGrowth.PeakLP.criterion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.PeakLP.criterion
+
+/-- info: 'PrimitiveGrowth.PeakLP.dyadic_criterion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.PeakLP.dyadic_criterion
+
+/-- info: 'PrimitiveGrowth.PeakLP.score_criterion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.PeakLP.score_criterion
+
+/-- info: 'PrimitiveGrowth.PeakLP.often_criterion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.PeakLP.often_criterion
+
+/-- info: 'PrimitiveGrowth.PeakLP.strict_criterion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.PeakLP.strict_criterion
+
+/-- info: 'PrimitiveGrowth.PeakLP.dyadic_all' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.PeakLP.dyadic_all
+
+/-- info: 'PrimitiveGrowth.PeakLP.score_antitone' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.PeakLP.score_antitone
+
+/-- info: 'PrimitiveGrowth.PeakLP.strict_often' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.PeakLP.strict_often
+
+/-- info: 'PrimitiveGrowth.PeakLP.dyadic_all_often' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.PeakLP.dyadic_all_often

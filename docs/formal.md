@@ -75,6 +75,21 @@ The formal part of the [counting-function paper](../paper/envelopes.pdf) uses th
 
 These are finite statements valid for any data satisfying their hypotheses. The existence of the required prime pools, analytic estimates for the exceptional integers and the sharp integral threshold are proved on paper.
 
+## Linear criterion for prescribed density
+
+The [density note](../paper/peaks.pdf) proves a prior criterion of Davis's project by an elementary method. This is a second proof of the density classification. It can be built separately with `lake build Erdos892.PeakCriterion` in the Lean directory. Its imports do not include the Phal–Gemini module. This target uses basic definitions, compactness and real supremum lemmas shared with the quadratic proof.
+
+| Module | Statement or role |
+| --- | --- |
+| [PeakSieve](../lean/Erdos892/PeakSieve.lean) | A bound for the count of integers without a divisor in the chosen interval, from harmonic sums and periodicity. |
+| [PeakFactors](../lean/Erdos892/PeakFactors.lean) | Cost of discarding a large square, and extraction of an odd squarefree cofactor. |
+| [PeakMass](../lean/Erdos892/PeakMass.lean) | Transfer of weighted counts using the same potential and multiplier average for every cutoff. |
+| [SquareLabel](../lean/Erdos892/SquareLabel.lean) and [PeakImage](../lean/Erdos892/PeakImage.lean) | The first contains the two elementary label lemmas also used in Packing. The second obtains one primitive set by separating the ranks of the threshold set. |
+| [PeakParameters](../lean/Erdos892/PeakParameters.lean) | `settings` and `round_peaks` give a single output for all integer cutoffs of fractional density at least $\delta>0$. The constant depends only on $\delta$. |
+| [PeakCriterion](../lean/Erdos892/PeakCriterion.lean) | `Feasible`, `Test` and `score` are given directly by finite linear inequalities. The statements `score_criterion`, `often_criterion` and `dyadic_all` include the simultaneous conclusion and the boundary condition on the exponents. |
+
+The linear program has a feasible zero vector. Its supremum in the code includes zero explicitly. A positive lower bound on the suprema is converted to actual feasible vectors with half the lower bound. For a strictly increasing sequence starting at 1 the ordinary fractional test alone does not suffice. The condition that every cutoff be at least 2 is included in `strict_criterion`. This is different from the quadratic test, which already encodes the obstruction at 1.
+
 ## Prior proof and license
 
 [PhalGemini.lean](../lean/Erdos892/PhalGemini.lean) is a port of [Phal and Gemini's Lean proof](https://github.com/shubhamphal/erdos-892/blob/60f362be1754a361c2bca8d6663a366afc58a92b/Erdos892.lean) under the [Apache License 2.0](../third_party/Phal-Gemini/LICENSE). The header documents the local compatibility changes. Run `python3 check/upstream.py` from the repository root to download both pinned originals, compare their SHA-256 hashes and reproduce the source edits. The normal Lean build has no dependency on the availability of the upstream proof repository.
