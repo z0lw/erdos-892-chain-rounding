@@ -1,8 +1,8 @@
 # Reproducing the Lean proof
 
-[Elementary proof](../paper/elementary.pdf) · [Linear statement](../lean/Erdos892/LinearCombined.lean) · [Integer tests](../paper/integers.pdf) · [Series statement](../lean/Erdos892/GridCombined.lean) · [Quadratic proof](../paper/quadratic.pdf) · [Quadratic statement](../lean/Erdos892/Statements.lean)
+[Elementary proof](../paper/elementary.pdf) · [Linear statement](../lean/Erdos892/LinearCombined.lean) · [Integer tests](../paper/integers.pdf) · [Series statement](../lean/Erdos892/GridCombined.lean) · [Denominators](../paper/caps.pdf) · [Thresholds](../lean/Erdos892/CapCriterion.lean) · [Quadratic proof](../paper/quadratic.pdf) · [Quadratic statement](../lean/Erdos892/Statements.lean)
 
-Lean proves the linear, quadratic and series classifications, together with real-cutoff simultaneous rounding, the optimal uniform clipping factor and the applications described below. The additional compression from the first paper and its analytic estimates remain written proofs.
+Lean proves the linear, quadratic and series classifications, together with real-cutoff simultaneous rounding, the optimal uniform clipping factor, sharp denominator and residue thresholds, and the applications described below. The additional compression from the first paper and its analytic estimates remain written proofs.
 
 ## From a fresh checkout
 
@@ -100,6 +100,40 @@ A walk is indexed by source and target in Lean. The paper writes the second coor
 | Main statements | [SeriesSolution](../lean/Erdos892/SeriesSolution.lean) gives `density_all`, `rational_walks`, `real_walks`, `small_walks`, `growth_finite` and `density_finite`. |
 
 The formal proof covers the exact feasibility threshold in the [walk paper](../paper/walks.pdf). Its attainment proof, analytic obstructions, computability arguments and the finite-revision result of the [integer paper](../paper/integers.pdf) are written proofs. The [Python calculations](../check/grid.py) use exact fractions. Their role is to reproduce examples.
+
+## Denominator and residue restrictions
+
+The [denominator paper](../paper/caps.pdf) studies a walk's conditional probabilities. The hit probabilities can have other denominators. In Lean, `Schedule D` requires monotonicity on the naturals and positivity at positive inputs. A schedule on the positive integers can be extended by setting its value at zero to zero. All input exponents in `DensityTest` are positive.
+
+From `lean/`, the following checks are independent of the imported gcd proof.
+
+```sh
+lake build Erdos892.UnboundedResidues Erdos892.SlackExample
+lake env lean --stdin <<'EOF'
+import Erdos892.UnboundedResidues
+import Erdos892.SlackExample
+open PrimitiveGrowth.Flow.Caps
+#check threshold
+#check residue_threshold
+#check growing_residues
+#check linear_guarantee
+#check guarantee_le
+#check slack_not_attained
+#print axioms PrimitiveGrowth.Windows.thin
+#print axioms root_counterexamples
+EOF
+```
+
+| Result | Where to look |
+| --- | --- |
+| Definitions | [CapCosts](../lean/Erdos892/CapCosts.lean) uses `HasSum` in `Fits` and `Budget`, so a divergent series cannot pass. [CappedWalk](../lean/Erdos892/CappedWalk.lean) defines `Exact`, `Allowed`, `RootFloor` and `Coded`. |
+| Threshold for each classification | [CapCriterion](../lean/Erdos892/CapCriterion.lean) proves `threshold`, `exact_iff`, `allowed_iff`, `root_iff` and `residue_threshold`. [UnboundedResidues](../lean/Erdos892/UnboundedResidues.lean) allows the number of residue classes to grow without bound. |
+| Domination | [PrimeStretch](../lean/Erdos892/PrimeStretch.lean) and [CapCosts](../lean/Erdos892/CapCosts.lean) compare successive row costs. [RowRounding](../lean/Erdos892/RowRounding.lean), [CappedWalk](../lean/Erdos892/CappedWalk.lean) and [CapComparison](../lean/Erdos892/CapComparison.lean) give `coded_dominate`. |
+| Dependence on slack | [IntervalPrimes](../lean/Erdos892/IntervalPrimes.lean) and [PrimeProportion](../lean/Erdos892/PrimeProportion.lean) prove the interval prime estimate by a central binomial coefficient. [PrimeBlocks](../lean/Erdos892/PrimeBlocks.lean) gives `grouped_fee`. [LinearSlack](../lean/Erdos892/LinearSlack.lean) proves the upper and lower bounds, [SlackExample](../lean/Erdos892/SlackExample.lean) the example with target 4. |
+| Uniform density obstruction | In `PrimitiveGrowth.Windows`, [PrimeMoments](../lean/Erdos892/PrimeMoments.lean), [WindowStep](../lean/Erdos892/WindowStep.lean) and [ThinWindow](../lean/Erdos892/ThinWindow.lean) prove `thin` and `primitive_thin`. |
+| Failure at and above equality | [RootRigidity](../lean/Erdos892/RootRigidity.lean) gives `forced` and `minimum_cheap`. [CheapBands](../lean/Erdos892/CheapBands.lean), [BandInputs](../lean/Erdos892/BandInputs.lean) and [CapObstruction](../lean/Erdos892/CapObstruction.lean) construct both infinite counterexamples against the entire restricted family. |
+
+The [computation paper](../paper/degrees.pdf), including the finite prescription criterion, the corollary for a single infinite residue assignment, the degree spectra and the uniform reductions, has written proofs. The [Python script](../check/caps.py) computes exact finite examples for both papers.
 
 ## Quadratic theorem
 

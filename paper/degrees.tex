@@ -1,0 +1,1148 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.12in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{13,68,99}
+\usepackage[unicode,colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\hypersetup{pdftitle={Computing divergent prime walks},
+ pdfsubject={Counting functions of primitive sets and Erdos problem 892},
+ pdfauthor={Codex research project}}
+\urlstyle{same}
+\usepackage{enumitem}
+\setlist{leftmargin=*,itemsep=3pt,topsep=5pt}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\pr}{\mathrm{prime}}
+\newcommand{\wt}[1]{\mathcal S_{#1}}
+\newcommand{\Lean}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\B}{\mathcal B}
+\newcommand{\G}{\mathcal G}
+\newcommand{\EC}{\mathrm{EC}}
+\newcommand{\Inf}{\mathrm{INF}}
+\newcommand{\Fin}{\mathrm{FIN}}
+\newcommand{\sW}{\mathrm{sW}}
+\newcommand{\WW}{\mathrm{W}}
+\newcommand{\degT}{\mathrm{deg}_{\mathrm T}}
+\newcommand{\om}{\omega}
+\newcommand{\Q}{\mathbb Q}
+\begin{document}
+\title{\bfseries Computing divergent prime walks\\[5pt]
+\large Finite prescriptions, Turing degrees and uniform reductions}
+\author{\normalsize Codex research project\thanks{AI-generated research manuscript.
+Section~\ref{sec:verification} describes prior work and verification.}}
+\date{\small December 2026}
+\maketitle
+
+\begin{abstract}
+Nonexistence of a primitive sequence under prescribed growth or
+density constraints is witnessed by a divergent series from a prime
+walk. We study witnesses whose transition probabilities at $a\to ap$
+have denominators bounded by $D(ap)$. For computable data, the
+least Turing degree of a witness is the degree of $\sum_p1/D(p)$.
+Every higher degree occurs in every nonempty basic open set of
+witnesses. We characterize exactly which finite prescriptions extend,
+including the case in which the first row is forced. Extension has
+a sharp complexity bound even for one prescribed entry and a rational
+total. Uniformly finding a witness has the Weihrauch degree of the
+limit operation. Requiring positive multiples of $1/D(ap)$ and allowing
+any smaller denominator lead to different strong Weihrauch degrees.
+\end{abstract}
+
+\section{The problems}\label{sec:intro}
+A set of positive integers is \emph{primitive} if no two distinct
+members divide one another. We use two problems from
+\cite{ESS,E80,EP}. Write $\N=\{1,2,\ldots\}$ and
+$\om=\{0,1,\ldots\}$.
+\begin{enumerate}[label=(\alph*)]
+\item An increasing sequence of positive integers $b_i$ is
+\emph{impossible for growth} if no increasing primitive sequence
+$a_i$ has $a_i=O(b_i)$. Set $X_i=b_i$ and $w_i=1$.
+\item An increasing sequence of positive exponents $n_i$ is
+\emph{impossible for density} if no primitive set $A$ has
+$\card{A\cap[1,2^{n_i}]}\ge c2^{n_i}$ for some $c>0$ and all $i$.
+Set $X_i=2^{n_i}$ and $w_i=X_i$.
+\end{enumerate}
+All input sequences are strictly increasing. Each result below
+applies separately to the two problems.
+
+A walk starts at 1 and at $a$ multiplies by the prime $p$ with
+probability $P(a,p)$. Every row is a probability distribution.
+For its hitting probabilities, running minima and score write
+\begin{align}
+ H_P(1)&=1,\quad H_P(n)=\sum_{p\mid n}H_P(n/p)P(n/p,p)\quad(n>1),\notag\\
+ m_P(x)&=\min_{1\le n\le x}H_P(n),\qquad
+ S(P)=\sum_i w_i m_P(X_i).\label{eq:score}
+\end{align}
+The index $p$ always denotes a prime. A \emph{witness} is a stochastic
+walk with infinite score. An input is impossible exactly when it
+has a real witness \cite[Theorem~1.1]{Walks}.
+For unrestricted rational transitions a witness can be computed
+from any impossible input \cite[Section~5]{Integers}.
+
+For the basic search problem fix a nondecreasing $D\colon\N\to\N$ with
+\begin{equation}\label{eq:budget}
+                      \rho=\sum_p 1/D(p)<1 .
+\end{equation}
+We study two restrictions on \emph{every} transition.
+\begin{description}[leftmargin=1.09in,style=multiline,font=\normalfont]
+\item[Grid $\G$] Each $P(a,p)$ is a positive integer multiple of
+$1/D(ap)$.
+\item[Bound $\B$] Each $P(a,p)$ is a nonnegative rational with
+reduced denominator at most $D(ap)$.
+\end{description}
+Thus $\G\subseteq\B$. By the denominator theorem \cite{Caps}, each
+of these classes contains a witness for every impossible input.
+For the extension problem we also allow $\rho=1$ and larger totals,
+interpreting a divergent sum as $+\infty$.
+We require probabilities at unreachable states too. In fact a
+witness must hit every integer with positive probability, since one
+zero makes $m_P$ eventually zero. In particular,
+\begin{equation}\label{eq:root}
+          P(1,p)=H_P(p)\ge 1/D(p)
+                 \qquad\text{for every witness in either class}.
+\end{equation}
+
+\paragraph{What is given.}
+Walks are given by exact values in the discrete space of rationals,
+say reduced numerator and denominator, in a fixed computable ordering
+of the pairs $(a,p)$. A \emph{cylinder} prescribes finitely many of
+these values. A witness extends a prescription if it agrees at those
+positions. This is the product topology of discrete coordinates.
+We do not include a name for $D$, a divergence rate or a record of
+how the walk was constructed in its output. Input sequences and $D$
+are given by value oracles. When a real is additionally supplied
+we use approximations within $2^{-k}$ on request $k$.
+
+\begin{theorem}[Degrees in every cylinder]\label{th:degree}
+For a computable impossible input and a computable nondecreasing $D$
+with $\rho\le1$, the Turing degrees of witnesses in any cylinder
+containing a witness are exactly
+\[
+                         \{\mathbf d:\mathbf d\ge\degT(\rho)\}.
+\]
+Here $\degT(\rho)$ uses a binary expansion, terminating at dyadic
+rationals. This holds in $\G$ and separately in $\B$. Every computably enumerable
+degree occurs as the least degree for some such $D$.
+\end{theorem}
+
+\begin{theorem}[Extension]\label{th:extension}
+There is an exact criterion for extendibility in either class
+using local feasibility and finite weighted antichain tests.
+On impossible inputs the antichain tests are only needed when
+the first row is forced. With $D$ supplied by its values, extension
+is complete for unions of a $\Sigma^0_2$ and a $\Pi^0_2$ predicate
+under computable many-one reductions. Hardness holds for a single
+fixed prescription, even under the promise that $\rho$ is rational.
+Without the promise of impossibility the complete class is the
+intersection of a $\Pi^0_2$ predicate with such a union.
+\end{theorem}
+
+\begin{theorem}[Uniform choice]\label{th:uniform}
+Fix a computable impossible input. Write $G$ and $B$ for the two
+multivalued problems of finding a witness from $D$ subject to
+\eqref{eq:budget}, with no prescribed entries. Then
+\[
+              G\equiv_{\sW}\lim,\qquad
+              B\equiv_{\WW}\lim,\qquad B<_{\sW}\lim .
+\]
+The conclusions also hold when the impossible input is given as
+part of the instance. With this variable input, finding a witness
+in a given nonempty cylinder for the bound class has strong degree
+strictly between $B$ (fixed or variable input) and $\lim$.
+For the grid class it is still
+strongly equivalent to $\lim$.
+\end{theorem}
+
+Here the ordinary Weihrauch reduction $\le_{\WW}$ gives a final
+computation access to the input as well as a chosen answer.
+The strong version $\le_{\sW}$ gives it access only to the answer.
+We give definitions and the proof in Section~\ref{sec:uniform}.
+No decision of impossibility is included in these search problems.
+For example the sequence of all positive integers in either input
+format is impossible by the long-interval obstruction in \cite{Caps}.
+
+\section{Flows and first rows}\label{sec:profiles}
+A distribution on infinite prime paths need not be Markovian.
+At each visited $a$, divide the probability of traversing $a\to ap$
+by that of visiting $a$, obtaining a transition. Use any row
+at never visited vertices. Induction in \eqref{eq:score} shows that
+this replacement preserves all hitting probabilities. At any vertex
+where every component uses a common row, the replacement can keep
+that row. We call this operation passing to a walk.
+
+If distributions of weights $\lambda_j$ with $\sum_j\lambda_j=1$
+are mixed and then passed to a walk, the resulting hits $H$ and
+running minima $m$ satisfy
+\begin{equation}\label{eq:mixture}
+         H(n)=\sum_j\lambda_jH_j(n),\qquad
+         m(x)\ge\sum_j\lambda_j m_j(x).
+\end{equation}
+The inequality follows by bounding each $H_j(n)$ below for all
+$n\le x$. In particular, arbitrarily large finite scores with a
+common first row give an infinite score with that first row.
+Use weights $2^{-j-1}$ and scores exceeding $4^{j+1}$ for
+$j\in\om$. The same observation works when the rows at a vertex
+range in a convex family stable under countable convex combinations.
+
+
+\subsection{The finite test with a forced first row}
+For a nonnegative vector $R=(R_p)$ and $N\in\N$, consider real
+numbers
+\[
+               1\ge h(1)\ge h(2)\ge\cdots\ge h(N)\ge0 .
+\]
+For every primitive $A\subseteq\{2,\ldots,N\}$ require
+\begin{equation}\label{eq:profile}
+              \sum_{n\in A}h(n)\le
+                    \sum_{p\in\pi(A)}R_p,\qquad
+       \pi(A)=\{p:p\mid n\text{ for some }n\in A\}.
+\end{equation}
+Here $\pi(A)$ is a set of primes, distinct from the usual counting
+function $\pi(x)$ for a real argument. Denote the maximum of
+$\sum_{X_i\le N}w_i h(X_i)$ under these constraints by $V_R(N)$.
+There are finitely many rational inequalities when the $R_p$
+are rational. This optimization is only used to decide a finite
+condition, with no claim of computational efficiency.
+
+\begin{lemma}\label{lem:fixedroot}
+If $\sum_p R_p=1$, there exists a real witness with first row $R$
+if and only if $\sup_N V_R(N)=\infty$.
+\end{lemma}
+\begin{proof}
+A prime path can visit at most one element of a primitive set.
+To visit an element of $A$, its first prime must belong to $\pi(A)$.
+Thus any walk with this first row gives \eqref{eq:profile}
+for $h=m_P$.
+
+Conversely, fix a feasible $h$. Make a finite bipartite transport
+problem with demand $h(n)$ at each $n$ in $I=\{2,\ldots,N\}$.
+For every prime $p\le N$ provide an initial supply $R_p$ serving all
+multiples of $p$ in $I$, including $p$. Also provide at each $v\in I$
+a supply $h(v)$ serving the strict multiples of $v$ in $I$.
+For $T\subseteq I$, all nonmaximal members of $T$ in divisibility
+are among the latter suppliers adjacent to $T$. The remaining demand
+is at most the sum of $h$ on the maximal members. These form a
+primitive set, so \eqref{eq:profile} bounds that sum by the adjacent
+initial supply. This proves all weighted Hall inequalities.
+
+For clarity, these inequalities give a transport meeting all demands.
+Join a source to the suppliers with the indicated capacities, and
+the demand vertices to a sink with their demands as capacities.
+Give each allowed supplier-to-demand edge capacity greater than
+the sum of the demands. Every cut costs at least that sum, by applying
+the inequalities to the demand vertices on the sink side whenever
+no large edge crosses. A maximum flow exists by compactness and
+has value equal to a cut capacity by reachability in its residual
+graph. This also proves the assertion for real data.
+
+Start paths with the stated prime probabilities. From the paths
+starting with $p$ route portions to the destinations assigned by
+its initial supply. At $v$ the total assigned arrivals equal $h(v)$,
+so they suffice to feed its outgoing supply.
+This routing can be done in increasing order of vertices since
+the jumps from supply $h(v)$ are to strict multiples. Unused paths
+can continue arbitrarily. Replace each divisibility jump by a
+sequence of prime steps in a fixed order. The initial assignment
+$p\to p$ needs no step. Extra intermediate visits can only increase
+coverage, and no two distinct assigned arrivals at the same vertex
+are counted on a single path. The resulting law starts with $R$
+and hits every $n\in I$ with probability at least $h(n)$.
+For primes $p>N$ let paths continue arbitrarily. The bound at 1
+holds as well. Monotonicity of $h$ now gives the desired lower bound
+on each running minimum through $N$.
+Mixing as in \eqref{eq:mixture} proves the lemma.
+\end{proof}
+
+\subsection{Changing finitely many early rows}
+The following fact is useful because some prescribed rows can have
+no room for rounding. Let $L\ge2$ be an integer, and choose stochastic
+rows $B_a$ at $1\le a\le L$. Run these rows until first reaching some
+$e>L$, which takes only finitely many steps. Call such a value $e$ an
+exit if the probability of first leaving at $e$ is positive.
+
+\begin{lemma}\label{lem:exit}
+Suppose $P$ is a real witness, $B_1(p)\ge cP(1,p)$ for some $c>0$
+and every prime $p$, and all vertices up to $L^2$ are reachable using
+the positive entries of $B_a$ and arbitrary steps from $a>L$.
+There exists a real witness with the prescribed rows $B_a$ for
+$1\le a\le L$.
+\end{lemma}
+\begin{proof}
+We continue the law on first exiting. With probability $1/2$
+on leaving at $e$, run a fresh copy of $P$ multiplied by $e$.
+In particular, at every exit $e\le L^2$ this contributes to visits
+at $em$ a probability at least $c_1H_P(m)$ for some $c_1>0$
+independent of $m,e$, by taking a minimum over finitely many exits.
+
+On the other half, when the first step itself was an exit at a
+prime $p>L$, choose $s$ uniformly from $1,\ldots,L$.
+Append the prime factors of $s$ in a fixed order and then follow
+the walk $P$ from $p$ at scale $s$. In other cases on this half,
+continue arbitrarily. If $r>1$ has only prime factors greater than
+$L$, this second construction gives, for every $s\le L$,
+\[
+     \Pr(\text{visit }sr)\ \ge\
+       \frac{1}{2L}\sum_{p\mid r} B_1(p)\,
+                     \Pr_P(\text{visit }r\mid\text{start at }p)
+       \ \ge\ \frac{c}{2L}H_P(r).
+\]
+All paths to $r$ start with a prime dividing $r$. The sum counts
+disjoint first-step events.
+
+For any $n>L$ let $S$ be its largest divisor with all prime factors
+at most $L$. If $S\le L$ use $s=S$ and $r=n/S$ in the last bound.
+Otherwise multiply the prime factors of $S$ until the product first
+exceeds $L$. This gives $d\mid n$ with $L<d\le L^2$.
+A permitted path to $d$ has a first exit $e$ dividing $d$. Apply
+the first construction to $n=e(n/e)$. In either case the resulting
+hit probability at $n$ is at least a fixed positive multiple of
+$m_P(n)$. At $n\le L$ all hit probabilities are positive by
+reachability. Decreasing the constant for this finite set gives the
+bound everywhere. Taking running minima preserves it.
+Passing to a walk preserves the rows $B_a$ because a path never
+returns to the initial region. This proves the claim.
+\end{proof}
+
+\section{The extension criterion}\label{sec:extension}
+A finite prescription $F$ gives a rational number at each of
+finitely many pairs $(a,p)$, with no conflicting repetitions.
+Take $L\ge2$ at least the largest specified destination $ap$.
+The following conditions constitute \emph{local feasibility}.
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+\item Every specified value is in $[0,1]$ and satisfies the chosen
+grid or bound restriction. Every specified first step is positive.
+Set
+\begin{equation}\label{eq:base}
+       R_p=\begin{cases}
+              F(1,p)&\text{if specified},\\
+              1/D(p)&\text{otherwise}.
+            \end{cases}
+                 \qquad \beta=\sum_p R_p .
+\end{equation}
+Require $\beta\le1$.
+\item For $\G$, in each row $2\le a\le L$ the sum of the specified
+entries together with $1/D(ap)$ at all free positions is at most one.
+\item For $\B$, there must be an assignment of allowed entries on
+$2\le a\le L$, $ap\le L^2$ extending the prescribed values there,
+of sum at most one in each row, for which every $n\le L^2$ is
+reachable from 1. Use all prime first steps, the positive assigned
+arcs, and all arcs from $a>L$ within this finite range.
+\end{enumerate}
+Only (ii) or (iii) is imposed, according to the class. Condition (iii)
+is a finite test since each denominator is bounded, and no path to
+$n$ uses an integer exceeding $n$.
+
+\begin{proposition}\label{prop:criterion}
+On an impossible input, a witness extending $F$ exists exactly when
+local feasibility holds and
+\begin{equation}\label{eq:ext}
+                      \beta<1
+                  \quad\text{or}\quad
+                      \sup_N V_R(N)=\infty .
+\end{equation}
+\end{proposition}
+\begin{proof}
+Necessity of local feasibility follows from positive hits and
+\eqref{eq:root}. When $\beta=1$ the first row is $R$, so necessity
+of the remaining condition is Lemma~\ref{lem:fixedroot}.
+
+We give the converse in detail. If $\beta=1$ take a real witness
+$P$ with first row $R$ and use $B_1=R$. If $\beta<1$, take any real
+witness $P$, available by impossibility. Start the first row $B_1$
+with $R$ and allocate the slack on the free entries proportionally
+to $P(1,p)$ there. This free mass of $P$ is positive by
+the necessity of positive hits. As there are only
+finitely many fixed positive entries, $B_1(p)\ge cP(1,p)$ with one
+$c>0$ for all primes. The row $B_1$ can still be real.
+
+For $\G$ complete the remaining small rows on the grid. Start
+at their prescribed entries and the minima on all free positions.
+Spend the nonnegative remainder greedily in prime order on free
+positions, in units $1/D(ap)$. After each such position less than
+one unit is left, and the units tend to zero since $\rho\le\beta\le1$.
+For $\B$ take an assignment from (iii) and put any nonzero rational
+remainder on one new position per row. This is permitted since
+$D(ap)\to\infty$ with $p$, by $\rho\le\beta\le1$.
+We can take $ap>L^2$. Put zero on
+all other unassigned positions in these rows. Both constructions
+meet the reachability assumption of Lemma~\ref{lem:exit}.
+
+Apply that lemma. For the rows $a>L$ use the domination construction
+of \cite[Section~2]{Caps} with width one. It applies from $a\ge2$
+even at $\rho=1$. Indeed
+$\sum_p 1/D(2p)<1$, since $D$ is nondecreasing and
+$D(2p)>D(p)$ for at least one prime $p$. Otherwise Bertrand's
+postulate gives $D(p')=D(p)$ at each pair of consecutive primes
+$p<p'$, contradicting convergence. The finite product in the proof
+of \cite[Theorem~1.3]{Caps} is therefore positive from 2 onward.
+Rounding to the positive grid on $a>L$ costs a bounded factor
+along every path, since the comparison product on that suffix is
+bounded below by
+$\prod_{j=0}^{m-1}(1-r_{2^{j+1}})^2>0$ with
+$r_a=\sum_p1/D(ap)$ and $2r_{2^m a}\le r_a$. Indeed this is
+the finite product in \cite[Lemma~2.3]{Caps} started at 2.
+We give an alternative quantitative estimate for the rows above 512
+in Section~\ref{sec:degrees}. Finally
+round the first row on free positions, with $q=D(p)$, by taking
+$\floor{qB_1(p)}/q\ge B_1(p)/2$, valid since $qB_1(p)\ge1$.
+Leave the fixed entries unchanged. Spend any remainder greedily
+on the free positions as above. The first row costs at most an
+additional factor of two along each path. This proves sufficiency.
+\end{proof}
+
+
+\begin{remark}\label{rem:finitesupport}
+For the bound class only supports need be searched in (iii). At a
+free position declared positive, use the smallest positive permitted
+entry $1/D(ap)$. Reducing to it preserves reachability and cannot
+increase a row total. Thus in the bound class the nonroot checks
+are finite even when no name for $\rho$ is given.
+\end{remark}
+
+\subsection{A consequence for one infinite residue prescription}
+The same argument answers a related question about the threshold
+in \cite{Caps}. Let $W\colon\N\to\N$ be nondecreasing and assume
+\begin{equation}\label{eq:weighted}
+                      \sum_p W(p)/D(p)<\infty .
+\end{equation}
+Fix a residue modulo $W(p)$ for the positive numerator of
+$P(a,p)=u(a,p)/D(ap)$ at \emph{every} step, and denote its least
+strictly positive representative by $s(a,p)$. Put
+$u_a^*=\sum_p s(a,p)/D(ap)$. The notation $u_a^*$ denotes a row
+total, not an integer numerator.
+
+\begin{corollary}\label{cor:residue}
+For this particular specification the series test is exact on
+all growth inputs, or separately on all prescribed density inputs,
+precisely when
+\begin{equation}\label{eq:individual}
+                 u_1^*<1,\qquad u_a^*\le1\quad(a\ge2).
+\end{equation}
+For exactness, every impossible input must have a witness with the
+specified residues.
+\end{corollary}
+\begin{proof}
+If a row total exceeds one there is no walk. If $u_1^*=1$ every
+walk has the same first row, so the common-cutoff argument of
+\cite[Lemma~4.1]{Caps} applies. Indeed any probability distribution
+$R$ on primes has $\inf_p pR_p=0$. For every $K\ge2$ a prime
+with very small $pR_p$ bounds the running minimum by $R_p$ throughout
+$[p,Kp]$, at total cost at most $2KpR_p$ in either series.
+Choosing summable costs with $K$ unbounded gives the counterexamples
+of that lemma. This proves necessity.
+
+For sufficiency write $r_a=\sum_p W(p)/D(ap)$. By dominated
+convergence $r_a\to0$. Choose $L\ge2$ large enough for $r_{L+1}<1$.
+In rows $2,\ldots,L$ start with the minimum entries, then distribute
+any remainder greedily in units $W(p)/D(ap)$, which tend to zero.
+To prepare the first row, take any real witness $P$. Write
+$\sigma=1-u_1^*>0$. On a finite initial segment of primes use the
+minimum entries $s(1,p)/D(p)$, cutting far enough out that
+$\sum_{\text{tail}}W(p)/D(p)<\sigma/2$, with the sum over tail primes.
+On the tail choose the first allowed positive entry strictly greater
+than $(\sigma/2)P(1,p)$. The overall sum is at most one and the
+row dominates a fixed positive multiple of $P(1,\cdot)$, using
+positivity on the finite initial segment. Spend any remainder in
+whole units as before. Lemma~\ref{lem:exit} now supplies a real
+witness retaining these rows. Apply the rounding and product
+estimate of \cite[Section~2]{Caps} from $L+1$ onward, where all
+$r_a<1$. The resulting walk has infinite score.
+\end{proof}
+The condition \eqref{eq:weighted} is a hypothesis here. For
+simultaneous exactness for \emph{every} prescription, the full
+criterion of \cite{Caps} is $\sum_p W(p)/D(p)<1$, with no preliminary
+convergence assumption.
+
+\section{Complexity of extension}\label{sec:complexity}
+A $\Sigma^0_2$ predicate on input names here has the form
+$\exists j\,\forall k\, T(j,k)$ with $T$ decidable from finite
+input queries. A $\Pi^0_2$ predicate is its dual. Completeness uses
+computable transformations of names, preserving the indicated
+promises. An upper bound on a promise means agreement with a
+predicate of the given form on that domain. Write $\Fin(x)$ for
+finitely many ones in a binary stream $x$ and $\Inf(x)$ for
+infinitely many. These are complete for the two classes, respectively.
+Indeed at stage $s$ take the least $j\le s$ satisfying the first
+$s$ checks for $j$, or $s+1$ if none. Output one at each strict
+increase of these nondecreasing guesses. They stabilize exactly
+when a valid $j$ exists. Complementing the predicate gives the
+dual assertion.
+
+\subsection{Upper bounds}
+The sums defining local feasibility have nonnegative rational terms.
+Hence local feasibility is a $\Pi^0_1$ condition. The condition
+$\beta<1$ is $\Sigma^0_2$, by asking for a rational upper bound
+strictly below one on all partial sums. The condition on $V_R$ in
+\eqref{eq:ext} is $\Pi^0_2$ by finite rational linear optimization,
+using \eqref{eq:base} for every input, even when $\beta\ne1$.
+Thus on impossible inputs we obtain a union of a $\Sigma^0_2$ and
+a $\Pi^0_2$ predicate, also called a complement of a difference of
+two $\Sigma^0_2$ sets.
+
+For arbitrary inputs intersect this union with the $\Pi^0_2$
+condition of impossibility. To see the latter upper bound directly,
+for each integer dilation $C\ge1$ in growth or lower bound $1/C$ in
+density, ask for a finite prefix failing the respective finite test
+with that constant. Each prefix test is decidable by exhaustive
+finite search. If all prefixes pass with one constant, a diagonal
+subsequence of the finite solutions gives an infinite solution
+\cite[Section~5]{Walks}. Thus the class for unrestricted inputs
+is the complement of the third level of the difference hierarchy
+over $\Sigma^0_2$, since
+\[
+  U\cap(V\cup W)
+    =\big[U^{\mathrm c}\cup(V^{\mathrm c}\cap W^{\mathrm c})\big]^{\mathrm c}
+    \qquad(U,W\in\Pi^0_2,\ V\in\Sigma^0_2).
+\]
+The expression inside the outer complement is
+$(U^{\mathrm c}\cup W^{\mathrm c})\setminus(V\setminus U^{\mathrm c})$,
+a nested difference of three $\Sigma^0_2$ sets. Conversely,
+the complement of $A\setminus(B\setminus C)$ has this form by
+taking $U=A^{\mathrm c}\cup C^{\mathrm c}$, $V=B$ and $W=A^{\mathrm c}$.
+
+\subsection{A useful first row}
+Number the primes from one in the remainder of this paper.
+For $j\in\om$ let
+\begin{equation}\label{eq:block}
+        q_j=2^{j+2}(j+1)(j+2).
+\end{equation}
+An initial schedule $D_0$ on ordered primes consists of consecutive
+blocks of $2^j$ copies of $q_j$. Extend a schedule to all integers
+by keeping its value from each prime up to the next, and giving
+1 the value at 2. Then
+\[
+       D_0(2)=8,\qquad
+       \sum_p\frac1{D_0(p)}
+         =\frac14\sum_{j\ge0}\frac1{(j+1)(j+2)}
+         =\frac14 .
+\]
+At rank $i$ the denominator is comparable to $i(\log(2i))^2$.
+Since $p_i\asymp i\log(2i)$,
+\begin{equation}\label{eq:reference}
+                  \frac1{D_0(p)}\asymp\frac1{p\log(2p)} .
+\end{equation}
+
+Suppose a probability vector $R$ satisfies $R_p\gg1/(p\log(2p))$.
+There is a real walk with this first row and
+\begin{equation}\label{eq:mertens}
+                        m_P(X)\gg1/(X\log(2X)).
+\end{equation}
+We recall the standard construction \cite[Section~4]{Walks},
+related to the weights discussed in \cite{Chains}. With $P^+(a)$
+the largest prime factor and $P^+(1)=2$, first use the rows
+\[
+        P(a,p)=\frac1p\prod_{P^+(a)\le q<p}(1-1/q)
+                    \quad(p\ge P^+(a))
+\]
+and zero elsewhere, with $q$ prime. The row sums telescope to one.
+The ordered factorization is the unique path to $n$, of probability
+$n^{-1}\prod_{q<P^+(n)}(1-1/q)$. Mertens' product estimate
+\cite[Theorem~6.12]{Dusart} gives the desired lower bound, and
+the original first row is comparable to the right side of
+\eqref{eq:reference}. Replacing it by $R$ costs at most a constant
+factor on each path. Conversely for any walk with first row $R$
+and $X\ge2$, letting $p$ be the largest prime at most $X$ gives
+\begin{equation}\label{eq:reverse}
+                         m_P(X)\le R_p,\qquad p>X/2
+\end{equation}
+by Bertrand's postulate (for integer $X$). In particular if
+$R_p\asymp1/(p\log(2p))$, the condition for such a witness is
+exactly $\sum_i w_i/(X_i\log(2X_i))=\infty$.
+
+
+\subsection{Coding both tests in a single prescription}
+We prove the lower bounds in Theorem~\ref{th:extension}. Take three
+binary streams $x,y,z$ and consider
+\begin{equation}\label{eq:boolean}
+                \Inf(z)\ \wedge\ \big(\Fin(x)\ \vee\ \Inf(y)\big).
+\end{equation}
+These independent streams give a complete test for the intersection
+above. Fixing $z$ to be constantly one gives a complete test for the
+union. Throughout the construction use just
+\begin{equation}\label{eq:fixed}
+                           F(1,2)=5/8 .
+\end{equation}
+
+Modify the schedule $D_0$ by inserting extra copies at the ends
+of some blocks. On the $t$th occurrence of a one in $x$, counting
+from $t=0$, insert the following number of copies of $q_j$ after
+a sufficiently late block $j$, as given by
+\begin{equation}\label{eq:insert}
+      \delta_t q_j=2^{j-1-t}(j+1)(j+2),
+                 \qquad \delta_t=2^{-3-t},\quad j\ge t+1 .
+\end{equation}
+The block placement is given below. The extended schedule $D$
+is nondecreasing, and
+\[
+    \rho=\frac14+\sum_{t<\#\{s:x_s=1\}}\delta_t\le\frac12,\qquad
+    \beta=\rho+\frac12 .
+\]
+In particular $\rho$ is always a dyadic rational, and $\beta=1$
+exactly when $\Inf(x)$ holds. Both classes satisfy local feasibility,
+as all nonroot rows admit full positive grid completions. Insertions
+move each denominator to the same or a later position. Thus
+$D(p)\le D_0(p)$ and $R_p\gg1/(p\log(2p))$ at every prime.
+
+\paragraph{Good intervals.}
+At stage $s=0,1,\ldots$ let $K$ be the total number of prime
+positions already output, including extra copies. Choose $T_s$
+so that
+\[
+ T_s\ge2^{s+3},\qquad T_s>2T_{s-1}\ \ (s\ge1),\qquad
+                  \pi(2^{T_s-2})\ge2(K+1).
+\]
+Continue with ordinary complete blocks through a new block $j$
+with $j\ge s+1$, until at least $\pi(2^{2T_s})$ positions have been
+covered. If $x_s=1$, perform the insertion \eqref{eq:insert}
+at this block. This algorithm computes every value of $D$
+with finitely many queries.
+For any rank $i$ between $\pi(2^{T_s-2})$ and $\pi(2^{2T_s})$
+inclusive, its denominator is an ordinary base entry at rank
+between $i-K$ and $i$, hence at least the base entry at
+$\lceil i/2\rceil$. This uses the order of operations at the stage.
+Consequently
+\begin{equation}\label{eq:window}
+ m_P(X)\ll\frac1{X\log(2X)}
+       \quad(2^{T_s-1}\le X\le 2^{2T_s})
+\end{equation}
+for any walk with first row $R$ when $\beta=1$.
+Indeed the largest prime at most $X$ has rank $\pi(X)$ in the
+specified range. Use \eqref{eq:reference} and \eqref{eq:reverse}.
+No comparable upper bound on the extra blocks is assumed.
+
+\paragraph{Constructing the two input formats.}
+Fix an infinite computable set $E_0$ of positive exponents admissible
+for density. The construction
+in \cite[Section~5]{Walks} has these properties. It searches for
+successive exponents at least $2^j$ with a small density of multiples
+of numbers in $(2^{n-1},2^n]$, using a complete period, and with few
+multiples from earlier intervals up to the new cutoff. The existence
+of the choices uses the classical density theorem of Erd\H{o}s
+\cite{E35}. We also use the equivalence in \cite[Lemma~5.1]{Walks}
+between density admissibility of $E$ and growth admissibility of
+\[
+             I(E)=\bigcup_{n\in E}(2^{n-1},2^n]\cap\N.
+\]
+
+Start $E$ with $E_0$. When $z_s=1$ include the integer interval
+$[T_s,T_s+s+1]$. Whenever the minimum of the two counts of ones
+in $y,z$ through stage $s$ increases, include all integers of
+$[T_s,2T_s]$. The initial counts are zero. The construction is
+computable from the streams, since intervals at later stages
+escape to infinity with a known lower bound. Use the increasing
+enumeration of $E$ for density or of $I(E)$ for growth.
+
+If $\Fin(z)$ holds, only finitely many exponents are added.
+The inputs are admissible since a finite addition contributes only
+a finite amount to either series. If $\Inf(z)$ holds, the inputs
+are impossible. Indeed density at the consecutive powers in
+$[T_s,T_s+s+1]$ would give a positive lower density bound throughout
+multiplicative intervals of unbounded ratio by monotonicity of the
+counting function. This contradicts the uniform interval lemma
+\cite[Lemma~3.1]{Caps}, independently of $T_s$.
+The assertion for growth follows by the equivalence for $I(E)$.
+
+It remains to decide extension when $\Inf(z)$ holds. If $\Fin(x)$,
+we have $\beta<1$ and Proposition~\ref{prop:criterion} gives
+extension. Otherwise the root is forced. The portion from $E_0$
+or $I(E_0)$ always contributes a finite score. For the added intervals
+we have the upper bound \eqref{eq:window}, and there is a single
+real walk attaining the matching lower bound \eqref{eq:mertens}.
+The contribution of exponent $n$ to the comparison series is
+comparable to $1/n$ in either format, since
+\[
+ \frac{2^n}{2^n\log(2^{n+1})}\asymp
+          \sum_{2^{n-1}<b\le2^n}\frac1{b\log(2b)}
+          \asymp \frac1n .
+\]
+Overlaps with $E_0$ cause no problem. The short intervals have
+finite total harmonic sum by $\sum_s(s+2)/T_s<\infty$.
+Each full interval has harmonic sum at least $1/2$, and the
+full intervals are disjoint. Infinitely many occur exactly if
+$\Inf(y)$ holds, as $\Inf(z)$ is assumed. Hence in the forced case
+a real witness with first row $R$ exists exactly for $\Inf(y)$.
+Proposition~\ref{prop:criterion} and Lemma~\ref{lem:fixedroot}
+complete the reduction of \eqref{eq:boolean}. Setting $z$ constantly
+one keeps all instances impossible. This proves Theorem~\ref{th:extension}.
+
+\begin{corollary}\label{cor:rhoinput}
+When $\rho$ is additionally given by a real name, extension is
+$\Pi^0_2$-complete. This holds even on impossible inputs, and
+hardness holds with $D$ and the prescription both fixed.
+\end{corollary}
+\begin{proof}
+The strict comparison $\beta<1$ becomes semidecidable, since
+$\beta$ is $\rho$ plus an explicitly computable rational adjustment.
+This gives the upper bound. In the reduction set $x$ and $z$
+constantly one. Now $D$ is computable independently of $y$,
+$\rho=1/2$ and only $\Inf(y)$ remains. Alternatively use $D_0$
+with $F(1,2)=7/8$, so $\rho=1/4$ and $\beta=1$, and use the same
+choice of intervals with no extra copies.
+\end{proof}
+
+
+\section{Computing a witness and prescribing its degree}\label{sec:degrees}
+First, every witness $Q$ in either class computes a fast name for
+$\rho$ given $D$. For precision $2^{-k}$, find $N$ with
+\[
+                 \sum_{i=1}^N Q(1,p_i)>1-2^{-k}.
+\]
+The root tail bounds the corresponding tail of $\sum_p1/D(p)$
+by \eqref{eq:root}. This lower bound on the information in a
+witness uses exact row sums.
+
+We prove a uniform converse, including at $\rho=1$.
+\begin{proposition}\label{prop:compiler}
+From the input sequence, $D$, a fast name for $\rho$, the finite
+prescription $F$ and any binary stream $Z$, one can compute a witness
+$Q$ extending $F$ in the specified class, provided such a witness
+exists. The stream $Z$ is uniformly recoverable from $Q,D,F$.
+\end{proposition}
+
+\subsection{Effective distribution of a remainder}
+Suppose a nonnegative computable real remainder $y$ is to be spent
+at successive free positions in positive rational units $d_i\to0$.
+At each step compute a rational $y'$ with $0\le y'\le y$ and
+$y-y'<d_i$, by approximating from below and replacing a negative
+lower bound by zero. Spend $\floor{y'/d_i}$ units and update $y$.
+The new remainder is in $[0,2d_i)$, so this assigns all the mass.
+Each output integer depends on only finitely many approximations.
+No exact equality of real numbers is tested.
+
+Since $1/D(ap)\le1/D(p)$, the given name of $\rho$ provides uniform
+tail bounds on $\sum_p1/D(ap)$. For example one can search for
+a strict upper bound below the requested tolerance on $\rho$ minus
+a partial sum. All sums of minimum entries with finitely many
+changes are therefore computable reals. Computability in this
+construction is relative to the given data.
+
+\subsection{A real witness by strict searches}
+Take $L$ to be the maximum of 512 and the specified destinations.
+In rows $2\le a\le L$ choose the completions $B_a$ in the proof
+of Proposition~\ref{prop:criterion}. In the grid case the rule
+just given makes the completion effective. In the bound case the
+finite reachability search and rational remainder assignment are
+effective. For either class these choices depend only on the data
+and need not be those of a preexisting witness. The proof of the
+proposition works with any such choices and this enlarged $L$.
+
+Consider the following convex family of real walks.
+\begin{itemize}
+\item At 1 keep all fixed entries and require the free entries
+to be at least $1/D(p)$.
+\item At $2\le a\le L$ keep $B_a$.
+\item At $a>L$ require all entries to be at least $1/D(ap)$.
+\end{itemize}
+The family contains a witness by the same proof. Every member has
+positive hits at every integer. Up to $L^2$ this is reachability,
+and the argument with the largest divisor supported on primes at
+most $L$ in Lemma~\ref{lem:exit} gives a path to every larger $n$.
+Indeed if that divisor exceeds $L$, go to a divisor in $(L,L^2]$
+and continue. Otherwise start with a prime greater than $L$ dividing
+$n$. Every step after exiting is positive.
+
+In each variable row, distribute the nonnegative remainder above
+the baseline and fixed entries by a finitely supported rational
+probability vector on the free positions. The distribution is
+irrelevant if the remainder vanishes. Enumerate finite lists of
+such row choices, placing the entire remainder at the first free
+position elsewhere. These walks have uniformly computable real
+entries and are dense for finite-coordinate approximation of the
+variable probabilities. To see density, approximate the distribution
+of the free remainder on any requested finite set of positions and
+place the rest outside it.
+
+For each $j\in\om$ search this list and all finite prefixes for a
+score strictly exceeding $4^{j+1}$. Dovetail the strict comparisons
+using rational approximations. Finite scores are continuous functions
+of finitely many entries by \eqref{eq:score}, so the searches halt
+by existence and density. Mix the resulting laws with weights
+$2^{-j-1}$. Both hits and outgoing arc probabilities are computable
+reals, since the uncomputed tail of either mixture is no larger than
+the tail of the weights. Divide the arc probabilities by the
+corresponding positive hits, finding a positive rational lower bound
+on each divisor by approximation. This gives a computable real walk
+$P$ in the family with infinite score by \eqref{eq:mixture}.
+In the bound case some arcs can be zero. The divisions use vertex
+hits, not individual arc probabilities.
+
+
+\subsection{Rounding while encoding a stream}
+At 1 retain all prescribed entries. For a free prime with
+$q=D(p)$ compute a rational lower approximation $v$ satisfying
+\[
+            0\le v\le qP(1,p)-1,\qquad qP(1,p)-1-v<1 .
+\]
+Use numerator $u=1+\floor v$. It is at most $qP(1,p)$ and at
+least $\max(1,qP(1,p)-2)$, hence at least $qP(1,p)/3$.
+The sum of the provisional entries is computable, because they
+are bounded by the corresponding entries of $P$ and their tails
+are controlled by one minus the partial sums of that row.
+Apply the effective remainder rule on free positions with units
+$1/D(p)$. We keep the resulting first row, as well as the already
+rational rows $B_a$ for $2\le a\le L$.
+
+For $a>L$ we impose the bit $Z(a-L-1)$ as the parity of
+the numerator at \emph{all} prime steps from $a$. Here is an
+explicit estimate avoiding any input-dependent convergence rate.
+For integers $x\ge2$,
+\[
+             \pi(512x)\ge4\pi(x).
+\]
+Indeed \cite[Theorem~6.9, (6.5)]{Dusart} gives the lower estimate
+$\pi(512x)\ge512x/\log(512x)$ since $512x\ge1024>599$, and
+$\pi(x)\le(1+1.2762/\log x)x/\log x\le3x/\log x$ since $x\ge2$.
+Also $\log(512x)\le10\log x$.
+Grouping successive primes in fours and using monotonicity of $D$
+gives, for $r_a=\sum_p1/D(ap)$,
+\begin{equation}\label{eq:large}
+                     4 r_{512a}\le r_a .
+\end{equation}
+Each of $p_{4i-3},\ldots,p_{4i}$ is at most $512p_i$.
+For $512^j\le a<512^{j+1}$ set $t_a=3\cdot4^{-j}$.
+Then $j\ge1$ and $2r_a\le2\cdot4^{-j}<t_a<1$ since $\rho\le1$.
+
+For each $i\ge1$ take a rational upper approximation $v_i$ to
+$(1-t_a)P(a,p_i)$ within $4^{-j}2^{-i-1}$.
+With $q_i=D(ap_i)$ choose the least integer $u_i>q_i v_i$
+of the prescribed parity. All are positive, and
+\[
+ (1-t_a)P(a,p_i)<u_i/q_i\le v_i+2/q_i,\qquad
+ \sum_i u_i/q_i\le 1-t_a+4^{-j}/2+2r_a<1 .
+\]
+The sum is a computable real using the tails of the row of $P$,
+the geometric errors and $2r_a$. Spend the remainder effectively
+in units $2/q_i$. Row sums are exact, and every step from $a>L$
+keeps its parity and dominates $(1-t_a)P(a,p_i)$.
+
+Along a prime path there are at most nine vertices in any
+$[512^j,512^{j+1})$, because each step at least doubles.
+The product of all comparison factors is bounded below by
+\[
+                   \frac13\prod_{j\ge1}(1-3\cdot4^{-j})^9>0 .
+\]
+This proves divergence after rounding. Each requested entry of $Q$
+is an exact rational computed in finite time. The parity of
+$D(2a)Q(a,2)$ at $a=L+1+k$ gives $Z(k)$.
+This proves Proposition~\ref{prop:compiler}.
+
+\subsection{The resulting degrees}
+For a fixed real $\rho$ we use the Turing degree of its binary
+expansion, choosing the terminating one at dyadic rationals. Any
+fast name computes the expansion at nondyadic reals by strict
+comparisons. At a fixed dyadic real the degree is zero. Conversely
+an expansion supplies a fast name uniformly. Thus the lower bound
+at the start of the section gives $\degT(Q)\ge\degT(\rho)$ for
+computable $D$. Given a degree $\mathbf d\ge\degT(\rho)$, use
+a stream $Z$ of that degree also to supply a fast name. With
+computable input and $D$, the output of
+Proposition~\ref{prop:compiler} has degree exactly $\mathbf d$.
+This proves the cylinder assertion of Theorem~\ref{th:degree}.
+
+If $D$ is computable, $\rho$ is a limit of a computable increasing
+sequence of rationals. Its degree is a computably enumerable degree,
+by using its strict rational lower cut at irrational $\rho$. Rational
+$\rho$ has degree zero. Conversely let $U\subseteq\om$ be computably
+enumerable. Enumerate each $e$ at most once and no earlier than
+stage $e$. At stage $s\ge0$ give the next
+\[
+                       1+\sum_{e\text{ new at }s}4^{s-e}
+\]
+primes the denominator $4^{s+2}$. The resulting $D$ is computable
+and nondecreasing. Its total is
+\begin{equation}\label{eq:ce}
+           \rho=\frac1{12}+\sum_{e\in U}4^{-e-2}\le\frac16 .
+\end{equation}
+The sum after the offset has isolated base-four digits zero or one.
+For each $e$, all later places together have weight at most one
+third of the place at $e$. Thus these digits are recoverable by
+successive approximations, and $\rho$ has the degree of $U$.
+Taking an empty prescription and any computable impossible input
+proves the remaining assertion of Theorem~\ref{th:degree}.
+
+Even if $U$ is either empty or $\{0\}$ according as a given program
+never halts or halts, a uniform witness procedure from the program
+for $D$ alone would distinguish the two separated values in
+\eqref{eq:ce} by the root tail bound. Thus individual computability
+when $\rho$ is rational does not give a uniform procedure under
+that promise.
+
+
+\section{Uniform reductions}\label{sec:uniform}
+We use the definitions and standard equivalences in
+\cite[Definition~3.1, Proposition~6.6 and Theorem~6.7]{BGP}.
+For problems on names, $f\le_{\WW}g$ means that there are computable
+procedures $K,H$ such that $K(x)$ is a valid instance of $g$ for
+each valid $x$, and for every answer $u$ to $K(x)$ the result
+$H(x,u)$ answers $x$. For $f\le_{\sW}g$ the last procedure is
+$H(u)$ alone. Names of walks here are their sequences of exact
+rational values, as specified in Section~\ref{sec:intro}.
+The limit operation $\lim$ takes a pointwise convergent sequence
+of elements of Baire space to its limit, with discrete coordinates.
+It is a cylinder, so an ordinary reduction to it yields a strong one.
+We use
+\begin{equation}\label{eq:lim}
+     \lim\equiv_{\sW}\EC\equiv_{\sW}J\equiv_{\sW}\sup .
+\end{equation}
+Here $\EC$ maps an enumeration $u\in\om^\om$ to the characteristic
+function of $\{e:\exists s,\ u_s=e+1\}$, $J$ is the Turing jump,
+and $\sup$ takes a bounded nonempty sequence of reals to its
+supremum with the usual real representation.
+
+For the problems $G,B$ of Theorem~\ref{th:uniform}, $D$ must satisfy
+$\rho<1$. Denote by $G_F,B_F$ the variants where the impossible input
+is variable, a finite prescription is part of the input, and there
+is a promise of extension in the indicated class. The subscript
+refers to a variable prescription. We allow $\rho=1$ in these
+variants. All the comparisons remain valid if they too are
+restricted to $\rho<1$.
+Since $\rho$ is the supremum of its partial sums, one use of $\lim$
+suffices to obtain it. Proposition~\ref{prop:compiler} with $Z$
+identically zero then gives ordinary, hence strong, upper bounds
+by $\lim$ for all four problems.
+
+\subsection{Recovering an enumeration from a grid witness}
+We give a strong reduction of $\EC$ to $G$. It works with any
+fixed computable impossible input. For an enumeration $u$ produce
+a nondecreasing schedule on successive primes in finite stages,
+as follows. Each new group uses a denominator strictly greater
+than all earlier ones, with a common value within a group.
+\begin{enumerate}[label=(\roman*)]
+\item At stage $s\in\om$, append one position with denominator
+a power of 2 and $u_s$ positions with denominator a power of 3,
+omitting the latter group if $u_s=0$. Take the powers large enough
+that the total reciprocal mass of these positions is at most
+$4^{-s-3}$.
+\item If $u_s=e+1$ is a first occurrence, take a new denominator
+$q$ a power of 5 with $1/q\le4^{-s-3}$, and append
+$\lceil q4^{-e-2}\rceil$ copies of $q$.
+\end{enumerate}
+Choosing the least powers meeting rational bounds, for example
+allocating half of the first budget to each nonempty group there,
+is effective. Every stage outputs at least one prime position.
+Extend between primes as before. The total cost satisfies
+\begin{equation}\label{eq:header}
+         \rho\le2\sum_{s\ge0}4^{-s-3}+\sum_{e\ge0}4^{-e-2}
+             =\frac18<1.
+\end{equation}
+
+Every answer $Q$ has $0<Q(1,p)<1$ for each prime.
+In the grid class the reduced denominator is therefore a
+\emph{nontrivial} power of the same prime, 2, 3 or 5, used for its
+group. Reading the next power-of-2 marker ends the current stage.
+Counting the intervening powers of 3 recovers $u_s$ even when it
+is zero. Thus the entire enumeration can be read from $Q$ alone.
+
+For membership of $e$ find a number $N$ of initial prime positions
+with root mass greater than $1-4^{-e-2}$. Read the first $N$
+\emph{stages} through their ends, using the next marker as needed.
+Every later stage lies fully beyond the first $N$ prime positions,
+because each stage has at least one position. A first appearance
+of $e+1$ in any later stage would require at least $4^{-e-2}$
+additional root mass by \eqref{eq:root}. Consequently these stages
+decide membership. This proves $\EC\le_{\sW}G$ and hence
+$G\equiv_{\sW}G_F\equiv_{\sW}\lim$.
+
+For $B$, use the same schedule. Its answers need not reveal the
+kinds of groups. The ordinary reduction has the enumeration $u$
+available, so it can read the first $N$ stages directly, using
+the same tail argument. Hence
+$B\equiv_{\WW}B_F\equiv_{\WW}\lim$.
+
+\subsection{A common answer for two instances}
+The strong comparisons use the possibility of sharing a walk.
+We give the argument allowing variable inputs. Suppose an uncountable
+indexed family of instances of $B_F$ has $\beta<1$. By passing to an
+uncountable subfamily, we may fix $F$, hence $L$, and a positive
+rational $\epsilon$ with $\beta\le1-\epsilon$. For each member
+choose a feasible finite assignment in (iii) of local feasibility.
+There are only countably many rational assignments, so we can
+also fix this assignment on an uncountable subfamily.
+
+The first-row vectors $R$ of \eqref{eq:base} are in the separable
+space $\ell^1$ on the primes. There are two instances whose vectors
+have distance less than $\epsilon$, since the space has a countable
+cover by balls of radius $\epsilon/3$. For
+$D_*=\min(D_1,D_2)$ pointwise, the vector in \eqref{eq:base} is
+$\max(R_1,R_2)$, of sum strictly less than one. The schedule $D_*$
+is nondecreasing and its reciprocal sum is bounded by that sum,
+using the positive fixed entries at the root. The fixed entries
+and finite assignment remain allowed under $D_*$, since they are
+allowed under both bounds. Thus all local checks hold with slack
+at 1.
+
+Take real witnesses for the two impossible inputs and mix their
+laws equally. By \eqref{eq:mixture} this gives one real witness
+for both. In the slack case of Proposition~\ref{prop:criterion},
+Lemma~\ref{lem:exit} and the subsequent rounding bound the new
+running minima below by a positive multiple of the old ones at
+\emph{every} cutoff. Hence this same construction with $D_*,F$
+gives one bound-class answer to both instances. The result for $B$
+follows with $F$ empty, since every instance of $B$ has $\beta<1$.
+
+\subsection{Two strict inequalities}
+If a single-valued problem with outputs in Baire or Cantor space
+strongly reduces to $B$, its range is countable. Otherwise take
+one input for each of uncountably many distinct outputs. No
+two corresponding instances could share an answer, since the
+same postprocessing would then give the same output. This
+contradicts the preceding argument. In particular even the identity
+on Cantor space does not strongly reduce to $B$.
+
+That identity \emph{does} strongly reduce to $B_F$.
+Use the impossible input of all positive integers in the chosen
+format and set $F(1,2)=7/8$. In \eqref{eq:block} keep block zero
+unchanged. For $j\ge1$ put $d_j=2+x_{j-1}$ for the given binary
+stream $x$ and replace the $j$th block by $d_j2^j$ copies of
+$d_jq_j$. These blocks are strictly ordered in denominator, since
+$q_{j+1}>2q_j$, and their masses are unchanged. Thus $\rho=1/4$
+and $\beta=1$. The new first row is still comparable to
+$1/(p\log(2p))$, because both block sizes and denominators have
+changed by bounded factors. Local feasibility holds. The comparison
+series diverges for the chosen input in either format, so
+\eqref{eq:mertens} and Proposition~\ref{prop:criterion} guarantee
+extension. Every answer has the forced first row. From each
+successive block's first entry after the initial prime one recovers
+$d_j$, so one also knows where the next block starts.
+We obtain $B<_{\sW} B_F$.
+
+Finally suppose a single-valued problem $f$ on Baire space strongly
+reduces to $B_F$. On the inputs mapped to $\beta<1$ its range
+is countable by the common-answer argument. On every input $x$
+mapped to $\beta=1$, the value of $\rho$ is computable from
+the transformed instance, by subtracting the finite adjustment
+in \eqref{eq:base} from one. By Proposition~\ref{prop:compiler}
+some answer is computable from $x$, so $f(x)$ is computable from
+$x$. The Turing jump $J$ cannot have these properties. It has
+uncountably many distinct outputs and $J(x)$ is never computable
+from $x$. Thus $J\not\le_{\sW} B_F$ and
+\[
+                B<_{\sW} B_F<_{\sW}\lim
+                   \equiv_{\sW}G_F\equiv_{\sW}G .
+\]
+This proves Theorem~\ref{th:uniform}.
+
+
+\section{A small instance by hand}
+Take $D_0$ from \eqref{eq:block} and prescribe $P(1,2)=7/8$.
+The row is forced, with $R_3=R_5=1/48$ and $R_7=1/192$.
+At cutoffs up to ten the running minima are bounded by
+\[
+\begin{array}{c|cccc}
+X&1&2&3,\ldots,6&7,\ldots,10\\ \hline
+m_P(X)\text{ at most}&1&7/8&1/48&1/192 .
+\end{array}
+\]
+These bounds come from 1 and the first visits at 2, 3 and 7.
+They are attained simultaneously for the real first-row problem.
+Of the mass arriving at 2, send $1/48$ to each of 4 and 6, and
+$1/192$ to 10. Send at least $1/192$ from 4 to 8 and from 3 to 9.
+Continue any remaining mass arbitrarily. Thus
+\[
+ \begin{array}{lll}
+ \text{Growth } b_i=i,\ 1\le i\le10
+     &\displaystyle 1+\frac78+\frac4{48}+\frac4{192}
+     &=95/48,\\[4pt]
+ \text{Density } n_i=i,\ 1\le i\le3
+     &\displaystyle 2\cdot\frac78+4\cdot\frac1{48}+8\cdot\frac1{192}
+     &=15/8 .
+ \end{array}
+\]
+These are the finite optima $V_R(10)$ and $V_R(8)$ for the indicated
+inputs. They are not claimed to be the finite optima after imposing
+grid conditions on later rows. The script \Lean{check/caps.py}
+checks them by two linear programs, one using all primitive subsets
+and the other using only flows on prime steps. Each gives rational
+primal and dual certificates.
+
+\section{Scope, sources and verification}\label{sec:verification}
+Our input is a classification of primitive sequences by all prime
+walks, proved using simultaneous rounding and finite linear
+programming duality \cite{Walks,Integers}. The first-row inequalities
+in Lemma~\ref{lem:fixedroot} use standard weighted matching and
+path decomposition. The product estimate and the long-interval
+obstruction are in \cite{Caps}. The effective and uniform questions
+here concern the information in a divergent witness. These are
+additional questions beyond the original problem \cite{ESS,E80,EP}.
+We use the established equivalences of Weihrauch theory in
+\cite{BGP}, and do not claim these equivalences as new.
+
+The results of this paper are written proofs. The accompanying
+Lean~4 project covers the underlying series tests, denominator
+thresholds and interval obstruction. It does not formalize the
+Turing or Weihrauch reductions here. The script
+\Lean{check/caps.py} includes finite examples of the arithmetic used
+in these constructions. Such tests do not decide an infinite input.
+For prior work on the underlying problem see the source comparison
+in \Lean{docs/scope.md}. This manuscript was produced by OpenAI
+Codex under human direction. Claude Fable provided mathematical
+criticism. It has not undergone independent human peer review.
+
+\begin{thebibliography}{15}
+\setlength{\itemsep}{3pt}
+\bibitem{ESS}
+P.~Erd\H{o}s, A.~S\'ark\"ozy and E.~Szemer\'edi,
+\href{https://users.renyi.hu/~p_erdos/1970-09.pdf}{On divisibility
+properties of sequences of integers}, in \emph{Number Theory,
+Debrecen 1968}, Colloq. Math. Soc. J\'anos Bolyai \textbf{2} (1970),
+35--49. See pp.~37--38 and 41--42.
+\bibitem{E80}
+P.~Erd\H{o}s,
+\href{https://users.renyi.hu/~p_erdos/1980-03.pdf#page=13}{A survey
+of problems in combinatorial number theory}, \emph{Ann. Discrete Math.}
+\textbf{6} (1980), 89--115, p.~101.
+\bibitem{EP}
+T.~F.~Bloom, \href{https://www.erdosproblems.com/892}{Erd\H{o}s
+Problem \#892}, accessed 13 December 2026 (UTC).
+\bibitem{Chains}
+B.~Alexeev, K.~Barreto, Y.~Li, J.~D.~Lichtman, L.~Price, J.~I.~Shah,
+Q.~Tang and T.~Tao, \href{https://arxiv.org/abs/2605.00301v1}
+{Primitive sets and von Mangoldt chains: Erd\H{o}s Problem \#1196
+and beyond}, arXiv:2605.00301v1 (2026), Remark~1.8 and Section~2.
+\bibitem{Walks}
+Codex research project,
+\href{https://github.com/z0lw/erdos-892-chain-rounding/blob/517402d8c527b95c1e9566da7ce249361f9fbe1c/paper/walks.pdf}
+{Convergence tests for growth and density of primitive sequences},
+December 2026.
+\bibitem{Integers}
+Codex research project,
+\href{https://github.com/z0lw/erdos-892-chain-rounding/blob/46f2ef3210a076d4410b6e8983544afe69742d09/paper/integers.pdf}
+{Integer tests for primitive sequences}, December 2026.
+\bibitem{Dusart}
+P.~Dusart,
+\href{https://arxiv.org/abs/1002.0442v1}{Estimates of some functions
+over primes without R.H.}, arXiv:1002.0442v1 (2010), Theorems 6.9 and 6.12.
+\bibitem{E35}
+P.~Erd\H{o}s,
+\href{https://users.renyi.hu/~p_erdos/1935-04.pdf}
+{Note on sequences of integers no one of which is divisible by any other},
+\emph{J. London Math. Soc.} \textbf{10} (1935), 126--128.
+\bibitem{Caps}
+Codex research project, \emph{Denominator bounds for prime walks},
+December 2026, companion paper in the same repository,
+\Lean{paper/caps.pdf}.
+\bibitem{BGP}
+V.~Brattka, G.~Gherardi and A.~Pauly,
+\href{https://arxiv.org/abs/1707.03202v4}{Weihrauch complexity in
+computable analysis}, arXiv:1707.03202v4 (2018), Definition~3.1,
+Proposition~6.6 and Theorem~6.7.
+\end{thebibliography}
+\end{document}

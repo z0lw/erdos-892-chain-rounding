@@ -1,0 +1,659 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.12in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{13,68,99}
+\usepackage[unicode,colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\hypersetup{pdftitle={Denominator bounds for prime walks},
+ pdfsubject={Counting functions of primitive sets and Erdos problem 892},
+ pdfauthor={Codex research project}}
+\urlstyle{same}
+\usepackage{enumitem}
+\setlist{leftmargin=*,itemsep=3pt,topsep=5pt}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\pr}{\mathrm{prime}}
+\newcommand{\wt}[1]{\mathcal S_{#1}}
+\newcommand{\Lean}[1]{\texttt{\detokenize{#1}}}
+\begin{document}
+\title{\bfseries Denominator bounds for prime walks\\[5pt]
+\large Sharp series tests for primitive sequences}
+\author{\normalsize Codex research project\thanks{AI-generated research manuscript.
+Section~\ref{sec:verification} describes prior work and verification.}}
+\date{\small December 2026}
+\maketitle
+
+\begin{abstract}
+A walk starts at 1 and multiplies by a prime at each step.
+Two tests for primitive integer sequences use the convergence of
+series formed from the least hitting probability through a cutoff.
+How coarse can the transition probabilities be? For a nondecreasing
+positive integer function $D$, insist on positive integer multiples
+of $1/D(ap)$ for the step from $a$ to $ap$. Each test remains a
+characterization precisely when $\sum_p 1/D(p)<1$. The same threshold
+applies if smaller denominators and zeros are allowed.
+Even the residue of every numerator can be prescribed independently
+modulo $W(p)$, for nondecreasing $W$, precisely when
+$\sum_p W(p)/D(p)<1$. We prove a uniform comparison of all hitting
+probabilities and construct counterexamples including at equality.
+Both equivalences and the underlying criteria are verified in Lean~4.
+\end{abstract}
+
+\section{How much precision do the tests need?}\label{sec:main}
+Write $\N=\{1,2,\ldots\}$. A set $A\subseteq\N$ is \emph{primitive}
+if no two distinct members divide one another. Put
+$A(x)=\card{A\cap[1,x]}$. We consider two questions of
+Erd\H{o}s, S\'ark\"ozy and Szemer\'edi \cite{ESS,E80,EP}.
+\begin{enumerate}[label=(\alph*)]
+\item For strictly increasing $b_i\in\N$, is there a strictly
+increasing enumeration $a_i$ of a primitive set with
+$a_i\le C b_i$ for a constant $C$?
+\item For strictly increasing $n_i\in\N$, is there one primitive set
+with $A(2^{n_i})\ge c\,2^{n_i}$ for some $c>0$ and all $i$?
+\end{enumerate}
+We call these \emph{growth} and \emph{prescribed density}.
+An affirmative answer will be called admissibility.
+If the exponents are allowed to start at zero, that case is
+inadmissible because a set containing 1 can have no other members.
+
+Start at 1 and at $a$ move to $ap$ with probability $P(a,p)$, where
+$p$ ranges over primes. The probabilities at each $a$ are
+nonnegative reals summing to one. The hitting probabilities $H_P$
+and their running minima $m_P$ are
+\begin{equation}\label{eq:hit}
+ H_P(1)=1,\qquad
+ H_P(n)=\sum_{p\mid n}H_P(n/p)P(n/p,p)\quad(n>1),\qquad
+ m_P(x)=\min_{1\le n\le x} H_P(n).
+\end{equation}
+All sums indexed by $p$ are over primes. The series tests are
+\begin{align}
+                  &\sum_i m_P(b_i)<\infty,                         \tag{G}\label{eq:g}\\
+                  &\sum_i 2^{n_i} m_P(2^{n_i})<\infty.            \tag{D}\label{eq:d}
+\end{align}
+For a class $\mathcal B$ of walks, say that the growth test is
+\emph{exact} if, on every growth input, admissibility is equivalent
+to \eqref{eq:g} holding for all $P\in\mathcal B$. Define exactness
+for density using \eqref{eq:d}. Both tests are exact for all walks,
+and even for all rational walks \cite[Theorem~1.1]{Walks}.
+The requirement of convergence for each walk separately suffices.
+The equivalence uses finite linear programming duality, mixing
+of flows, and simultaneous rounding of fractional primitive sets
+\cite{LP,Elementary}. We take this result as input.
+
+\subsection{Three restrictions with the same threshold}
+Let $D\colon\N\to\N$ be nondecreasing. The following three classes
+are listed in increasing order of inclusion.
+\begin{description}[leftmargin=1.15in,style=multiline,font=\normalfont\itshape]
+\item[Grid] For each $a,p$, $P(a,p)=u/D(ap)$ with an integer $u\ge1$.
+\item[Bound] The entries are nonnegative rationals with reduced
+denominators at most $D(ap)$, allowing zero.
+\item[First row] For each $p$, either $P(1,p)=0$ or
+$P(1,p)\ge 1/D(p)$. All other rows are unrestricted.
+\end{description}
+A grid denominator refers to the displayed fraction before reduction.
+It depends on the destination of the step.
+
+\begin{theorem}\label{th:threshold}
+Take any class containing the grid class and contained in the
+first-row class. The following are equivalent.
+\begin{enumerate}[label=(\roman*)]
+\item The growth test is exact for this class.
+\item The prescribed density test is exact for this class.
+\item The series over primes converges and
+\begin{equation}\label{eq:rho}
+                      \rho=\sum_p\frac{1}{D(p)}<1 .
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+For example, the grid $D(n)=n^2$ works since
+$\sum_{n\ge2}n^{-2}<1$. This is a bound on conditional
+\emph{step} denominators. It differs from the grid for the
+\emph{hitting} probabilities in \cite{Integers}.
+For every $\epsilon>0$, a sufficiently large integer multiple of
+$\lceil n(\log\log(n+e^e))^{1+\epsilon}\rceil$ works.
+No constant multiple works with $\epsilon=0$.
+We justify these assertions in Section~\ref{sec:examples}.
+
+\subsection{Simultaneous specification of residues}
+Let $W\colon\N\to\N$ also be nondecreasing. For arbitrary integers
+$z(a,p)$ consider the narrower class given by
+\begin{equation}\label{eq:code}
+ P(a,p)=\frac{u(a,p)}{D(ap)},\qquad
+ u(a,p)\ge1,\qquad u(a,p)\equiv z(a,p)\pmod{W(p)}
+\end{equation}
+with integer numerators. There is no relation among the specifications
+at different steps.
+
+\begin{theorem}\label{th:residue}
+The growth test is exact for \emph{every} specification $z$ in
+\eqref{eq:code} if and only if
+\begin{equation}\label{eq:cost}
+               r=\sum_p\frac{W(p)}{D(p)}<1 .
+\end{equation}
+The same equivalence holds separately for the density test.
+Whenever \eqref{eq:rho} holds, one can choose a nondecreasing $W$
+tending to infinity for which \eqref{eq:cost} holds.
+\end{theorem}
+
+All thresholds concern whole classes of inputs. At equality in
+\eqref{eq:cost}, it suffices to exhibit one specification for which
+each test fails. We use $z\equiv0$. Thus the necessity argument does not assert
+failure for each individual $z$. When the budget is strict we
+prove more than exactness.
+
+\begin{theorem}[Uniform domination]\label{th:dom}
+Under \eqref{eq:cost} there is $c>0$, independent of $P$ and $z$,
+such that every real walk $P$ and every specification $z$ admit a
+walk $Q$ satisfying \eqref{eq:code} and
+\begin{equation}\label{eq:dom}
+                 H_Q(n)\ge c H_P(n)\qquad(n\in\N).
+\end{equation}
+One may take $c\ge c_0(1-r)$ for an absolute $c_0>0$.
+No $c>1-r$ works in general, even for fixed $D,W$.
+\end{theorem}
+
+Both threshold theorems and the bounds on the best uniform
+comparison factor have formal proofs. The comparison immediately
+applies to arbitrary sums $\sum_i w_i m_P(X_i)$ with positive integer
+$X_i$ and nonnegative real $w_i$. The cutoffs need not be ordered.
+
+
+\section{Rounding all rows}\label{sec:round}
+Use zero-based indices $p_0=2,p_1=3,\ldots$ for the primes.
+For a row at $a$ define
+\[
+             r_a=\sum_{i\ge0}\frac{W(p_i)}{D(ap_i)} .
+\]
+These numbers are nonincreasing in $a$ with $r_1=r<1$.
+
+\begin{lemma}\label{lem:halves}
+For an absolute integer $m\ge1$,
+\begin{equation}\label{eq:half}
+                     2r_{2^m a}\le r_a\qquad(a\ge1).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The Chebyshev bounds $\pi(x)\asymp x/\log x$ give an absolute
+$m$ with $\pi(2^m n)\ge 2\pi(n)$ for all positive integers $n$.
+Indeed take a sufficiently large fixed power of two for all large $n$
+and then increase it for the finitely many exceptions.
+Thus $p_{2i}\le p_{2i+1}\le 2^m p_i$.
+The two terms of $r_a$ at indices $2i$ and $2i+1$ are each at least
+$W(p_i)/D(2^m ap_i)$, by the two monotonicities. Sum over $i$.
+\end{proof}
+
+\begin{lemma}\label{lem:row}
+For every $a$ one can choose the row of $Q$ with the required residues,
+row sum exactly one and
+\begin{equation}\label{eq:row}
+                    Q(a,p)\ge(1-r_a) P(a,p)\quad\text{for all }p.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $q_i=D(ap_i)$, $w_i=W(p_i)$ and $d_i=w_i/q_i$.
+First take the least integer $u_i$ in the specified residue class
+strictly greater than $q_i(1-r_a)P(a,p_i)$. Then $u_i\ge1$ and
+\[
+  (1-r_a)P(a,p_i)<u_i/q_i
+             \le (1-r_a)P(a,p_i)+d_i .
+\]
+Their total probability is at most $1-r_a+\sum_i d_i=1$.
+Start with the unassigned mass $y=1-\sum_i u_i/q_i$.
+In order $i=0,1,\ldots$, increase $u_i$ by
+$w_i\floor{y/d_i}$ and decrease $y$ by the corresponding mass.
+Immediately after this step $0\le y< d_i$. Since $d_i\to0$,
+the limiting row sum is one. The residues are unchanged.
+\end{proof}
+
+It would be insufficient to use the same factor $1-r$ at every
+step of an arbitrarily long path. A finite product gives the
+comparison that is needed.
+
+\begin{lemma}\label{lem:product}
+With $m$ from Lemma~\ref{lem:halves}, put
+\[
+                    F(a)=\prod_{j=0}^{m-1}(1-r_{2^ja})^2.
+\]
+For every prime $p$,
+\begin{equation}\label{eq:potential}
+               0<F(a)\le (1-r_a)F(ap)\le 1 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+$F$ is nondecreasing, and
+\[
+   \frac{F(a)}{F(2a)}
+       =\frac{(1-r_a)^2}{(1-r_{2^ma})^2}\le 1-r_a ,
+\]
+since $(1-r_{2^ma})^2\ge1-2r_{2^ma}\ge 1-r_a$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:dom}]
+For a path $1=a_0,a_1,\ldots,a_k=n$, its probability under $Q$
+is at least its probability under $P$ times
+\[
+               \prod_{j<k}(1-r_{a_j})\ \ge\ F(1)/F(n)\ \ge\ F(1).
+\]
+Summing over paths proves \eqref{eq:dom}. Equivalently,
+\eqref{eq:hit} and induction give $F(n)H_Q(n)\ge F(1)H_P(n)$.
+This proves the qualitative assertion using only the Chebyshev bounds.
+
+For the dependence on $r$, there is an absolute $\theta<1$ such that
+$\pi(x/2)\le\theta\pi(x)$ for $x\ge2$. The ratio tends to $1/2$
+by the prime number theorem \cite{Dusart}. On every bounded interval
+it takes finitely many values, all strictly below one by Bertrand's
+postulate applied to $\floor{x/2}$.
+Since $W$ is nondecreasing, the same inequality holds for
+$B(x)=\sum_{p\le x}W(p)$ in place of $\pi(x)$, by comparing the
+means of the initial segments. Write $v(u)=1/D(u)$ for $u\in\N$.
+It tends to zero under \eqref{eq:cost}. Summing nonnegative terms gives
+\[
+   r_2=\sum_{u\ge1}\big(v(u)-v(u+1)\big)B(u/2)
+       \le\theta\sum_{u\ge1}\big(v(u)-v(u+1)\big)B(u)=\theta r .
+\]
+Separate the first step of any nonempty path and apply
+\eqref{eq:potential} from its second vertex onward. The product
+is at least $(1-r)F(2)\ge(1-r)(1-\theta)^{2m}$.
+
+Finally set $z\equiv0$ and let the first step of $P$ be a single
+prime $p$ with probability one. Every possible $Q$ has
+\[
+            H_Q(p)=Q(1,p)\le 1-r+W(p)/D(p).
+\]
+The last term tends to zero as $p$ grows, proving the upper bound.
+\end{proof}
+
+\paragraph{The elementary route in the formal proof.}
+For clarity, the formal argument replaces the prime number theorem
+in this last estimate by a central binomial coefficient calculation.
+Put $g(n)=\pi(2n)-\pi(n)$. For $n\ge4$ one has
+\[
+   4^n<n\binom{2n}{n}\le
+   n(2n)^{\floor{\sqrt{2n}}}\,4^{\floor{2n/3}}\,(2n)^{g(n)} .
+\]
+Each power of a prime in the factorization is at most $2n$.
+Above $\sqrt{2n}$ the exponent is at most one. The product of
+the primes at most $2n/3$ is at most $4^{\floor{2n/3}}$ by the
+primorial bound, and primes in $(2n/3,n]$ have exponent zero.
+This is the standard argument for Bertrand's postulate, retaining
+the contribution from $(n,2n]$. These basic binomial and primorial
+bounds are available in Mathlib.
+Taking logarithms gives $g(n)\log(2n)\ge n\log(4)/6$ for all
+large $n$, since $\log n+\sqrt{2n}\log(2n)=o(n)$.
+With the Chebyshev bound $\pi(n)\le2\log(4)n/\log n$ for large $n$
+this implies $\pi(n)\le24g(n)$ there.
+The Lean proof uses Mathlib's \Lean{Chebyshev.eventually_primeCounting_le}
+with error parameter $\log4$ for this upper bound on $\pi(n)$. For the finitely many smaller
+positive $n$, $g(n)\ge1$ by Bertrand. Hence one integer $k\ge1$
+satisfies $\pi(n)\le k g(n)$ for all $n\ge1$.
+
+Here is the direct discrete comparison used in the formalization.
+Use the zero-based prime numbering of this paper.
+At $p_{ki+j}$ the last inequality gives
+$g(p_{ki+j})\ge i+1$. Hence
+$p_{(k+1)i+j+1}\le2p_{ki+j}$ for all $i,j\ge0$.
+Let $x_l=W(p_l)/D(2p_l)$ and $y_l=W(p_l)/D(p_l)$.
+Both $y_{(k+1)i+j}$ and $y_{(k+1)i+j+1}$ are at least $x_{ki+j}$.
+Multiply these two inequalities by $k-j$ and $j+1$, respectively,
+and sum over $0\le j<k$. Each $y$ in the block of length $k+1$
+has coefficient $k$. Summing the blocks proves
+$(k+1)r_2\le kr$, which gives the required uniform gap from one.
+This also explains why the formal proof needs no prime number theorem.
+
+\begin{proof}[Positive directions of Theorems~\ref{th:threshold} and \ref{th:residue}]
+Any admissible input passes all real walks. Conversely,
+given convergence on the restricted class, apply
+Theorem~\ref{th:dom} to each real walk $P$ separately.
+The inequality $m_Q(x)\ge c\,m_P(x)$ gives convergence on all real
+walks. Use the initial characterization for all walks, taking
+$W\equiv1$ for Theorem~\ref{th:threshold}.
+\end{proof}
+
+\begin{proof}[Availability of growing moduli]
+Suppose \eqref{eq:rho} holds. Choose strictly increasing positive
+integers $t_j$, for $j\ge1$, such that
+$\sum_{i\ge t_j}1/D(p_i)<(1-\rho)2^{-j-1}$.
+Set $W(p_i)=1+\card{\{j:t_j\le i\}}$ and extend by constancy between
+successive primes, with $W(1)=1$.
+Then $W$ tends to infinity. Its additional cost is at most
+$(1-\rho)/2$ by summing the tails.
+\end{proof}
+
+
+\section{A density obstruction on every long interval}\label{sec:thin}
+For completeness we prove the local fact we use to construct
+counterexamples. Stronger quantitative results for primitive sets
+are classical \cite[pp.~38--39]{ESS}. See also \cite{Davis} for
+density at prescribed scales. The argument below applies directly
+to fractional weights and uses integer periods.
+
+Call $f,z\colon\N\to[0,1]$ a plan if $f\le z$ and
+\begin{equation}\label{eq:plan}
+                        z(a)+f(ap)\le z(ap)
+                        \qquad(a\ge1,\ p\text{ prime}).
+\end{equation}
+The weight $f$ of every finite divisibility chain sums to at most one.
+Conversely one can take $z(a)$ to be the largest such sum on a chain
+ending at $a$. In particular, the indicator of a primitive set is a
+possible $f$. Write $U(N)=\sum_{n\le N} f(n)$ and $Z(N)=\sum_{n\le N}z(n)$.
+
+\begin{lemma}\label{lem:thin}
+For every $c>0$ there is an integer $R\ge1$ such that for every plan
+and every $M\in\N$, some integer $X\in[M,RM]$ has $U(X)<cX$.
+\end{lemma}
+\begin{proof}
+Let $\delta=c/2$ and choose a finite set $S$ of primes with
+$\mu=\sum_{p\in S}1/p\ge1/\delta^2$. This uses the divergence of
+the sum of prime reciprocals. Put $L=\prod_{p\in S}p$ and
+$\omega(n)=\sum_{p\in S}\ind_{p\mid n}$. When $L\mid N$, counting
+multiples of $p$ and of $pq$ for distinct $p,q\in S$ gives
+\[
+  \sum_{n\le N}\omega(n)=\mu N,\qquad
+  \sum_{n\le N}(\omega(n)-\mu)^2
+                 =N\sum_{p\in S}\frac1p\left(1-\frac1p\right)
+                 \le\mu N.
+\]
+Hence for any $0\le g\le1$,
+\begin{equation}\label{eq:weighted}
+  \sum_{n\le N}\omega(n)g(n)
+   \le \mu\sum_{n\le N}g(n)+\delta\mu N .
+\end{equation}
+For example, sum $2\delta(\omega-\mu)g
+\le\delta^2(\omega-\mu)^2+1$ and use $\delta^2\mu\ge1$.
+
+Suppose $U(N)\ge2\delta N$, $L\mid N$ and
+$Z(N/p)\ge t N/p$ for all $p\in S$. Sum \eqref{eq:plan}
+over the relevant multiples, then use \eqref{eq:weighted} for $z-f$.
+This gives
+\[
+     t\mu N\le \sum_{p\in S}Z(N/p)
+           \le\sum_{n\le N}\omega(n)(z(n)-f(n))
+           \le\mu\big(Z(N)-U(N)+\delta N\big).
+\]
+Consequently $Z(N)\ge(t+\delta)N$.
+
+Take $k>1/\delta$ integral and $R=L^k$. If $U(X)\ge cX$ throughout
+$[M,RM]$, we claim $Z(N)\ge j\delta N$ whenever $0\le j\le k$,
+$L^j\mid N$ and $ML^j\le N\le RM$. This is immediate at $j=0$.
+For $j\ge1$, each $N/p$ satisfies the conditions at $j-1$, so the
+previous paragraph proves the induction. At $N=RM$ this contradicts
+$Z(N)\le N$.
+\end{proof}
+
+\section{Why equality fails}\label{sec:necessary}
+One prime with zero first-step probability gives $H_P(p)=0$,
+so both series then have only finitely many nonzero terms.
+The following observation also deals with a whole family of walks
+for which the first row has full support.
+
+\begin{lemma}\label{lem:common}
+Suppose that for every $\eta>0$ there is an integer $M\ge2$
+such that
+\begin{equation}\label{eq:cheap}
+                 M H_P(M)\le\eta
+\end{equation}
+for all $P\in\mathcal B$ satisfying $P(1,p)>0$ at every prime $p$.
+No requirement is imposed in \eqref{eq:cheap} on other members of
+$\mathcal B$. Then there is an inadmissible growth
+input passing \eqref{eq:g} for every walk in $\mathcal B$, and an
+inadmissible density input passing \eqref{eq:d} for every such walk.
+\end{lemma}
+\begin{proof}
+For $j\ge0$ put $R_j=4(j+1)$ and choose $M_j$ as in \eqref{eq:cheap}
+with $\eta=2^{-j}/(2R_j)$. Set
+\[
+                B=\bigcup_{j\ge0}[M_j,R_jM_j]\cap\N,\qquad
+                E=\{n\in\N:2^n\in B\}.
+\]
+Both sets are infinite since the ratios $R_j$ tend to infinity.
+Use their increasing enumerations as the inputs.
+For a walk with positive first row, the contribution of a whole
+interval to either sum is at most
+\[
+               2 R_jM_j\, H_P(M_j) \le 2^{-j}.
+\]
+Indeed all running minima there are at most $H_P(M_j)$.
+For growth the number of integers is at most $R_jM_j$.
+For density the sum of all powers of two up to $R_jM_j$
+is at most $2R_jM_j$. Overlaps only increase this upper estimate,
+and walks omitting a prime were dealt with above.
+
+For growth, admissibility would give a single primitive $A$ and
+an integer $C\ge1$ such that $A(CX)\ge\card{B\cap[1,X]}$ at every
+integer $X$. For $2M_j\le X\le R_jM_j$ this is at least $X/2$.
+Taking $X=\floor{Y/C}$ gives $A(Y)\ge Y/(4C)$ throughout
+$[2CM_j,CR_jM_j]$, contradicting Lemma~\ref{lem:thin} for large $j$.
+Equivalently, the fractional growth criterion gives one plan
+with $U(X)\ge t\,\card{B\cap[1,X]}$ for a fixed $t>0$, which leads
+to the same contradiction on $[2M_j,R_jM_j]$.
+
+For density, the greatest power of two at most $X$ is in $B$ when
+$2M_j\le X\le R_jM_j$. It is at least $X/2$. Thus positive density
+$c$ at all the specified powers would yield $A(X)\ge cX/2$
+on this entire interval. This again contradicts Lemma~\ref{lem:thin}.
+\end{proof}
+
+\begin{proof}[Negative directions of Theorems~\ref{th:threshold} and \ref{th:residue}]
+Let $\beta_p>0$ with $\sum_p\beta_p\ge1$, allowing an infinite sum.
+Consider all walks in which $P(1,p)$ is zero or at least $\beta_p$.
+If there is a walk with positive first row, then
+$\sum_p\beta_p=1$ and every such walk has
+$H_P(p)=P(1,p)=\beta_p$ at every prime.
+For every $\eta>0$ some prime satisfies $p\beta_p\le\eta$, since
+$\sum_p 1/p$ diverges. This prime works as $M$ in
+Lemma~\ref{lem:common}. If there is no walk with positive first row,
+the hypothesis holds vacuously.
+
+For Theorem~\ref{th:threshold} take $\beta_p=1/D(p)$.
+For Theorem~\ref{th:residue} take $z\equiv0$ and
+$\beta_p=W(p)/D(p)$. The required positive numerator in a zero
+residue class is at least the modulus. This proves necessity
+separately for each test.
+\end{proof}
+
+
+\section{Examples and scope}\label{sec:examples}
+\paragraph{A test without primes for possible rescaling.}
+For nondecreasing $D$ some integer multiple of $D$ works in
+Theorem~\ref{th:threshold} exactly when
+\begin{equation}\label{eq:dyadic}
+                    \sum_{k\ge1}\frac{2^k}{kD(2^k)}<\infty .
+\end{equation}
+Indeed $(2^{k-1},2^k]$ has $\asymp 2^k/k$ primes, by
+\cite[Theorem~6.9]{Dusart}. On that interval $1/D(p)$ lies between
+$1/D(2^k)$ and $1/D(2^{k-1})$. Summing and shifting the index gives
+the equivalence with $\sum_p1/D(p)<\infty$, after which rescaling
+ensures strict inequality. For
+$D(n)=\lceil n(\log\log(n+e^e))^\alpha\rceil$ with $\alpha\ge0$,
+the terms of \eqref{eq:dyadic} are comparable at large $k$ to
+$1/(k(\log k)^\alpha)$. Thus the threshold is $\alpha>1$.
+For a fixed $D$ the numeric condition \eqref{eq:rho} still matters.
+
+\paragraph{A nonempty class at equality.}
+Set $D(p_i)=2^{i+1}$, and extend by constancy to the right until
+the next prime, with $D(1)=2$. The sum in \eqref{eq:rho} equals one.
+There are walks on this grid. Start each row with its positive
+minimum entries and distribute the remainder by the procedure of
+Lemma~\ref{lem:row}. Yet neither test is exact.
+Thus failure at the endpoint is not just a consequence of
+nonexistence of admissible rows.
+
+\paragraph{The whole slack need not be attainable.}
+Even for $W=1$, the factor $1-r$ itself can fail. Set $D(n)=8$ for
+$n\le6$, and $D(n)=2^n$ thereafter. The three primes below 7 cost
+$3/8$ and the remaining cost is at most $\sum_{n\ge7}2^{-n}=1/64$.
+Hence $1-r\ge39/64$. Take $P$ always multiplying by 2.
+For any walk $Q$ on the positive grid, the first row assigns at
+least $1/8$ each to 3 and 5, and positive mass to 7.
+Thus $Q(1,2)<6/8$, implying $Q(1,2)\le5/8$ by integrality.
+In the row at 2 the step to 6 costs at least $1/8$, so
+$Q(2,2)\le7/8$. The only prime path to 4 gives
+\[
+             H_Q(4)=Q(1,2)Q(2,2)\le35/64<1-r,\qquad H_P(4)=1.
+\]
+
+\paragraph{Why monotonicity matters.}
+If $D(p)=2^p$ at primes and $D(n)=1$ at all other positive integers, the
+first row has ample room. Yet every entry of the row at $2$
+would have to be a positive integer in the grid class. There
+are then no grid walks. All inputs pass the tests vacuously
+although some are impossible and $\rho<1$.
+
+\paragraph{Specifying parity everywhere.}
+For $D(n)=2^n$ and $W(p)=2$, one has
+\[
+                  r\le\tfrac12+\tfrac14+\sum_{n\ge5}2^{1-n}
+                     =\tfrac78 .
+\]
+There is room to specify a bit at every step, including steps from
+1. For example, choose a bit $e_a$ and put $z(a,p)=e_a$ at every
+prime. Every resulting walk carries the whole sequence through its
+numerators. An effective version needs care, since \eqref{eq:rho}
+alone need not give a computable rate of convergence for the
+positive series. The companion paper on computation considers this
+issue.
+
+\section{Sources and verification}\label{sec:verification}
+The underlying growth and density questions and the earlier
+finite tests are discussed in \cite{ESS,E80,EP,CG,Phal,MM,Davis}
+and in the repository's source comparison. The simultaneous rounding
+result concerns all densities \cite{LP,Elementary}. In particular it
+proves the conjecture in Section~3 of \cite{MM}. The fractional
+criterion at positive density was obtained earlier in \cite{Davis}.
+Prime walks and weights on divisibility chains occur in
+\cite{Chains}. The series criteria we use here are from \cite{Walks}.
+The purpose of the present paper is to determine exactly which
+monotone denominator bounds retain these criteria and to handle
+residues. Priority for a first solution of the original questions
+is not assumed.
+
+\paragraph{Formal coverage.}
+The Lean~4 project in the same repository includes the proofs
+of the underlying growth, density and series characterizations.
+The declarations below are in the namespace
+\Lean{PrimitiveGrowth.Flow.Caps}. Write $P(a,ap)$ in Lean for the paper's
+$P(a,p)$, so that the second argument in the code is the destination.
+The table $z$ in Lean uses nonnegative representatives, which suffice
+for arbitrary residue classes.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Result & Declaration\\
+\midrule
+General denominator threshold & \Lean{threshold}\\
+Three special cases & \Lean{exact_iff}, \Lean{allowed_iff}, \Lean{root_iff}\\
+Prescribing residues & \Lean{residue_threshold}, \Lean{growing_residues}\\
+Uniform positive comparison & \Lean{coded_dominate}, \Lean{dominate}\\
+Bounds in terms of $1-r$ & \Lean{linear_guarantee}, \Lean{guarantee_le}\\
+Interval prime count & \Lean{prime_proportion}, \Lean{grouped_fee}\\
+Failure of the full factor & \Lean{slack_not_attained}\\
+Common counterexamples & \Lean{Cheap.counterexamples}, \Lean{root_counterexamples}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Lemma~\ref{lem:thin} is \Lean{PrimitiveGrowth.Windows.thin}.
+The formal proof of the bound linear in $1-r$ uses the elementary
+route of Section~\ref{sec:round}. The prime number theorem argument
+and the examples in Section~\ref{sec:examples} other than the
+failure of the full factor are written arguments.
+The companion file \Lean{check/caps.py} illustrates the rounding
+using exact rational arithmetic. See \Lean{docs/formal.md} for
+reproduction. The manuscript and formalization were produced by
+OpenAI Codex under human direction. Claude Fable provided mathematical
+criticism of the draft and selected formal statements. These checks
+do not constitute human peer review.
+
+\small
+\begin{thebibliography}{15}
+\setlength{\itemsep}{2pt}
+\bibitem{ESS}
+P.~Erd\H{o}s, A.~S\'ark\"ozy and E.~Szemer\'edi,
+\href{https://users.renyi.hu/~p_erdos/1970-09.pdf}{On divisibility
+properties of sequences of integers}, in \emph{Number Theory,
+Debrecen 1968}, Colloq. Math. Soc. J\'anos Bolyai \textbf{2} (1970),
+35--49. See pp.~37--39 and 41--42.
+\bibitem{E80}
+P.~Erd\H{o}s,
+\href{https://users.renyi.hu/~p_erdos/1980-03.pdf#page=13}{A survey
+of problems in combinatorial number theory}, \emph{Ann. Discrete Math.}
+\textbf{6} (1980), 89--115, p.~101.
+\bibitem{EP}
+T.~F.~Bloom, \href{https://www.erdosproblems.com/892}{Erd\H{o}s
+Problem \#892}, accessed 13 December 2026 (UTC).
+\bibitem{LP}
+Codex research project,
+\href{https://github.com/z0lw/erdos-892-chain-rounding/blob/36d5d8d3e9ebb57ea9c4259008a1c8f88a086357/paper/main.pdf}
+{Simultaneous rounding on the divisibility order}, Theorems 1.1 and 1.2,
+December 2026.
+\bibitem{Chains}
+B.~Alexeev, K.~Barreto, Y.~Li, J.~D.~Lichtman, L.~Price, J.~I.~Shah,
+Q.~Tang and T.~Tao, \href{https://arxiv.org/abs/2605.00301v1}
+{Primitive sets and von Mangoldt chains: Erd\H{o}s Problem \#1196
+and beyond}, arXiv:2605.00301v1 (2026), Remark~1.8 and Section~2.
+\bibitem{CG}
+CGandGameEngineLearner project,
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7834}
+{Finite-prefix tests for problem 892},
+issue 7834 and \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/7835}
+{pull request 7835}, 3 December 2026.
+\bibitem{Phal}
+S.~M.~Phal and Gemini,
+\href{https://github.com/shubhamphal/erdos-892/blob/60f362be1754a361c2bca8d6663a366afc58a92b/paper/erdos_892.pdf}
+{Primitive majorants of integer sequences without nontrivial greatest
+common divisors}, Theorem~1.1, with
+\href{https://github.com/shubhamphal/erdos-892/tree/60f362be1754a361c2bca8d6663a366afc58a92b}
+{Lean sources}, 1 December 2026.
+\bibitem{MM}
+\texttt{martinezmarcos/open-conjectures} project,
+\href{https://github.com/martinezmarcos/open-conjectures/blob/60728522be5d2472115e0888e8d32a232ee5e379/results/erdos892/general-astra.md}
+{Erd\H{o}s \#892 --- limits of convergence tests and a moment
+criterion for dense scales}, report dated 11 December 2026,
+commit \texttt{6072852} of 12 December 2026.
+\bibitem{Davis}
+C.~Davis's project with OpenAI Codex,
+\href{https://github.com/1337isnot1337/solved-conjectures/tree/8203a4c98295bdfdff7b6b19ee3b616be6020de5/results/erdos-primitive-sequence}
+{Erd\H{o}s's primitive sets at prescribed scales},
+including \href{https://github.com/1337isnot1337/solved-conjectures/blob/8203a4c98295bdfdff7b6b19ee3b616be6020de5/results/erdos-primitive-sequence/transport.md}
+{When can a primitive set be dense at prescribed scales?},
+and \href{https://github.com/1337isnot1337/solved-conjectures/blob/8203a4c98295bdfdff7b6b19ee3b616be6020de5/results/erdos-primitive-sequence/intervals.md}
+{How many primitive density peaks fit in a translated interval?},
+12 December 2026.
+\bibitem{Elementary}
+Codex research project,
+\href{https://github.com/z0lw/erdos-892-chain-rounding/blob/517402d8c527b95c1e9566da7ce249361f9fbe1c/paper/elementary.pdf}
+{An elementary proof of simultaneous divisibility rounding},
+December 2026, Theorem~1.1.
+\bibitem{Walks}
+Codex research project,
+\href{https://github.com/z0lw/erdos-892-chain-rounding/blob/517402d8c527b95c1e9566da7ce249361f9fbe1c/paper/walks.pdf}
+{Convergence tests for growth and density of primitive sequences},
+December 2026.
+\bibitem{Integers}
+Codex research project,
+\href{https://github.com/z0lw/erdos-892-chain-rounding/blob/46f2ef3210a076d4410b6e8983544afe69742d09/paper/integers.pdf}
+{Integer tests for primitive sequences}, December 2026.
+\bibitem{Dusart}
+P.~Dusart,
+\href{https://arxiv.org/abs/1002.0442v1}{Estimates of some functions
+over primes without R.H.}, arXiv:1002.0442v1 (2010), Theorems 6.9--6.10.
+\end{thebibliography}
+\end{document}

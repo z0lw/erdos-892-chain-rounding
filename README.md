@@ -1,6 +1,6 @@
 # Simultaneous rounding on the divisibility order
 
-[Elementary proof (PDF)](paper/elementary.pdf) · [Linear programs (PDF)](paper/main.pdf) · [Convergence tests (PDF)](paper/walks.pdf) · [Integer tests (PDF)](paper/integers.pdf) · [Quadratic tests (PDF)](paper/quadratic.pdf) · [Placement (PDF)](paper/placement.pdf) · [Counting functions (PDF)](paper/envelopes.pdf) · [Dilation (PDF)](paper/scales.pdf) · [Density (PDF)](paper/peaks.pdf) · [Lean proof](docs/formal.md) · [Earlier work](docs/scope.md) · [日本語の概要](docs/overview-ja.md)
+[Elementary proof (PDF)](paper/elementary.pdf) · [Linear programs (PDF)](paper/main.pdf) · [Convergence tests (PDF)](paper/walks.pdf) · [Integer tests (PDF)](paper/integers.pdf) · [Denominators (PDF)](paper/caps.pdf) · [Computability (PDF)](paper/degrees.pdf) · [Quadratic tests (PDF)](paper/quadratic.pdf) · [Placement (PDF)](paper/placement.pdf) · [Counting functions (PDF)](paper/envelopes.pdf) · [Dilation (PDF)](paper/scales.pdf) · [Density (PDF)](paper/peaks.pdf) · [Lean proof](docs/formal.md) · [Earlier work](docs/scope.md) · [日本語の概要](docs/overview-ja.md)
 
 This repository gives proposed criteria for the growth and density questions in [Erdős problem 892](https://www.erdosproblems.com/892). A set of positive integers is *primitive* if no two different members divide one another.
 
@@ -78,6 +78,24 @@ If the input is computable and the requested primitive sequence or set does not 
 
 [Lean statements](lean/Erdos892/SeriesSolution.lean) include the real and rational walk tests, the integer versions and the two finite criteria. The [combined theorem](lean/Erdos892/GridCombined.lean) adds the prior gcd result. The [finite assembly proof](lean/Erdos892/FiniteBlend.lean) gives a divergence rate from any list of successful finite searches.
 
+## How small can the denominators be?
+
+In the series tests one can restrict the conditional probabilities at $a\to ap$ to positive multiples of $1/D(ap)$. For any nondecreasing positive integer function $D$ this retains the growth characterization for all inputs exactly when
+
+$$
+                       \sum_{p\text{ prime}} \frac1{D(p)}<1 .
+$$
+
+The same threshold holds separately for prescribed density. It remains sharp if zeros and all reduced denominators up to $D(ap)$ are permitted. In particular, a sufficiently large multiple of $\lceil n(\log\log(n+e^e))^{1+\epsilon}\rceil$ works for any $\epsilon>0$. No constant multiple works at $\epsilon=0$.
+
+The [denominator paper](paper/caps.pdf) also allows an arbitrary prescribed residue of the positive numerator at **every** step modulo $W(p)$, for nondecreasing positive integer $W$. Exactness for every prescription holds precisely when $r=\sum_p W(p)/D(p)<1$. Every real walk then has a rounded walk with the prescribed residues whose hitting probabilities everywhere are at least $c_0(1-r)$ times the originals, with one absolute $c_0>0$. No uniform factor larger than $1-r$ works. Even $1-r$ itself can fail, as shown by the [example with target 4](lean/Erdos892/SlackExample.lean). See the [Lean equivalences](lean/Erdos892/CapCriterion.lean) and [comparison bounds](lean/Erdos892/LinearSlack.lean).
+
+### Computing a divergent witness
+
+For a computable input for which the required primitive set does not exist, and computable $D$ satisfying the strict inequality above, a divergent walk with the prescribed denominator bound is computable exactly when the real $\rho=\sum_p1/D(p)$ is computable. More precisely, the Turing degrees of the walks with divergent score form the full cone above the degree of $\rho$, even after fixing finitely many transition probabilities in any way that admits a witness. Every computably enumerable degree occurs as the least one.
+
+The [computation paper](paper/degrees.pdf) gives an exact extension criterion, including when the first row is forced, and proves the uniform reductions. These results have written proofs. The finite inequalities with forced first row are indexed by primitive subsets and weighted by the total first-step probability of their prime divisors. Section 7 works out two examples by hand.
+
 ## A separate proof in Lean
 
 The [companion paper](paper/quadratic.pdf) gives two more numerical tests and an explicit comparison. If $D_h$ is the least integer dilation that works on the first $h$ deadlines, the quadratic test gives a number $G_h$ from just the clipped deadlines with
@@ -141,6 +159,7 @@ python3 check/walks.py growth 1 2 3 4 5 6 7 8 9 10 --rows
 python3 check/walks.py peaks 1 2 3 4 5
 python3 check/grid.py growth 1 2 3 4 5 6 --enumerate --rows
 python3 check/grid.py peaks 1 2 3 4 5 --source 16
+python3 check/caps.py
 python3 check/placement.py
 python3 check/ranks.py
 python3 check/scales.py 1 2 3 4 5 6 7 8 9 10 --exact
@@ -151,6 +170,8 @@ The first two optima are $1/3$ and $8/21$. The clipped growth optimum is $3/7$. 
 
 The [integer example](check/grid.py) with six consecutive deadlines gives an unrestricted real optimum of $8/3$, a finite integer maximum of $373/150$ and a maximum of $211/90$ among extendible tables. The exhaustive `--enumerate` option is intended for tiny cutoffs. In `peaks` mode, `grid.py` uses the weights $2^{n_i}$ in the series, hence cumulative quotas. The older `walks.py` example uses quotas $2^{n_i}$. The two formulations agree on the infinite question.
 
+The [denominator example](check/caps.py) rounds a rational optimum with the numerator parity determined by $a+p$ and denominator $2^{ap}$. For ten consecutive deadlines this changes the score from $3$ to $37/16$. For the first three positive exponents the scores are $7/2$ and $9/4$. Separately, under the forced first row from Section 7 of the computation paper, two independent formulations give the respective real optima $95/48$ and $15/8$. The script also checks prefix decoding using reduced denominators.
+
 The [placement example](check/placement.py) starts with squarefree inputs and rational targets differing by just one third. The terms change order when sorted. The largest relative error after sorting is under 2.8%, within the guaranteed 25% for this choice of parameters.
 
 The [rank example](check/ranks.py) labels two small pools of primes. Of 5,559 selected integers in $(3000,65000]$, the program obtains 3,982 as products in the construction. It checks the regrouped lower bound $6115/7$ with exact fractions, including incomplete periods and repeated prime divisors.
@@ -159,10 +180,10 @@ The [scale scan](check/scales.py) reports both rational estimates. The optional 
 
 [The verification script](check/verify.py) also compares against exhaustive enumeration of small primitive sets, checks hand-countable compressed instances and tests the ordering and coverage argument with miniature prime cells. These are finite checks. They do not formally certify the infinite theorem.
 
-To build the PDFs using [Tectonic](https://tectonic-typesetting.github.io/), run `make paper`. This writes `main.pdf`, `walks.pdf`, `quadratic.pdf`, `placement.pdf`, `envelopes.pdf`, `scales.pdf`, `peaks.pdf`, `elementary.pdf` and `integers.pdf` to `build/` and leaves the checked-in PDFs untouched. The first build may fetch TeX resources. `make verify` and `make examples` run the commands above.
+To build the PDFs using [Tectonic](https://tectonic-typesetting.github.io/), run `make paper`. This writes `main.pdf`, `walks.pdf`, `quadratic.pdf`, `placement.pdf`, `envelopes.pdf`, `scales.pdf`, `peaks.pdf`, `elementary.pdf`, `integers.pdf`, `caps.pdf` and `degrees.pdf` to `build/` and leaves the checked-in PDFs untouched. The first build may fetch TeX resources. `make verify` and `make examples` run the commands above.
 
 ## Status and credit
 
-This is an AI-generated research manuscript by OpenAI Codex, directed by the repository owner. Claude Fable provided mathematical criticism. The paper has not undergone independent human peer review. The formal proof covers the ordinary linear and quadratic criteria, the series criteria with integer tables and prime walks, the general simultaneous rounding theorem, sharp clipping, elementary placement results and finite counting arguments for prime labels. The profile compression, computability arguments, scale estimates and analytic counting-function theorems have written proofs. There has been no external determination of priority or award.
+This is an AI-generated research manuscript by OpenAI Codex, directed by the repository owner. Claude Fable provided mathematical criticism. The paper has not undergone independent human peer review. The formal proof covers the ordinary linear and quadratic criteria, the series criteria with integer tables and prime walks, the sharp denominator thresholds and comparison bounds, the general simultaneous rounding theorem, sharp clipping, elementary placement results and finite counting arguments for prime labels. The profile compression, computability arguments, scale estimates and analytic counting-function theorems have written proofs. There has been no external determination of priority or award.
 
 The [December 3 enumeration proposal](https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7834), [Phal and Gemini’s gcd theorem](https://github.com/shubhamphal/erdos-892) and [Davis’s project on prescribed density](https://github.com/1337isnot1337/solved-conjectures/tree/8203a4c98295bdfdff7b6b19ee3b616be6020de5/results/erdos-primitive-sequence) are prior work. The main new assertions concern the proof of uniform rounding at arbitrary densities, the resulting general fractional criterion and the smaller rational test. The conjecture about the fractional criterion predates this project. The companion paper includes a separate quantitative comparison. See [the source comparison](docs/scope.md) for qualifications.

@@ -57,6 +57,16 @@ The [convergence paper](../paper/walks.pdf) uses the running minimum of prime-st
 
 The earlier obstruction to countable tests is compatible with an effective result for computable inputs. Each computable negative instance has an individually computable divergent witness. One can apply the earlier diagonal argument to rule out any uniformly computable list of fixed legal tables, even on computable instances. The proof addresses separate convergence of all listed series. Boundedness of a sequence of finite maxima is a different criterion. Section 5 also gives a total approximation procedure that permits an arbitrarily slowly growing, computably prescribed bound on revisions per entry.
 
+## Bounds on the conditional probabilities
+
+The [denominator paper](../paper/caps.pdf) asks when the two series characterizations survive restrictions on every probability of moving from $a$ to $ap$. The criteria are separate equivalences, each quantified over all admissible input formats for that question. For nondecreasing positive integer $D$ one needs precisely $\sum_p1/D(p)<1$, with the same threshold for positive multiples of $1/D(ap)$ and for all rationals of denominator at most $D(ap)$, including zero. The proof works for every intermediate class up to a restriction on the first row alone.
+
+Specifying residues of the positive numerators modulo $W(p)$ at every step is possible for all specifications while retaining exactness precisely when $\sum_p W(p)/D(p)<1$, with $W$ also nondecreasing. The paper proves the order of the best uniform comparison factor in terms of the unused mass. The [Lean statements](../lean/Erdos892/CapCriterion.lean) and [quantitative bounds](../lean/Erdos892/LinearSlack.lean) use finite products and the Chebyshev estimates. The local obstruction to density on long intervals is classical. The formal proof includes the needed weaker statement by prime moments on an exact period. The interval estimate for primes follows the central binomial coefficient argument for Bertrand's postulate, using the binomial and primorial bounds in Mathlib.
+
+## Information in a divergent walk
+
+The [computation paper](../paper/degrees.pdf) studies exact finite prescriptions, the degree of an individual divergent witness and uniform search. It characterizes extendible prescriptions for both probability classes. In particular, it distinguishes a forced first row from one with slack. It also treats one fixed infinite residue prescription under a finite weighted sum. The classical weighted Hall argument, the Mertens walk and standard [Weihrauch equivalences](https://arxiv.org/abs/1707.03202v4) are inputs. The degree and extension results are further questions posed here. The results of this paper are not part of the formal proof of the original classification questions.
+
 ## Placement and gaps
 
 The [placement paper](../paper/placement.pdf) derives two-sided and asymptotic conditions from one-sided domination. The elementary proof uses the squarefree encoding of the quadratic paper. Its auxiliary construction with one marker prime per block is related to [Tao’s MathOverflow answer](https://mathoverflow.net/a/436064). See also the use of distinct primes to mark ranks in [Martin and Pomerance](https://arxiv.org/abs/1009.1014v2). Neither one-marker construction nor the general idea of using random primes is claimed as new.

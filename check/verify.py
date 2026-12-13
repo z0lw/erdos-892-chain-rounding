@@ -5,6 +5,9 @@ from itertools import combinations, product
 from math import ceil, comb, prod
 from random import Random
 
+from caps import (coded_row, cost_bound, forced_root, header_decode, headers,
+                  inserted_mass, profile_pair, reduced_sample, rounded_score,
+                  saturated_bits)
 from criteria import clip_growth, compressed, ordinary, profiles, require
 from walks import compare
 from grid import (arcs, assemble, assembly_example, depth, evaluate as read_grid,
@@ -19,6 +22,60 @@ from placement import example as placement_example, grid, is_prime, place
 def primitive(values):
     s = sorted(values)
     return all(b % a for i, a in enumerate(s) for b in s[i+1:])
+
+
+def check_caps():
+    require(cost_bound(1) == Q(7, 8), "complete root bound")
+    for k in range(6):
+        for bits in product([0, 1], repeat=k):
+            bits = list(bits)
+            require(saturated_bits(bits) == bits, "block decoding")
+            require(inserted_mass([(2**s, b) for s, b in enumerate(bits)])
+                    == Q(1, 2)-Q(1, 4*2**sum(bits)), "slack")
+    for n in range(1, 11):
+        data = instances("growth", range(1, n+1))
+        for bit in (lambda a, p: 0, lambda a, p: 1, lambda a, p: (a+p) % 2):
+            rounded_score(data, bit)
+        profile_pair(data, forced_root(n))
+    for stream in ([], [0], [0, 0, 0], [1, 1, 1, 2], [6, 0, 3, 19, 1, 6],
+                   [98, 5, 5, 5, 0, 1, 8, 3, 7, 3]):
+        groups = headers(stream+[0])
+        require(header_decode(reduced_sample(groups)) == stream, "header decoding")
+        # The first N stages cover at least N positions. If an element is
+        # first announced later, its entire signal mass lies in the tail.
+        for count in range(1, len(stream)+1):
+            total = Q(0)
+            k = count
+            for size, q in groups:
+                total += Q(max(size-k, 0), q)
+                k = max(0, k-size)
+            for v in set(stream[count:])-set(stream[:count])-{0}:
+                require(total >= Q(1, 4**(v+1)), "late first appearance")
+    for i in range(24):
+        rng = Random(i)
+        n = rng.randint(2, 11)
+        weights = {p: rng.randrange(8) for p in forced_root(n)}
+        root = {p: Q(m, sum(weights.values())+rng.randint(1, 10))
+                for p, m in weights.items()}
+        data = instances("growth", sorted(set([n, 1, rng.randint(1, n)])))
+        profile_pair(data, root)
+        # This row has mass beyond the shorter cutoff. Its length cannot
+        # affect any numerator already returned by a shorter query.
+        row = {2: Q(1, 7), 11: Q(4, 7), 23: Q(2, 7)}
+        bit = lambda a, p: ((a*p+i) % 7) % 2
+        a = i+1
+        full = coded_row(a, row, bit, 43)
+        short = coded_row(a, row, bit, n)
+        require(short == {p: u for p, u in full.items() if p <= n}, "row instability")
+        require(sum(Q(u, 2**(a*p)) for p, u in full.items()) >= 1-Q(4, 2**(43*a)),
+                "row tail readback")
+    for data, unrestricted, rounded, forced in (
+            (instances("growth", range(1, 11)), Q(3), Q(37, 16), Q(95, 48)),
+            (instances("peaks", [1, 2, 3]), Q(7, 2), Q(9, 4), Q(15, 8))):
+        require(rounded_score(data, lambda a, p: (a+p) % 2)[:2] == (unrestricted, rounded),
+                "parity examples")
+        require(profile_pair(data, forced_root(data[-1][0])) == forced, "profile example")
+    print("Parity rows, forced-root antichains, prime flows and decoding agree.")
 
 
 def check_integer_flows():
@@ -439,6 +496,7 @@ if __name__ == "__main__":
     check_refining_grid()
     check_walks()
     check_integer_flows()
+    check_caps()
     check_placement()
     check_cube()
     check_profiles()

@@ -13,6 +13,7 @@ examples:
 	$(PYTHON) check/walks.py peaks 1 2 3 4 5
 	$(PYTHON) check/grid.py growth 1 2 3 4 5 6 --enumerate --rows
 	$(PYTHON) check/grid.py peaks 1 2 3 4 5 --source 16
+	$(PYTHON) check/caps.py
 	$(PYTHON) check/placement.py
 	$(PYTHON) check/ranks.py
 	$(PYTHON) check/scales.py 1 2 3 4 5 6 7 8 9 10 --exact
@@ -30,6 +31,8 @@ paper:
 	tectonic --keep-logs --outdir build paper/peaks.tex
 	tectonic --keep-logs --outdir build paper/elementary.tex
 	tectonic --keep-logs --outdir build paper/integers.tex
+	tectonic --keep-logs --outdir build paper/caps.tex
+	tectonic --keep-logs --outdir build paper/degrees.tex
 
 formal:
 	cd lean && lake build && lake env lean Check.lean
