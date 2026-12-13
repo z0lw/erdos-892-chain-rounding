@@ -9,6 +9,7 @@ public import Erdos892.PeakCriterion
 public import Erdos892.LinearCombined
 public import Erdos892.UniformRounding
 public import Erdos892.GridCombined
+public import Erdos892.GridExtension
 
 /-!
 # Primitive sequences and simultaneous rounding
@@ -17,7 +18,8 @@ public import Erdos892.GridCombined
 `PrimitiveGrowth.erdos_892` state three versions of all the answers.
 The integer tests are in `Flow.growth_grid` and `Flow.density_grid`.
 `Flow.rational_walks` gives the two series tests of the convergence paper.
-`Flow.rational_iff` gives the exact finite threshold. `Flow.assembly`
+`Flow.rational_iff` gives the exact finite threshold.
+`Flow.extension_iff` characterizes extension of finite tables. `Flow.assembly`
 constructs one divergent table from finite certificates.
 `linear_rows` uses finite vectors with prime-ratio inequalities.
 `simultaneous_contract` and `simultaneous_expand` prove the all-density

@@ -76,12 +76,12 @@ theorem refined_grid (he : Law 1 e) (K : ℕ) :
     ∃ g : Table, ExactGrid (K+1) g ∧
       ∀ n, 0 < n → K * income 1 e n ≤ income ((K:ℝ)+1) (value g) n := by
   let h := refineGrid K e
-  refine ⟨completeAt (K+1) h,⟨Nat.succ_pos _,fun a n _ =>
-    (refineGrid_pos K e a n).trans (completeAt_ge _ h _ _),?_⟩,fun n hn => ?_⟩
+  refine ⟨completeAt (K+1) 0 h,⟨Nat.succ_pos _,fun a n _ =>
+    (refineGrid_pos K e a n).trans (completeAt_ge _ 0 h _ _),?_⟩,fun n hn => ?_⟩
   · rw [Nat.cast_add,Nat.cast_one]
-    exact (refined_law he K).saturate
+    exact (refined_law he K).saturate 0
   · exact (le_add_of_nonneg_right (by positivity)).trans
-      ((refined_income K e hn).trans (complete_credit (K+1) h n))
+      ((refined_income K e hn).trans (complete_credit (K+1) 0 h n))
 
 variable {g : Table} {S : ℕ}
 

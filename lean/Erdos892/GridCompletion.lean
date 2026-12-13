@@ -41,57 +41,67 @@ theorem credit_congr (R : ℝ) (hh : ∀ u, u < a → g u a = h u a) : income R 
 
 /-- Processing rows in increasing order ensures that every extra chip received in
 a later row will also be spent in full. -/
-noncomputable def completeAt (R : ℝ) (g : Table) (a : ℕ) : ℕ → ℕ :=
+noncomputable def completeAt (R : ℝ) (L : ℕ) (g : Table) (a : ℕ) : ℕ → ℕ :=
   Nat.strongRecOn (motive := fun _ => ℕ → ℕ) a fun a f =>
     let h := fun u => if hu : u < a then f u hu else fun _ => 0
-    fun n => g a n + extra a (income R (value h) a - total g a) n
+    fun n => g a n + extra L a (income R (value h) a - total g a) n
 
-theorem completeAt_eq (R : ℝ) (g : Table) (a : ℕ) :
-    completeAt R g a = fun n => g a n +
-      extra a (income R (value (completeAt R g)) a - total g a) n := by
-  let h := fun u => if u < a then completeAt R g u else fun _ => 0
-  have hh : income R (value h) a = income R (value (completeAt R g)) a :=
+theorem completeAt_eq (R : ℝ) (L : ℕ) (g : Table) (a : ℕ) :
+    completeAt R L g a = fun n => g a n +
+      extra L a (income R (value (completeAt R L g)) a - total g a) n := by
+  let h := fun u => if u < a then completeAt R L g u else fun _ => 0
+  have hh : income R (value h) a = income R (value (completeAt R L g)) a :=
     credit_congr R (fun u hu => by simp [h,hu])
   rw [← hh]
   unfold completeAt
   rw [Nat.strongRecOn_eq]
   rfl
 
-theorem completeAt_ge (R : ℝ) (g : Table) (a n : ℕ) : g a n ≤ completeAt R g a n := by
+theorem completeAt_ge (R : ℝ) (L : ℕ) (g : Table) (a n : ℕ) : g a n ≤ completeAt R L g a n := by
   rw [completeAt_eq]
   exact Nat.le_add_right _ _
 
-theorem complete_credit (R : ℝ) (g : Table) (n : ℕ) :
-    income R (value g) n ≤ income R (value (completeAt R g)) n :=
-  credit_mono R (fun a n _ => completeAt_ge R _ a n) n
+theorem complete_credit (R : ℝ) (L : ℕ) (g : Table) (n : ℕ) :
+    income R (value g) n ≤ income R (value (completeAt R L g)) n :=
+  credit_mono R (fun a n _ => completeAt_ge R L _ a n) n
 
 def Full (R : ℝ) (g : Table) : Prop :=
   ∀ a, 0 < a → HasSum (line a (g a)) (income R (value g) a)
 
-theorem Law.saturate {R : ℝ} (hg : Law R (value g)) : Full R (completeAt R g) := by
+theorem Law.saturate {R : ℝ} (hg : Law R (value g)) (L : ℕ) : Full R (completeAt R L g) := by
   intro a ha
-  have hle := (hg.total_le ha).trans (complete_credit R g a)
-  have hs := (hg.has_total ha).add (spend_extra ha (sub_nonneg.mpr hle))
+  have hle := (hg.total_le ha).trans (complete_credit R L g a)
+  have hs := (hg.has_total ha).add (spend_extra L ha (sub_nonneg.mpr hle))
   rw [add_sub_cancel] at hs
-  rw [completeAt_eq R g a,line_add]
+  rw [completeAt_eq R L g a,line_add]
   exact hs
 
-noncomputable abbrev complete := completeAt 1
+noncomputable abbrev complete := completeAt 1 0
 
 theorem complete_visit (g : Table) (n : ℕ) : visit g n ≤ visit (complete g) n := by
   rw [visit_eq,visit_eq]
-  exact complete_credit 1 g n
+  exact complete_credit 1 0 g n
 
 theorem Grid.saturate (hg : Grid g) : Saturated (complete g) := by
-  refine ⟨fun a n ha => (hg.positive a n ha).trans (completeAt_ge 1 g a n),fun a ha => ?_⟩
+  refine ⟨fun a n ha => (hg.positive a n ha).trans (completeAt_ge 1 0 g a n),fun a ha => ?_⟩
   rw [visit_eq]
-  exact hg.law.saturate a ha
+  exact hg.law.saturate 0 a ha
 
 /-- A single exactly normalized integer table covers the visits of any real flow. -/
 theorem saturate_dom {e : EdgeMass} (he : Law 1 e) :
     ∃ g : Table, Saturated g ∧ ∀ n, 0 < n → (1/32) * income 1 e n ≤ visit g n :=
   ⟨complete (digitize e),(digitize_grid he he.close).saturate,
     fun n hn => (digitize_dom he.close n hn).trans (complete_visit _ _)⟩
+
+/-- Even a prescribed finite part of an infinite legal table can be left untouched. -/
+theorem Grid.saturate_after (hg : Grid g) (L : ℕ) :
+    ∃ h : Table, Saturated h ∧ ∀ a n, n ≤ L → h a n = g a n := by
+  refine ⟨completeAt 1 L g,⟨fun a n ha =>
+    (hg.positive _ _ ha).trans (completeAt_ge 1 L g a n),fun a ha => ?_⟩,fun a n hn => ?_⟩
+  · rw [visit_eq]
+    exact hg.law.saturate L a ha
+  · rw [completeAt_eq]
+    simp [extra,not_lt_of_ge hn]
 
 end PrimitiveGrowth.Flow
 

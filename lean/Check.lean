@@ -708,3 +708,23 @@ import Erdos892
 /-- info: 'PrimitiveGrowth.erdos_892_series' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms PrimitiveGrowth.erdos_892_series
+
+/-- info: 'PrimitiveGrowth.Flow.Grid.saturate_after' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Grid.saturate_after
+
+/-- info: 'PrimitiveGrowth.Flow.sigma_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.sigma_le
+
+/-- info: 'PrimitiveGrowth.Flow.pad_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.pad_iff
+
+/-- info: 'PrimitiveGrowth.Flow.charge_sum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.charge_sum
+
+/-- info: 'PrimitiveGrowth.Flow.extension_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.extension_iff
