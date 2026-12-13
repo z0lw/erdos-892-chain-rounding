@@ -11,6 +11,8 @@ import Erdos892
 #check PrimitiveGrowth.Flow.Caps.threshold
 #check PrimitiveGrowth.Flow.Caps.residue_threshold
 #check PrimitiveGrowth.Flow.Caps.growing_residues
+#check PrimitiveGrowth.Flow.Caps.linear_guarantee
+#check PrimitiveGrowth.Flow.Caps.guarantee_le
 #check PrimitiveGrowth.linear_rows
 #check PrimitiveGrowth.uniform_rounding
 #check PrimitiveGrowth.simultaneous_contract
@@ -877,3 +879,61 @@ import Erdos892
 /-- info: 'PrimitiveGrowth.Windows.primitive_thin' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms PrimitiveGrowth.Windows.primitive_thin
+
+/-- info: 'PrimitiveGrowth.Flow.Caps.gap_pos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Caps.gap_pos
+/-- info: 'PrimitiveGrowth.Flow.Caps.binom_factor' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Caps.binom_factor
+/-- info: 'PrimitiveGrowth.Flow.Caps.central_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Caps.central_bound
+/-- info: 'PrimitiveGrowth.Flow.Caps.gap_log' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Caps.gap_log
+/-- info: 'PrimitiveGrowth.Flow.Caps.log_error' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Caps.log_error
+/-- info: 'PrimitiveGrowth.Flow.Caps.eventually_gap' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Caps.eventually_gap
+/-- info: 'PrimitiveGrowth.Flow.Caps.prime_proportion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Caps.prime_proportion
+/-- info: 'PrimitiveGrowth.Flow.Caps.group_indices' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Caps.group_indices
+/-- info: 'PrimitiveGrowth.Flow.Caps.block_sum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Caps.block_sum
+/-- info: 'PrimitiveGrowth.Flow.Caps.block_partials' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Caps.block_partials
+/-- info: 'PrimitiveGrowth.Flow.Caps.grouped_fee' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Caps.grouped_fee
+/-- info: 'PrimitiveGrowth.Flow.Caps.compare_potential' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Caps.compare_potential
+/-- info: 'PrimitiveGrowth.Flow.Caps.second_room' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Caps.second_room
+/-- info: 'PrimitiveGrowth.Flow.Caps.uniform_potential' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Caps.uniform_potential
+/-- info: 'PrimitiveGrowth.Flow.Caps.first_factor' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Caps.first_factor
+/-- info: 'PrimitiveGrowth.Flow.Caps.linear_guarantee' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Caps.linear_guarantee
+/-- info: 'PrimitiveGrowth.Flow.Caps.concentrate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Caps.concentrate
+/-- info: 'PrimitiveGrowth.Flow.Caps.room_upper' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Caps.room_upper
+/-- info: 'PrimitiveGrowth.Flow.Caps.guarantee_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Caps.guarantee_le
