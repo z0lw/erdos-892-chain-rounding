@@ -3,6 +3,11 @@ import Erdos892
 /- Run with lake env lean Check.lean. Any change in the expected
    foundational dependencies fails the guard for that theorem. -/
 
+#check PrimitiveGrowth.erdos_892_linear
+#check PrimitiveGrowth.linear_rows
+#check PrimitiveGrowth.simultaneous_contract
+#check PrimitiveGrowth.simultaneous_expand
+#check PrimitiveGrowth.GrowthLP.sharp_universal
 #check PrimitiveGrowth.erdos_892
 #check PrimitiveGrowth.finite_comparison
 
@@ -286,3 +291,175 @@ import Erdos892
 /-- info: 'PrimitiveGrowth.PeakLP.dyadic_all_often' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms PrimitiveGrowth.PeakLP.dyadic_all_often
+
+/-- info: 'PrimitiveGrowth.erdos_892_linear' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.erdos_892_linear
+
+/-- info: 'PrimitiveGrowth.linear_rows' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.linear_rows
+
+/-- info: 'PrimitiveGrowth.round_contract' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.round_contract
+
+/-- info: 'PrimitiveGrowth.round_expand' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.round_expand
+
+/-- info: 'PrimitiveGrowth.simultaneous_contract' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.simultaneous_contract
+
+/-- info: 'PrimitiveGrowth.simultaneous_expand' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.simultaneous_expand
+
+/-- info: 'PrimitiveGrowth.quota_criterion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.quota_criterion
+
+/-- info: 'PrimitiveGrowth.chain_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.chain_iff
+
+/-- info: 'PrimitiveGrowth.GrowthLP.general_criterion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.GrowthLP.general_criterion
+
+/-- info: 'PrimitiveGrowth.GrowthLP.clipped_criterion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.GrowthLP.clipped_criterion
+
+/-- info: 'PrimitiveGrowth.GrowthLP.often_criterion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.GrowthLP.often_criterion
+
+/-- info: 'PrimitiveGrowth.GrowthLP.strict_criterion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.GrowthLP.strict_criterion
+
+/-- info: 'PrimitiveGrowth.GrowthLP.unbounded_criterion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.GrowthLP.unbounded_criterion
+
+/-- info: 'PrimitiveGrowth.GrowthLP.comparison' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.GrowthLP.comparison
+
+/-- info: 'PrimitiveGrowth.GrowthLP.fixed_rows' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.GrowthLP.fixed_rows
+
+/-- info: 'PrimitiveGrowth.GrowthLP.finite_score' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.GrowthLP.finite_score
+
+/-- info: 'PrimitiveGrowth.GrowthLP.edges_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.GrowthLP.edges_iff
+
+/-- info: 'PrimitiveGrowth.GrowthLP.rows_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.GrowthLP.rows_iff
+
+/-- info: 'PrimitiveGrowth.GrowthLP.clip_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.GrowthLP.clip_exact
+
+/-- info: 'PrimitiveGrowth.GrowthLP.clip_factor' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.GrowthLP.clip_factor
+
+/-- info: 'PrimitiveGrowth.GrowthLP.clip_third' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.GrowthLP.clip_third
+
+/-- info: 'PrimitiveGrowth.GrowthLP.first_cost' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.GrowthLP.first_cost
+
+/-- info: 'PrimitiveGrowth.GrowthLP.delayed_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.GrowthLP.delayed_exact
+
+/-- info: 'PrimitiveGrowth.GrowthLP.sharp_horizon' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.GrowthLP.sharp_horizon
+
+/-- info: 'PrimitiveGrowth.GrowthLP.sharp_universal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.GrowthLP.sharp_universal
+
+/-- info: 'PrimitiveGrowth.Blocks.round_all' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Blocks.round_all
+
+/-- info: 'PrimitiveGrowth.Blocks.assembly' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Blocks.assembly
+
+/-- info: 'PrimitiveGrowth.Blocks.library_covers' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Blocks.library_covers
+
+/-- info: 'PrimitiveGrowth.Blocks.library_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Blocks.library_sound
+
+/-- info: 'PrimitiveGrowth.Blocks.phase_grid' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Blocks.phase_grid
+
+/-- info: 'PrimitiveGrowth.Blocks.hit_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Blocks.hit_bound
+
+/-- info: 'PrimitiveGrowth.Blocks.refine_grid' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Blocks.refine_grid
+
+/-- info: 'PrimitiveGrowth.Blocks.Window.stock_count' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Blocks.Window.stock_count
+
+/-- info: 'PrimitiveGrowth.Blocks.Window.reflect' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Blocks.Window.reflect
+
+/-- info: 'PrimitiveGrowth.Blocks.global_price' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Blocks.global_price
+
+/-- info: 'PrimitiveGrowth.Blocks.from_late' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Blocks.from_late
+
+/-- info: 'PrimitiveGrowth.Blocks.from_clean' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Blocks.from_clean
+
+/-- info: 'PrimitiveGrowth.Sparse.Rounds.factor' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Sparse.Rounds.factor
+
+/-- info: 'PrimitiveGrowth.Sparse.Rounds.strip' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Sparse.Rounds.strip
+
+/-- info: 'PrimitiveGrowth.Sparse.pack' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Sparse.pack
+
+/-- info: 'PrimitiveGrowth.Sparse.convolution' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Sparse.convolution
+
+/-- info: 'PrimitiveGrowth.Sparse.Rounds.contract' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Sparse.Rounds.contract
+
+/-- info: 'PrimitiveGrowth.Sparse.Rounds.expand' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Sparse.Rounds.expand
