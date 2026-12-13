@@ -496,3 +496,215 @@ import Erdos892
 /-- info: 'PrimitiveGrowth.uniform_rounding' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms PrimitiveGrowth.uniform_rounding
+
+/-- info: 'PrimitiveGrowth.Flow.Prices.feasible' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Prices.feasible
+
+/-- info: 'PrimitiveGrowth.Flow.Law.mass' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Law.mass
+
+/-- info: 'PrimitiveGrowth.Flow.Law.weak' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Law.weak
+
+/-- info: 'PrimitiveGrowth.Flow.Dual.cover' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Dual.cover
+
+/-- info: 'PrimitiveGrowth.Flow.Dual.from_rows' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Dual.from_rows
+
+/-- info: 'PrimitiveGrowth.Flow.finite_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.finite_iff
+
+/-- info: 'PrimitiveGrowth.Flow.blend_law' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.blend_law
+
+/-- info: 'PrimitiveGrowth.Flow.EveryFlow.uniform' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.EveryFlow.uniform
+
+/-- info: 'PrimitiveGrowth.Flow.series_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.series_iff
+
+/-- info: 'PrimitiveGrowth.Flow.quota_flows' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.quota_flows
+
+/-- info: 'PrimitiveGrowth.Flow.growth_flows' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.growth_flows
+
+/-- info: 'PrimitiveGrowth.Flow.density_flows' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.density_flows
+
+/-- info: 'PrimitiveGrowth.Flow.successor_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.successor_bound
+
+/-- info: 'PrimitiveGrowth.Flow.Grid.entry_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Grid.entry_le
+
+/-- info: 'PrimitiveGrowth.Flow.digitize_grid' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.digitize_grid
+
+/-- info: 'PrimitiveGrowth.Flow.digitize_dom' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.digitize_dom
+
+/-- info: 'PrimitiveGrowth.Flow.spend_extra' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.spend_extra
+
+/-- info: 'PrimitiveGrowth.Flow.Grid.saturate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Grid.saturate
+
+/-- info: 'PrimitiveGrowth.Flow.saturate_dom' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.saturate_dom
+
+/-- info: 'PrimitiveGrowth.Flow.Kernel.law' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Kernel.law
+
+/-- info: 'PrimitiveGrowth.Flow.Saturated.kernel' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Saturated.kernel
+
+/-- info: 'PrimitiveGrowth.Flow.Grid.small' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Grid.small
+
+/-- info: 'PrimitiveGrowth.Flow.Grid.hits' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Grid.hits
+
+/-- info: 'PrimitiveGrowth.Flow.hits_primes' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.hits_primes
+
+/-- info: 'PrimitiveGrowth.Flow.grid_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.grid_iff
+
+/-- info: 'PrimitiveGrowth.Flow.full_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.full_iff
+
+/-- info: 'PrimitiveGrowth.Flow.walk_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.walk_iff
+
+/-- info: 'PrimitiveGrowth.Flow.quota_grid' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.quota_grid
+
+/-- info: 'PrimitiveGrowth.Flow.growth_grid' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.growth_grid
+
+/-- info: 'PrimitiveGrowth.Flow.density_grid' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.density_grid
+
+/-- info: 'PrimitiveGrowth.Flow.density_all' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.density_all
+
+/-- info: 'PrimitiveGrowth.Flow.walk_tests' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.walk_tests
+
+/-- info: 'PrimitiveGrowth.Flow.real_walks' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.real_walks
+
+/-- info: 'PrimitiveGrowth.Flow.rational_walks' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.rational_walks
+
+/-- info: 'PrimitiveGrowth.Flow.small_walks' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.small_walks
+
+/-- info: 'PrimitiveGrowth.Flow.Legal.law' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Legal.law
+
+/-- info: 'PrimitiveGrowth.Flow.Grid.legal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Grid.legal
+
+/-- info: 'PrimitiveGrowth.Flow.Bound.realize' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Bound.realize
+
+/-- info: 'PrimitiveGrowth.Flow.bound_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.bound_iff
+
+/-- info: 'PrimitiveGrowth.Flow.certificates' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.certificates
+
+/-- info: 'PrimitiveGrowth.Flow.approx_close' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.approx_close
+
+/-- info: 'PrimitiveGrowth.Flow.Witnesses.grid' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Witnesses.grid
+
+/-- info: 'PrimitiveGrowth.Flow.Witnesses.rate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Witnesses.rate
+
+/-- info: 'PrimitiveGrowth.Flow.Witnesses.diverges' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Witnesses.diverges
+
+/-- info: 'PrimitiveGrowth.Flow.assembly' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.assembly
+
+/-- info: 'PrimitiveGrowth.Flow.growth_finite' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.growth_finite
+
+/-- info: 'PrimitiveGrowth.Flow.density_finite' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.density_finite
+
+/-- info: 'PrimitiveGrowth.Flow.refined_grid' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.refined_grid
+
+/-- info: 'PrimitiveGrowth.Flow.rational_dom' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.rational_dom
+
+/-- info: 'PrimitiveGrowth.Flow.first_step_loss' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.first_step_loss
+
+/-- info: 'PrimitiveGrowth.Flow.precision_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.precision_iff
+
+/-- info: 'PrimitiveGrowth.Flow.rational_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.rational_iff
+
+/-- info: 'PrimitiveGrowth.erdos_892_series' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.erdos_892_series
