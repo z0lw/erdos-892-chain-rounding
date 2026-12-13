@@ -7,6 +7,10 @@ from random import Random
 
 from criteria import clip_growth, compressed, ordinary, profiles, require
 from walks import compare
+from grid import (arcs, assemble, assembly_example, depth, evaluate as read_grid,
+                  exact_integer, example as grid_example, extension_maximum,
+                  extension_status, instances, minimum_reserve, prime_square_bracket,
+                  saturate)
 from scales import exact_dilation, grouped, scales, scan
 from ranks import example as rank_example, factors
 from placement import example as placement_example, grid, is_prime, place
@@ -15,6 +19,84 @@ from placement import example as placement_example, grid, is_prime, place
 def primitive(values):
     s = sorted(values)
     return all(b % a for i, a in enumerate(s) for b in s[i+1:])
+
+
+def check_integer_flows():
+    growth = instances("growth", range(1, 7))
+    peaks = instances("peaks", [1, 2])
+    for data, expected, number in [
+            ([(1, 1)], Q(1), 1), ([(2, 1)], Q(1), 4),
+            ([(2, 1), (4, 2)], Q(35, 36), 80),
+            (peaks, Q(25, 9), 80), (growth, Q(373, 150), 16896)]:
+        t, optimum = compare(data)
+        score, code, count = exact_integer(data)
+        require(read_grid(data, 1, code)[0] == score == expected and count == number,
+                "finite positive integer program")
+        require(t*score <= 1 <= 32*t*score, "integer vs. fractional comparison")
+        for S in [1, 2, 7, 32, 101]:
+            dual, before, after, base, full = grid_example(data, S)
+            require(dual == optimum and before <= after, "wrong continuous value")
+            if S == 1:
+                require(after <= score, "infinite table exceeded finite maximum")
+            # Compute a longer prefix with exactly the same finite baseline.
+            N = data[-1][0]
+            longer = saturate(19, S, base)
+            require(all(longer[e] == full[e] for e in arcs(N)), "prefix dependence")
+            read_grid([(19, 1)], S, longer)
+    require(grid_example(growth, 1)[:3] == (Q(8, 3), Q(3613, 1800), Q(349, 150)),
+            "worked example")
+    for k in [1, 2, 3, 4]:
+        for cuts in combinations(range(1, 8), k):
+            example = instances("growth", cuts)
+            for S in [1, 9]:
+                grid_example(example, S)
+    for seed in range(16):
+        rng = Random(seed)
+        cuts = sorted(rng.sample(range(1, 22), 6))
+        pairs = list(zip(cuts, sorted(Q(rng.randint(1, 30), 7) for _ in cuts)))
+        grid_example(pairs, rng.choice([1, 2, 20, 700]))
+    require(extension_maximum(growth) == (Q(211, 90), 8376, 0), "extendible prefixes")
+    require(extension_maximum([(2, 1)]) == (Q(3, 4), 3, 0), "root budget")
+    require(not extension_status(1, {(1, 2): 4}), "exhausted root can still pay")
+    # Check the analytic bound independently using a rational finite sum and
+    # a telescoping tail. The clipping at 35/72 is not used in this comparison.
+    prime_lower, _ = prime_square_bracket(5)
+    require(prime_lower + Q(2, 100) < Q(35, 72), "prime upper bound")
+    # The final included bit raises z to exactly 1 in the first row. The
+    # next, excluded bit must not affect the other edge's numerator.
+    N = 31
+    codes = [{edge: 1 for edge in arcs(N)} for _ in range(depth(N)+2)]
+    codes[depth(7)-1][1, 7] = 2
+    codes[depth(11)][1, 11] = 3
+    for j, code in enumerate(codes):
+        p = [17, 19, 23][j % 3]
+        code[1, p] = (p*p)//2
+        read_grid([(N, 1)], 1, code)
+    assembled = assemble(N, codes)
+    require(assembled[1, 7] == 2 and assembled[1, 11] == 1, "mixture cutoff")
+    for edge, digit in assembled.items():
+        n = edge[1]
+        z = sum(Q(code[edge], 2**(j+1)) for j, code in enumerate(codes))
+        require(z/32 + Q(123, 128) <= digit <= z/32 + Q(63, 32), "mixture error")
+        require(4*n*n < 2**depth(n) <= 8*n*n, "depth")
+    require(minimum_reserve(1, assembled) >= Q(35, 72), "infinite assembled budget")
+    require(max(assembled.values()) > 3, "mixture did not exercise large digits")
+    read_grid([(N, 1)], 1, saturate(N, 1, assembled))
+    # A zero last increment can leave a row with zero original visit mass.
+    grid_example([(2, 1), (17, 1)], 1)
+    large, nr = assembly_example(15)
+    require(nr == 10, "not enough finite certificates")
+    for N in (1, 3, 5, 9):
+        small, _ = assembly_example(N)
+        require(all(small[e] == large[e] for e in arcs(N)), "truncated mixture changed")
+    for invalid in [{}, {(1, 2): 0}, {(1, 2): 5}, {(1, 2): 1, (1, 1): 1},
+                    {(1, 2): Q(1, 2)}]:
+        try:
+            read_grid([(2, 1)], 1, invalid)
+        except AssertionError:
+            continue
+        raise AssertionError("invalid code was accepted")
+    print("Integer maxima, flow prices, rational completions and witness rates agree.")
 
 
 def check_ranks():
@@ -356,6 +438,7 @@ if __name__ == "__main__":
     check_clipping()
     check_refining_grid()
     check_walks()
+    check_integer_flows()
     check_placement()
     check_cube()
     check_profiles()
