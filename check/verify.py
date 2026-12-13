@@ -7,6 +7,7 @@ from random import Random
 
 from criteria import clip_growth, compressed, ordinary, profiles, require
 from walks import compare
+from scales import exact_dilation, grouped, scales, scan
 from ranks import example as rank_example, factors
 from placement import example as placement_example, grid, is_prime, place
 
@@ -32,6 +33,40 @@ def check_ranks():
                 "missed an incomplete period or a repeated prime")
     require(not any(rank_example(13521, 13521, 2).values()), "empty interval")
     print("Periodic allocation, unique products and regrouping agree.")
+
+
+def check_scales():
+    for h in range(1, 5):
+        for values in combinations(range(1, 8), h):
+            D, witness = exact_dilation(values)
+            require(primitive(witness) and len(witness) == h, "dilation witness")
+            # An independent enumeration only needs to rule out D-1.
+            if D > 1:
+                possible = any(primitive(a) and all(x <= (D-1)*b
+                               for x, b in zip(a, values))
+                               for a in combinations(range(1, (D-1)*values[-1]+1), h))
+                require(not possible, "missed a smaller dilation")
+            T = scan(values)
+            U = scan(values, compressed)
+            require(D * max(v for _, _, v in T) >= Q(1, 32), "scan lower bound")
+            for (d, t, _), (e, u, _) in zip(T, U):
+                raw = clip_growth([d*b for b in values])
+                require(d == e and u == compressed(raw).solve()[0],
+                        "grouped height changed the profile optimum")
+                require(d < D or t >= Q(1, 4), "clipping a witness")
+    # The binary searches do not enumerate entries of the implicit list.
+    h = 2**75 + 11
+    for d in scales(h):
+        pairs = grouped(h, lambda i: i, d)
+        require(pairs[-1] == (h, h), "last grouped quota")
+        require(all(i == x//d for x, i in pairs[:-1]), "implicit grouping")
+    for data, expected in [(list(range(1, 11)), (3, Q(1, 9), Q(1, 16))),
+                           (list(range(1, 21)), (4, Q(25, 242), Q(26224641, 655360000))),
+                           ([1, 3, 5, 10**6, 10**9], (2, Q(9, 49), Q(4, 25)))]:
+        observed = (exact_dilation(data)[0], max(a for _, _, a in scan(data)),
+                    max(a for _, _, a in scan(data, compressed)))
+        require(observed == expected, "dilation scan regression")
+    print("Dyadic scans agree with direct grouping and finite dilation checks.")
 
 
 def check_ordinary():
@@ -253,3 +288,4 @@ if __name__ == "__main__":
     check_profiles()
     check_digits()
     check_ranks()
+    check_scales()

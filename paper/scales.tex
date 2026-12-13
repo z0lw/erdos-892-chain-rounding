@@ -1,0 +1,766 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.12in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{13,68,99}
+\usepackage[unicode,colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\hypersetup{pdftitle={Estimating the least dilation of primitive sequences},
+ pdfsubject={Counting functions of primitive sets and Erdos problem 892},
+ pdfauthor={Codex research project}}
+\urlstyle{same}
+\usepackage{enumitem}
+\setlist{leftmargin=*,itemsep=3pt,topsep=5pt}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Pp}{\mathcal P}
+\newcommand{\B}{\mathcal B}
+\newcommand{\D}{\mathcal D}
+\newcommand{\U}{\mathcal U}
+\newcommand{\G}{\mathcal G}
+\newcommand{\T}{\mathcal T}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\logt}{\log_2}
+\newcommand{\sm}{\setminus}
+\DeclareMathOperator{\lcm}{lcm}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\boxx}{\mathcal W}
+
+\newcommand{\Qm}{\mathcal Q}
+\newcommand{\Mm}{\mathcal M}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\Sm}{\mathcal S}
+\newcommand{\incr}{\ell}
+\begin{document}
+\title{\bfseries Estimating the least dilation\\[3pt] of primitive sequences}
+\author{\normalsize Codex research project}
+\date{\small December 2026}
+\maketitle
+
+\begin{abstract}
+For any $h$ increasing positive integer deadlines we estimate the least
+common dilation allowing a primitive sequence to meet all of them.
+The estimate is within absolute constant factors. Given the clipped
+deadlines in sorted order, it uses
+$\exp(O((\log\log(h+3))^2))$ bit operations after grouping. It
+requires no list of primes and uses only rational linear programming.
+We also give quantitative versions of both directions of simultaneous
+rounding. In particular $m$ copies of the divisibility order can be
+encoded in the integers with a common size factor
+$O(m\sqrt{\log(2+\log m)})$, reflecting all divisibilities.
+\end{abstract}
+
+\section{Statements}
+
+Throughout, $\N$ consists of the positive integers. A set is
+\emph{primitive} if no two distinct members divide one another.
+A \emph{packing} is a function $f\colon\N\to[0,\infty)$ of sum at
+most one on every finite divisibility chain. Put
+$F(x)=\sum_{n\le x}f(n)$, and use the analogous notation for other
+weights. Write $A(x)=\card{A\cap[1,x]}$ for sets.
+Logarithms are natural unless indicated otherwise. Put
+\[
+        \incr(t)=\log(2+\log t)\qquad(t\ge1).
+\]
+All comparison constants are absolute.
+
+\subsection{The finite problem}
+For $b_1<\cdots<b_h$ in $\N$, let $D_h$ be the least integer $D\ge1$
+for which some increasing primitive sequence of length $h$ has
+$a_i\le D b_i$ for all $i$. The consecutive integers from $h+1$
+through $2h$ show $D_h\le2h$. For $d\ge1$ an integer let $T(d)$ be
+the largest $t\in[0,1]$ for which a packing satisfies
+\begin{equation}\label{eq:quot}
+                   F(\min\{d b_i,h\})\ge ti \qquad(1\le i\le h).
+\end{equation}
+This is a rational linear program on the first $h$ integers. Besides
+the variables $f_n$ and $t$, take $0\le z_n\le1$ and impose
+\[
+      0\le f_n\le z_n,\qquad
+      z_v\ge z_u+f_v \quad(u\mid v,\ u<v\le h).
+\]
+Indeed $z_n$ can be the maximum chain sum ending at $n$. Conversely
+the inequalities telescope on chains. Extending by zero beyond $h$
+preserves the packing property.
+
+Let $U(d)$ use instead the rational program on prime count profiles
+defined in \cite[Section 2]{LP}, with the \emph{same} cutoffs and
+quotas as \eqref{eq:quot}. In that program a cutoff $x$ enters only
+through its height $\ceil{\logt x}$ and again $0\le t\le1$ is imposed.
+Always merge repeated cutoffs (or repeated heights in the profile
+program), keeping the largest quota. Define
+\[
+  \D_h=\{2^j:0\le j\le\ceil{\logt(2h)},\ j\in\Z\},\qquad
+  L_h=\max_{d\in\D_h}\frac{T(d)^2}{d},\qquad
+  M_h=\max_{d\in\D_h}\frac{U(d)^2}{d}.
+\]
+\begin{theorem}\label{th:main}
+Uniformly in the input,
+\[
+                         L_h\asymp M_h\asymp 1/D_h.
+\]
+Every maximizing $d$ in either test satisfies $d\asymp D_h$, and at
+that scale both $T(d)$ and $U(d)$ are bounded below by an absolute
+positive constant. After grouping the input the exact rational
+$M_h$ can be computed in $\exp(O((\log\log(h+3))^2))$ bit operations.
+\end{theorem}
+
+The dyadic scan removes secondary losses that can occur in comparing
+one unscaled test to $D_h$. We also prove
+\begin{equation}\label{eq:single}
+   \frac{1}{T(1)\incr(1/T(1))}
+              \ll D_h\ll
+   \frac{\sqrt{\incr(1/T(1))}}{T(1)}.
+\end{equation}
+One has $T(1)>0$ by taking $f(1)=1$ to get $t=1/h$.
+The same bounds hold with $U(1)$, by the comparison in \cite{LP}.
+No numerical value for the absolute approximation factors in
+Theorem~\ref{th:main} is asserted here.
+
+\subsection{Quantitative changes of scale}
+
+We use the following two transformations. The first produces a
+single family of maps for \emph{all} choices of weights or sets.
+
+\begin{theorem}\label{th:copies}
+For every $m\in\N$ there is an injection $(i,n)\mapsto E_i(n)$ from
+$\{1,\ldots,m\}\times\N$ to $\N$ such that
+\[
+ E_i(n)\ll m\sqrt{\incr(m)}\,n,\qquad
+ E_i(n)\mid E_j(n')\quad\Longrightarrow\quad i=j,\quad n\mid n'.
+\]
+In fact $E_i(n)\asymp m\sqrt{\incr(m)}\,n$ can be required.
+\end{theorem}
+
+\begin{theorem}\label{th:shrink}
+For any $D\ge1$ and packing $f$ there is a packing $g$ satisfying
+\[
+             G(x)\gg\frac{F(Dx)}{D\incr(D)}
+                             \qquad(x\ge1).
+\]
+Conversely, if for each $D$ and each packing $f$ some packing $g$
+satisfies $G(x)\ge F(Dx)/(D\kappa(D))$ for every $x\ge2$, with
+$\kappa(D)>0$, then necessarily $\kappa(D)\gg\sqrt{\incr(D)}$.
+\end{theorem}
+
+By the simultaneous rounding theorem \cite[Theorem 1.2]{LP}, with
+parameters set to one, these transformations imply the following.
+\begin{corollary}\label{cor:round}
+Given a packing $f$, real $D\ge1$ and $K\ge1$, there exist primitive
+sets $A$ and $B$ with
+\[
+     A(x)\gg\frac{F(Dx)}{D\incr(D)}\quad(x\ge2),\qquad
+     B\big(C K\sqrt{\incr(K)}\,x\big)\ge K F(x)\quad(x\ge1)
+\]
+for an absolute constant $C$.
+\end{corollary}
+\begin{proof}
+Apply part (a) of that theorem at scale one to the output of
+Theorem~\ref{th:shrink}. For the second assertion, part (b) at
+multiplicity one gives a primitive set $B_0$ with
+$B_0(C_0 x)\ge F(x)$ for $x\ge1$. Apply Theorem~\ref{th:copies}
+with $m=\ceil K$ to $B_0$. The images are disjoint and their union
+is primitive, as required.
+\end{proof}
+
+
+\paragraph{Context.}
+The infinite classification questions are due to Erd\H{o}s, S\'ark\"ozy
+and Szemer\'edi \cite{ESS,E,EP}. See \cite{LP,Q} for the different
+criteria and a comparison with the earlier enumeration proposal
+\cite{Enum}, the gcd result of Phal and Gemini \cite{PG} and Davis's
+work on density peaks \cite{Davis}. The quadratic criterion in \cite{Q}
+gives explicit factors for $D_h$ with a different, nonconvex objective.
+For monotone $b_i/i$, \cite{Env} gives an asymptotic of leading
+constant one when $D_h$ grows. The present scan applies to arbitrary
+increasing lists.
+
+The squarefree coding theorem of \cite[Section 4]{Place} gives
+a size factor $O(m\log(2m))$ by assigning distinct primes to
+indices. Here the output need not be squarefree. We reserve only a
+fraction of the large primes and combine them with a single layer of
+small integers. This allows the number of available encodings to
+track the number of possible inputs over every dyadic interval,
+including arbitrarily far beyond $m$.
+
+\section{Encoding many copies}\label{sec:amplify}
+
+\subsection{A supply of primes and its multiplicative semigroup}
+
+Let $H$ be a sufficiently large real parameter. Put
+\[
+         Y=H^{1/3},\qquad L=\log Y,\qquad V=\log L .
+\]
+For each $z=2^j Y$, $j=0,1,\ldots$, take a fraction
+$(L/\log z)^2$ of the primes in $(z,2z]$, rounding the count down.
+Let $\Qm$ be their union. By the prime number theorem, uniformly
+for these $z$,
+\begin{equation}\label{eq:pools}
+          \card{\Qm\cap(z,2z]}\asymp\frac{zL^2}{(\log z)^3}.
+\end{equation}
+For non-grid endpoints $z$ we will also need a lower bound on
+$(z,2z]$. To ensure this, choose the primes within each grid interval
+with evenly spaced indices. More precisely, among the first $k$
+primes in that interval include exactly
+$\floor{k(L/\log z)^2}$, using the value of $z$ at its left endpoint.
+Every segment of that list receives its proportional count with
+error at most one. An arbitrary $(z,2z]$ with $z\ge Y$ meets at most
+two such intervals in primes. Their fractions are comparable to
+$(L/\log z)^2$. Thus \eqref{eq:pools} holds for \emph{all} real $z\ge Y$.
+The errors are harmless since $zL^2/(\log z)^3$ tends uniformly to
+infinity. We use the prime number theorem and Mertens estimates as in
+\cite[Theorems 6.9 and 6.10]{Dusart}.
+
+Write $\Pp$ for the primes through $Y$ together with $\Qm$, and
+$\Mm$ for their multiplicative semigroup, including 1.
+\begin{lemma}\label{lem:semigroup}
+Uniformly in $H$ and real $U\ge1$,
+\begin{equation}\label{eq:semigroup}
+        \sum_{u\in\Mm}\frac1u\ll L,\qquad
+        \Mm(U)\ll U\left(\frac{L}{L+\log U}\right)^3.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Summing \eqref{eq:pools} on grid intervals gives
+\[
+      \sum_{q\in\Qm}\frac1q\ll\sum_{j\ge0}
+           \frac{L^2}{(L+j\log 2)^3}\ll1.
+\]
+The first bound in \eqref{eq:semigroup} follows by Euler products
+and Mertens' estimate. Likewise
+\begin{equation}\label{eq:power}
+     \sum_{\substack{p\in\Pp\\a\ge1}}\frac{\log p}{p^a}\ll L.
+\end{equation}
+For small primes use $\sum_{p\le Y}(\log p)/p\ll L$ by partial summation
+of Chebyshev's bound. For the other primes sum
+$O(L^2/(L+j\log2)^2)$ over the intervals. Higher powers have bounded
+total contribution.
+
+We record also, for $W\ge Y^2$,
+\begin{equation}\label{eq:large}
+       \sum_{\substack{p\in\Pp,\ a\ge1\\ p^a\le W}}\log p
+                \ll W (L/\log W)^2 .
+\end{equation}
+For first powers above $\sqrt W$ sum \eqref{eq:pools} over the
+grid intervals meeting $(\sqrt W,W]$, starting at the last grid
+point at or below $\sqrt W$. This point is at least $Y$, and the
+logarithms of all these endpoints are comparable to $\log W$.
+Smaller primes and all higher powers contribute $O(\sqrt W\log W)$
+by Chebyshev's bound summed over exponents. This proves
+\eqref{eq:large}.
+
+For the counting bound define $b(U)=(L/(L+\log U))^3$.
+We prove $\Mm(U)\le B U b(U)$ by induction on $\floor U$,
+where $B$ is a sufficiently large absolute constant. Up to
+$U=Y^A$ use $\Mm(U)\le U$ and $B\ge(1+A)^3$, with a fixed large
+absolute $A\ge 8$. For $U>Y^A$ use
+\begin{equation}\label{eq:logsum}
+ \sum_{\substack{u\in\Mm\\u\le U}}\log u
+          =\sum_{\substack{p\in\Pp,\ a\ge1\\p^a\le U}}
+                     \log p\,\Mm(U/p^a).
+\end{equation}
+The terms with $p^a\le U^{1/4}$ contribute $O(B U b(U)L)$ by induction,
+\eqref{eq:power} and $b(U/p^a)\le(4/3)^3 b(U)$.
+For the remaining terms sum first over $v\in\Mm$ with $v\le U^{3/4}$,
+then use \eqref{eq:large} at $W=U/v\ge U^{1/4}$. Their total is
+\[
+      \ll \sum_{\substack{v\in\Mm\\v\le U^{3/4}}}
+           \frac Uv\left(\frac L{\log U}\right)^2
+      \ll U L^3/(\log U)^2 .
+\]
+Counting through $\sqrt U$ trivially and using
+$\log u>\tfrac12\log U$ beyond $\sqrt U$ gives
+\[
+       \Mm(U)\le\sqrt U+
+             C_1 B U b(U)\frac L{\log U}+ C_2 U b(U)
+\]
+with $C_1,C_2$ independent of $A,B$. Since $\sqrt U\ll U b(U)$,
+choose $A$ so that $C_1/A\le 1/2$, then $B$ large enough to absorb
+the rest. This proves the induction.
+\end{proof}
+
+
+\subsection{One layer, many images}
+
+Write $\Omega(n)$ for the number of prime factors with multiplicity.
+We shall use the following elementary observation twice.
+For $Z$ sufficiently large there is an interval $J_Z$ of
+$O(\sqrt{\log\log Z})$ consecutive positive integers such that
+\begin{equation}\label{eq:layer}
+              \#\{n\le x:\Omega(n)\in J_Z\}\ge x/2
+                       \qquad(\sqrt Z\le x\le Z^2).
+\end{equation}
+Indeed the number $r(n)$ of distinct prime factors through $x^{1/4}$
+has mean $\log\log x+O(1)$ and mean square deviation
+$O(1+\log\log x)$ from $\log\log x$. For the latter, put
+$\lambda=\sum_{p\le x^{1/4}}1/p$. Counting multiples gives
+$\sum_{n\le x}r(n)=x\lambda+O(x^{1/4})$ and
+$\sum_{n\le x}r(n)^2\le x(\lambda^2+\lambda)$.
+Use Mertens' estimate and expand the square.
+At most three larger primes can occur, and repetitions contribute
+a total at most $x\sum_p1/(p(p-1))$. Chebyshev's and Markov's
+inequalities prove \eqref{eq:layer} with the integers within
+$C\sqrt{\log\log Z}$ of $\log\log Z$ for large absolute $C$,
+since $\log\log x=\log\log Z+O(1)$.
+
+Integrate \eqref{eq:layer} at $Z=Y$ against $dx/x^2$ between
+$\sqrt Y$ and $Y$. The integral on the left is at most the sum
+of $1/r$ for $r\le Y$ with $\Omega(r)\in J_Y$. Hence for some
+$k\in J_Y$ the set
+\[
+       \mathcal R=\{r\le Y:\Omega(r)=k\}
+                  \quad\text{satisfies}\quad
+       \sum_{r\in\mathcal R}\frac1r\gg L/\sqrt V .
+\]
+Let $\Sm=\{q r:q\in\Qm,\ r\in\mathcal R\}$. All products have
+$\Omega=k+1$, so $\Sm$ is primitive. Each product determines $q$
+as its unique prime divisor larger than $Y$ and hence determines
+$r$. For any real $X\ge H$, apply \eqref{eq:pools} at
+$z=X/(2r)\ge Y$ to get
+\begin{equation}\label{eq:supply}
+       \card{\Sm\cap(X/2,X]}
+           \gg \frac{X L^2}{(\log X)^3}
+                      \sum_{r\in\mathcal R}\frac1r
+           \gg \frac{X}{\sqrt V}\left(\frac L{\log X}\right)^3 .
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{th:copies}]
+Take $H=C m\sqrt{\incr(m)}$, increasing the absolute constant $C$
+as necessary. For each $U=2^j$, $j\ge0$, there are enough distinct
+$s\in\Sm\cap(HU/2,HU]$ to give $m$ to every $u\in\Mm\cap(U/2,U]$.
+Indeed, by \eqref{eq:supply} and Lemma~\ref{lem:semigroup}, the
+supply is at least
+\[
+       c\,\frac{H}{\sqrt V}\,
+          U\left(\frac L{L+\log U}\right)^3
+         \gg \frac{H}{\sqrt V}\Mm(U),
+\]
+since $\log H=3L$. Here $c$ and the comparison constants do not
+depend on $C$. We can make $H/(m\sqrt V)$ as large as needed
+uniformly in $m$ since
+$V=\log\log(H^{1/3})\ll\incr(m)+\log(2+\log C)$.
+The output intervals for different $U$ are disjoint. Denote the chosen
+numbers by $s_i(u)$.
+
+Write any positive integer $n=uv$ with $u$ its full part supported
+on $\Pp$ and with $v$ free of primes in $\Pp$. Set
+$E_i(n)=s_i(u)v$. This lies between $Hn/2$ and $2Hn$.
+If two outputs are comparable by divisibility, so are their full
+$\Pp$-parts. These parts belong to the primitive set $\Sm$ and
+must coincide. This forces the same $i$ and $u$, and the two
+$v$ values satisfy the original divisibility in the same direction.
+This proves the assertion, including injectivity.
+\end{proof}
+
+\subsection{The cost of replacing a whole part by an antichain}
+
+This method has a matching obstruction even if the set of allowed
+primes is chosen in some other way.
+\begin{proposition}\label{prop:barrier}
+Let $\Pp$ be \emph{any} set of primes, with multiplicative semigroup
+$\Mm$ including 1. Suppose every $u\in\Mm$ is assigned $m$ distinct
+members $s_i(u)\le H u$ of $\Mm$, all assignments are disjoint and
+their union is primitive. Then $H\gg m\sqrt{\incr(m)}$.
+\end{proposition}
+\begin{proof}
+We have $H\ge m$ from $u=1$. We may assume $H$ large and
+$m>H/\sqrt{\incr(H)}$, since otherwise the conclusion holds.
+Write
+\[
+      \alpha(x)=\sum_{\substack{p\in\Pp\\p\le x}}\frac1p,\qquad
+      Z(x)=\prod_{\substack{p\in\Pp\\p\le x}}(1-1/p)^{-1}
+                      \asymp e^{\alpha(x)}.
+\]
+The $m$ outputs for 1 give $\Mm(H)\ge m$. Summing $\log u$ through
+$H$ as in \eqref{eq:logsum}, this time with arbitrary allowed primes,
+gives
+\[
+  (m-\sqrt H)\tfrac12\log H
+       \le\sum_{\substack{u\in\Mm\\u\le H}}\log u
+       \le\sum_{\substack{v\in\Mm\\v\le H}}
+                    \sum_{p^a\le H/v}\log p \ll H Z(H).
+\]
+The prime-power sum is unrestricted. Hence
+$\alpha(H)\ge\log\log H-O(1+\log\incr(H))\gg\incr(H)$.
+
+We have
+\begin{equation}\label{eq:semimass}
+       \sum_{\substack{u\in\Mm\\u\le H}}\frac1u\gg Z(H)
+                                   \asymp Z(H^2).
+\end{equation}
+Indeed take all integers formed from allowed primes through $H^\delta$,
+with probabilities proportional to their reciprocals. The expected
+logarithm is $\sum_{p\in\Pp,\ p\le H^\delta}(\log p)/(p-1)
+\ll\delta\log H$, so for small fixed $\delta>0$ at least half
+the mass is through $H$. Both comparisons of Euler products
+follow from Mertens' estimate on the omitted ranges of primes.
+
+Here is the appropriate relative form of Behrend's bound
+\cite{Behrend}. Under the law of reciprocal weights normalized by
+$Z(H^2)$ on the semigroup generated by allowed primes through $H^2$,
+the probability of any primitive set is
+$O(1/\sqrt{\alpha(H^2)})$. In fact the prime valuations are
+independent geometric variables. Write each as twice an integer plus
+a bit. For a prime $p$ the bit is independent of the integer and
+is one with probability $1/(p+1)$, by comparing the weights at
+$2a$ and $2a+1$. Generate the bit by activating the prime with
+probability $2/(p+1)$ and using a fair bit when active, zero otherwise.
+Condition on all the integer parts and the active primes. The
+remaining law is uniform on a Boolean lattice of dimension $k$,
+the number of active primes. A primitive set meets this lattice in
+an antichain, of relative size at most
+$2^{-k}\binom{k}{\floor{k/2}}\ll1/\sqrt{1+k}$ by Sperner's theorem
+(or by counting permutations through each vertex). The mean of $k$
+is comparable to $\alpha(H^2)$ and its variance is at most its
+mean. Chebyshev's inequality gives the stated estimate on averaging.
+
+Now the images of all $u\le H$ are through $H^2$. Comparing their
+reciprocal sum with \eqref{eq:semimass} gives
+\[
+         \frac mH Z(H)\ll\sum_{\substack{u\in\Mm\\u\le H}}
+                       \sum_{i=1}^m\frac1{s_i(u)}
+             \ll\frac{Z(H^2)}{\sqrt{\incr(H)}}.
+\]
+This proves the assertion.
+\end{proof}
+The condition on the whole union of images in the proposition is
+stronger than mere reflection of divisibility. In the general
+Theorem~\ref{th:copies}, comparable inputs within one copy can have
+comparable images. We do not claim a matching obstruction there.
+
+
+\section{Reducing all cutoffs at once}\label{sec:reduce}
+
+We prove Theorem~\ref{th:shrink}. Constants in this section are
+independent of $D$ and the packing. We treat $D>1$, as the identity
+handles $D=1$. For $n\ge D$ write the prime factors of $n$ in
+nondecreasing order with repetitions. Stop at the first product
+$a$ of initial factors reaching $D$. Thus
+\[
+     n=ar,\qquad a=t p,\qquad
+     t<D,\qquad 1\le a/D<p ,
+\]
+where $p$ is the last prime taken, all prime factors of $t$ are at
+most $p$ and those of $r$ are at least $p$. Call $a$ a head.
+For each integer $j\ge0$ set
+\[
+         L=2^j,\qquad Y=2^L,\qquad
+         b_j=\min\left\{\frac{L}{\log(2D)},\frac{\log(2D)}L\right\}.
+\]
+Use group $j$ for heads with $Y<p\le Y^2$. Only $p=2$ is left out.
+
+\begin{lemma}\label{lem:heads}
+For $x\ge1$ the number of distinct heads in group $j$ at most
+$D x$ is $O(D x b_j)$.
+\end{lemma}
+\begin{proof}
+For large $L$ relative to $\log(2D)$ discard all conditions except
+$t<D$, $p>Y$ and $tp\le Dx$. For each $t$ with $D x/t>Y$ there are
+$O(D x/(tL))$ choices by the prime number theorem. The sum is
+$O(D x\log(2D)/L)$.
+
+For small $L$ we may assume $Y^2\le\sqrt D$. We use the estimate
+\[
+ \Psi(z,p):=\#\{u\le z:\text{every prime dividing }u\text{ is at most }p\}
+            \ll \frac{z\log(2p)}{\log(2z)} \qquad(z\ge1).
+\]
+Indeed summing $\log u$ over these integers gives at most
+$z\sum_{q\le p,\ q\ {\rm prime}}(\log q)/(q-1)\ll z\log(2p)$.
+Count through $\sqrt z$ trivially and divide by $\frac12\log z$
+above it, treating $z\le2$ separately. Therefore for fixed $p$ the
+number of possible $t$ is at most
+\[
+           \Psi(D x/p,p)\ll\frac{D x L}{p\log(2D)}
+\]
+since $D x/p\ge\sqrt D$. Summing uses
+$\sum_{Y<p\le Y^2}1/p\ll1$. If $Y^2>\sqrt D$ while
+$L\le\log(2D)$, then $L\asymp\log(2D)$ since $L\ge1$, and the
+trivial count $Dx$ suffices.
+\end{proof}
+
+\begin{lemma}\label{lem:heads2}
+There are absolute constants $c,C>0$ such that for every $Y=2^L$
+as above, the set
+\[
+  \U_j=\{u\le Y^2:\ \text{all prime factors of }u\text{ are at most }Y,
+                         \quad\Omega(u)\le C\log(2+L)\}
+\]
+has at least $c x$ members through each real $1\le x\le Y^2$.
+\end{lemma}
+\begin{proof}
+The integer 1 always qualifies. For $x\le Y$ there are
+$\floor x\ge x/2$ integers meeting the prime restriction. For $Y<x\le Y^2$ the number failing it is at
+most $x\sum_{Y<p\le Y^2}1/p=(\log 2+o(1))x$ as $Y\to\infty$.
+This leaves at least a fixed positive proportion for large $Y$.
+For the bounded remaining range use the integer 1 and decrease
+the proportion. Finally
+\[
+      \sum_{n\le x}\Omega(n)\le x\sum_{p\le Y^2}\frac1{p-1}
+                    \ll x\log(2+L).
+\]
+Choose $C$ large enough that the last restriction removes at most
+half of the guaranteed count.
+\end{proof}
+
+\begin{proof}[Proof of the construction in Theorem~\ref{th:shrink}]
+Within group $j$ allocate one unit from each head $a$ to the
+$u\in\U_j$ with $u\le a/D$. Give every $u$ capacity
+$K_j=C_0 D b_j$. For a sufficiently large absolute $C_0$ there are
+nonnegative numbers $\theta(a,u)$ supported on the permitted pairs with
+\begin{equation}\label{eq:share}
+             \sum_u\theta(a,u)=1,\qquad
+             \sum_a\theta(a,u)\le K_j .
+\end{equation}
+In fact process the heads in increasing order. For the current head
+the total capacity through $a/D$ is at least the number of heads
+through $a$ by the two lemmas, and all earlier allocations lie
+within this capacity. Fill any available places fractionally to total
+one. The group is finite, since $p\le Y^2$ and $t<D$. The fractional
+form matters when $K_j<1$.
+
+For each actual decomposition $n=ar$ in the group transfer the
+mass $\theta(a,u) f(n)$ to $ur$ for every $u$. Denote the resulting
+weights by $g_j$. The new integer is at most $n/D$.
+On any finite divisibility chain of output integers their full parts
+supported on primes through $Y$ form a divisibility chain. In a
+transfer to $ur$ this part is exactly $u$, since the prime factors
+of $r$ are all at least $p>Y$. Hence the chain sees at most
+$1+C\log(2+L)$ different values of $u$ with positive contributions.
+For each fixed $u$ the corresponding $r$ form a chain. At any fixed
+$a$ the sum of $f(ar)$ on that chain is at most one, even when
+restricted to actual decompositions. Equation \eqref{eq:share}
+therefore gives
+\[
+        \sum_{n\in\mathcal C} g_j(n)
+                  \ll D b_j\log(2+2^j)
+\]
+on every finite chain $\mathcal C$.
+
+When $p=2$, $a$ is the least power of 2 reaching $D$. Use $u=1$.
+The transferred mass on any chain is then at most one.
+Move the total mass of the $n<D$ to 1, at cost at most $D$ on
+a chain. Add all transfers. The total chain bound is
+\[
+       D+1+O\left(D\sum_{j\ge0} b_j\log(2+2^j)\right)
+                             \ll D\incr(D).
+\]
+Indeed, with $s=\max(0,\floor{\logt\log(2D)})$ one has
+$b_j\ll2^{-|j-s|}$ and $\log(2+2^j)\ll 1+j$.
+Nonnegativity justifies the infinite sum, with the singleton bounds
+ensuring finite weights. Every $n\le D x$ sends its entire mass
+through $x$ for $x\ge1$. Divide the weights by the displayed
+chain bound to obtain $g$.
+\end{proof}
+
+
+\begin{proof}[Proof of the necessary loss in Theorem~\ref{th:shrink}]
+Every packing satisfies
+\begin{equation}\label{eq:classical}
+                \sum_{n\ge1}\frac{g(n)}{n\log(2n)}\ll1.
+\end{equation}
+For $n\ge2$ let $P(n)$ be its largest prime factor and consider
+the multiples $nv$ with every prime factor of $v$ at least $P(n)$.
+Their natural density is
+$n^{-1}\prod_{q<P(n)}(1-1/q)\gg1/(n\log(2n))$, with the product
+over primes. At a given integer all contributing $n$ are initial
+products of its prime factors in nondecreasing order, so their
+weights sum to at most one. Average first with finitely many $n$
+and then increase the finite bound. The term $n=1$ is bounded as well.
+This is the usual chain proof of the Erd\H{o}s estimate \cite{E35}.
+
+For $D$ sufficiently large put
+$f(n)=\ind_{\Omega(n)\in J_D}/\card{J_D}$ with $J_D$ from
+\eqref{eq:layer}. It is a packing, since $\Omega$ increases strictly
+on chains. It satisfies $F(y)\gg y/\sqrt{\incr(D)}$ throughout
+$D\le y\le D^2$. The proposed bound with $\kappa(D)$ would imply
+\[
+        G(x)\gg\frac{x}{\kappa(D)\sqrt{\incr(D)}}\qquad(2\le x\le D).
+\]
+Integrating this against $dx/(x^2\log(2x))$ gives
+\[
+    \frac{\sqrt{\incr(D)}}{\kappa(D)}
+           \ll \int_2^D\frac{G(x)}{x^2\log(2x)}\,dx
+           \le \sum_{n\ge1}\frac{g(n)}{n\log(2n)}\ll1 .
+\]
+For bounded $D$ the claim follows by taking $f(1)=1$ and $x=2$.
+\end{proof}
+
+\section{The approximation by linear programs}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+The comparison $T(d)\asymp U(d)$ with absolute constants is
+\cite[Equation (2.7)]{LP}. Therefore $L_h\asymp M_h$.
+Take $d$ to be the first dyadic integer at least $D_h$.
+It belongs to $\D_h$ and is less than $2D_h$. Let $A$ be a witness
+for $D_h$. Average its indicator on $[1,h]$ with the indicator of
+$(h/2,h]\cap\N$. Both are packings. Whenever $d b_i<h$ the first
+half gives at least $i/2$ through $d b_i$. For the remaining quotas
+the other half gives at least $h/4$. Thus $T(d)\ge1/4$ and
+\begin{equation}\label{eq:lower}
+                           D_h L_h\ge 1/32.
+\end{equation}
+
+Conversely fix any $d$ and write $t=T(d)>0$.
+By Corollary~\ref{cor:round} at $K=1/t$, applied to an optimizer,
+there is a primitive set with at least $i$ elements through
+$C d b_i\sqrt{\incr(1/t)}/t$ for every $i$. Taking the first $h$
+and rounding the scale up gives
+\begin{equation}\label{eq:scale}
+             D_h\ll d\,\sqrt{\incr(1/t)}/t,\qquad
+             D_h\,t^2/d\ll t\sqrt{\incr(1/t)} .
+\end{equation}
+The rightmost function is bounded on $(0,1]$ and tends to zero at zero.
+This proves the upper bound. If $d$ maximizes either expression, the
+left side of the second inequality is bounded below by an absolute
+positive constant by \eqref{eq:lower} and $T(d)\asymp U(d)$. Hence
+$t$ is bounded below. Together with $t^2/d\asymp1/D_h$ this proves
+the assertions on the maximizing scale.
+
+For the complexity, with $H=\ceil{\logt h}$ all profile programs use
+at most $H+1$ different heights and all quotas have $O(H+1)$ bits.
+At each height keep the largest quota. The rational data and bit
+complexity in \cite[Proposition 2.1]{LP} apply verbatim.
+There are $O(H+1)$ programs and the comparison and squaring of their
+rational values respect the same bound. Only the sorted clipped
+integers $\min(b_i,h)$ are needed. For $d=2^j$ and each $k<H$ the
+largest $i$ with $d b_i\le2^k$, or zero if absent, is obtained by
+binary search against $\floor{2^k/d}$. At $k=H$ take $h$.
+These cumulative maxima suffice since the counts on the left of
+the constraints are nondecreasing in height. Thus with random access
+to the sorted clipped input the grouping uses $O((H+1)^3)$ comparisons
+of $O(H+1)$-bit integers. For an explicit list add the cost of reading
+and clipping it. No estimate on the practical size of the hidden
+constants is intended.
+\end{proof}
+
+\begin{proof}[Proof of \eqref{eq:single}]
+The upper bound is \eqref{eq:scale} with $d=1$.
+Take $f$ the indicator of a witness for $D_h$. Theorem~\ref{th:shrink}
+gives a packing with $G(b_i)\gg i/(D_h\incr(D_h))$ for all $i$.
+Clipping as in the proof of \eqref{eq:lower}, averaging with the last
+half interval, gives $T(1)\gg1/(D_h\incr(D_h))$. If $D_h\le1/T(1)$
+then $\incr(D_h)\le\incr(1/T(1))$ and the lower bound follows.
+Otherwise it is immediate since $\incr(t)\ge\log 2$ for $t\ge1$.
+\end{proof}
+
+
+\subsection{Examples and scope}
+Here are exact finite values. The last input illustrates clipping.
+\begin{center}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Input & $D_h$ & $L_h$ & $M_h$ & maximizing $d$ for $L_h$ & for $M_h$\\
+\midrule
+$1,\ldots,10$ & 3 & $1/9$ & $1/16$ & 1 & 1\\
+$1,\ldots,20$ & 4 & $25/242$ & $26224641/655360000$ & 2 & 1\\
+$1,3,5,10^6,10^9$ & 2 & $9/49$ & $4/25$ & 1 & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+The script \code{check/scales.py} computes the two scans by exact
+rational arithmetic. To verify the $D_h$ column as well, append
+\code{--exact}. For each $d=1,\ldots,2h$ this enumerates increasing
+tuples, pruning an integer divisible by a previous member, the
+choice of 1 for $h>1$, and choices leaving insufficient room before
+the last deadline. It stops at the first witness. In all three rows
+the first $h$ primes give a witness. The enumeration is separate
+from the complexity guarantee and no example is used in the proofs.
+
+The two changes of scale and the approximation theorem have written
+proofs. The ordinary and compressed tests use the same programs as
+\cite{LP}. The Lean proof of the distinct comparison in \cite{Q}
+does not assume any result of this paper. OpenAI Codex developed these
+arguments in a project directed by the repository owner. Claude Fable
+was consulted for mathematical criticism.
+
+\begin{thebibliography}{15}
+\setlength{\itemsep}{3pt}
+\bibitem{ESS}
+P.~Erd\H{o}s, A.~S\'ark\"ozy and E.~Szemer\'edi,
+\href{https://users.renyi.hu/~p_erdos/1970-09.pdf}{On divisibility
+properties of sequences of integers}, in \emph{Number Theory,
+Debrecen 1968}, Colloq. Math. Soc. J\'anos Bolyai \textbf{2} (1970),
+35--49. See pp.~37--38 and 41--42.
+\bibitem{E}
+P.~Erd\H{o}s,
+\href{https://users.renyi.hu/~p_erdos/1980-03.pdf#page=13}{A survey
+of problems in combinatorial number theory}, \emph{Ann. Discrete Math.}
+\textbf{6} (1980), 89--115, p.~101.
+\bibitem{EP}
+T.~F.~Bloom, \href{https://www.erdosproblems.com/892}{Erd\H{o}s
+Problem \#892}, accessed 12 December 2026 (UTC).
+\bibitem{Enum}
+CGandGameEngineLearner project,
+\href{https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/7834}
+{Finite-prefix tests for problem 892},
+issue 7834 and \href{https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/7835}
+{pull request 7835}, 3 December 2026.
+\bibitem{PG}
+S.~M.~Phal and Gemini,
+\href{https://github.com/shubhamphal/erdos-892/blob/60f362be1754a361c2bca8d6663a366afc58a92b/paper/erdos_892.pdf}
+{Primitive majorants of integer sequences without nontrivial greatest
+common divisors}, 1 December 2026, Lemma 4.3 and Theorems 1.1 and 5.2.
+\bibitem{Davis}
+C.~Davis's project with OpenAI Codex,
+\href{https://github.com/1337isnot1337/solved-conjectures/tree/8203a4c98295bdfdff7b6b19ee3b616be6020de5/results/erdos-primitive-sequence}
+{Erd\H{o}s's primitive sets at prescribed scales},
+including \href{https://github.com/1337isnot1337/solved-conjectures/blob/8203a4c98295bdfdff7b6b19ee3b616be6020de5/results/erdos-primitive-sequence/transport.md}
+{When can a primitive set be dense at prescribed scales?},
+and \href{https://github.com/1337isnot1337/solved-conjectures/blob/8203a4c98295bdfdff7b6b19ee3b616be6020de5/results/erdos-primitive-sequence/intervals.md}
+{How many primitive density peaks fit in a translated interval?},
+12 December 2026.
+\bibitem{LP}
+Codex research project,
+\href{https://github.com/z0lw/erdos-892-chain-rounding/blob/36d5d8d3e9ebb57ea9c4259008a1c8f88a086357/paper/main.pdf}
+{Simultaneous rounding on the divisibility order}, Theorems 1.1 and 1.2,
+December 2026.
+\bibitem{Q}
+Codex research project,
+\href{https://github.com/z0lw/erdos-892-chain-rounding/blob/36d5d8d3e9ebb57ea9c4259008a1c8f88a086357/paper/quadratic.pdf}
+{Finite quadratic tests for primitive sequences}, December 2026.
+\bibitem{Place}
+Codex research project,
+\href{https://github.com/z0lw/erdos-892-chain-rounding/blob/70fc29ddadef5bb06c177d9a51ee6f12366adedb/paper/placement.pdf}
+{Placing primitive sequences at prescribed scales}, December 2026,
+Theorem 1.1 and the corresponding
+\href{https://github.com/z0lw/erdos-892-chain-rounding/blob/70fc29ddadef5bb06c177d9a51ee6f12366adedb/lean/Erdos892/Limits.lean}
+{formal statement with real limits}.
+\bibitem{Dusart}
+P.~Dusart,
+\href{https://arxiv.org/abs/1002.0442}{Estimates of some functions
+over primes without R.H.}, arXiv:1002.0442 (2010), Theorems 6.9--6.10.
+\bibitem{E35}
+P.~Erd\H{o}s,
+\href{https://users.renyi.hu/~p_erdos/1935-04.pdf}
+{Note on sequences of integers no one of which is divisible by any other},
+\emph{J. London Math. Soc.} \textbf{10} (1935), 126--128.
+\bibitem{Behrend}
+P.~Erd\H{o}s, A.~S\'ark\"ozy and E.~Szemer\'edi,
+\href{https://users.renyi.hu/~p_erdos/1967-09.pdf}
+{On a theorem of Behrend}, \emph{J. Austral. Math. Soc.} \textbf{7}
+(1967), 9--16.
+\bibitem{Env}
+Codex research project,
+\href{https://github.com/z0lw/erdos-892-chain-rounding/blob/53009f81feca1dfdaf52bb76253738a031af5063/paper/envelopes.pdf}
+{Sharp lower bounds for counting functions of primitive sets},
+December 2026, Theorem 1.2.
+\end{thebibliography}
+\end{document}
