@@ -10,6 +10,7 @@ public import Erdos892.LinearCombined
 public import Erdos892.UniformRounding
 public import Erdos892.GridCombined
 public import Erdos892.GridExtension
+public import Erdos892.UnboundedResidues
 
 /-!
 # Primitive sequences and simultaneous rounding
@@ -21,6 +22,10 @@ The integer tests are in `Flow.growth_grid` and `Flow.density_grid`.
 `Flow.rational_iff` gives the exact finite threshold.
 `Flow.extension_iff` characterizes extension of finite tables. `Flow.assembly`
 constructs one divergent table from finite certificates.
+`Flow.Caps.threshold` and `Flow.Caps.residue_threshold` characterize
+which denominators and residue restrictions preserve both series tests.
+`Flow.Caps.growing_residues` allows unbounded alphabets. The local
+obstruction in the necessity proof is `Windows.thin`.
 `linear_rows` uses finite vectors with prime-ratio inequalities.
 `simultaneous_contract` and `simultaneous_expand` prove the all-density
 rounding theorem for real cutoffs. `GrowthLP.sharp_universal` proves
