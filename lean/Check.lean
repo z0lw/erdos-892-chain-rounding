@@ -487,3 +487,11 @@ import Erdos892
 /-- info: 'PrimitiveGrowth.GrowthLP.from_finite' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms PrimitiveGrowth.GrowthLP.from_finite
+
+/-- info: 'PrimitiveGrowth.finite_chain_extend' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.finite_chain_extend
+
+/-- info: 'PrimitiveGrowth.uniform_rounding' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.uniform_rounding
