@@ -29,11 +29,11 @@ theorem line_add (a : ℕ) (r s : ℕ → ℕ) :
   simp only [line,Nat.cast_add,add_div]
   split <;> simp
 
-theorem Grid.partial_row {g : Table} (hg : Grid g) {a : ℕ} (ha : 0 < a) (u : Finset ℕ) :
-    ∑ n ∈ u, line a (g a) n ≤ visit g a := by
+theorem Law.partial_row {g : Table} {R : ℝ} (hg : Law R (value g)) {a : ℕ} (ha : 0 < a) (u : Finset ℕ) :
+    ∑ n ∈ u, line a (g a) n ≤ income R (value g) a := by
   rw [show ∑ n ∈ u, line a (g a) n =
       ∑ n ∈ u.filter (Arc a), value g a n by rw [sum_filter]; rfl]
-  refine le_trans ?_ (hg.row a ha (u.sup id))
+  refine le_trans ?_ (hg.spend a ha (u.sup id))
   refine sum_le_sum_of_subset_of_nonneg ?_ (fun n _ _ => by unfold value; positivity)
   intro n hn
   obtain ⟨h,h'⟩ := mem_filter.mp hn
@@ -41,13 +41,13 @@ theorem Grid.partial_row {g : Table} (hg : Grid g) {a : ℕ} (ha : 0 < a) (u : F
 
 noncomputable def total (g : Table) (a : ℕ) : ℝ := ∑' n, line a (g a) n
 
-theorem Grid.total_le {g : Table} (hg : Grid g) {a : ℕ} (ha : 0 < a) :
-    total g a ≤ visit g a :=
+theorem Law.total_le {g : Table} {R : ℝ} (hg : Law R (value g)) {a : ℕ} (ha : 0 < a) :
+    total g a ≤ income R (value g) a :=
   Real.tsum_le_of_sum_le (line_nonneg _ _) (hg.partial_row ha)
 
-theorem Grid.has_total {g : Table} (hg : Grid g) {a : ℕ} (ha : 0 < a) :
+theorem Law.has_total {g : Table} {R : ℝ} (hg : Law R (value g)) {a : ℕ} (ha : 0 < a) :
     HasSum (line a (g a)) (total g a) :=
-  (summable_of_sum_range_le (c := visit g a) (line_nonneg _ _)
+  (summable_of_sum_range_le (c := income R (value g) a) (line_nonneg _ _)
     (fun n => hg.partial_row ha (range n))).hasSum
 
 /-- At each permitted target n, spend the largest multiple of 1/n² that fits. -/
