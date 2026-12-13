@@ -29,17 +29,25 @@ variable {D : ℕ → ℕ} {B : EdgeMass → Prop} {X : ℕ → ℕ} {w : ℕ �
 
 /-- The sufficient condition also works for arbitrary nonnegative increments.
 Monotonicity of cutoffs is unnecessary for this comparison of series. -/
-theorem capped_iff (h : Schedule D) (hf : Fits D) (hb : ∀ P, Kernel P → Exact D P → B P)
+theorem coded_iff {W : ℕ → ℕ} (h : Schedule D) (hW : Schedule W)
+    (hf : Budget D W) (z : Table)
     (hp : ∀ i, 0 < X i) (hw : ∀ i, 0 ≤ w i) :
-    EveryFlow X w ↔ EveryWalk X w B := by
-  refine ⟨fun he => he.walks B,fun he => ?_⟩
-  obtain ⟨c,hc,hq⟩ := dominate h hf
+    EveryFlow X w ↔ EveryWalk X w (Coded D W z) := by
+  refine ⟨fun he => he.walks _,fun he => ?_⟩
+  obtain ⟨c,hc,hq⟩ := coded_dominate h hW hf
   apply EveryFullGrid.flows _ hp hw
   intro g hg
   have ht := hg.kernel
-  obtain ⟨Q,hQ,hE,hD⟩ := hq _ ht
+  obtain ⟨Q,hQ,hE,hD⟩ := hq _ ht z
   rw [show visit g = hits (transition g) from (funext hg.grid.hits).symm]
-  exact (he Q hQ (hb Q hQ hE)).dom hp hw ht.hits_nonneg hc hD
+  exact (he Q hQ hE).dom hp hw ht.hits_nonneg hc hD
+
+theorem capped_iff (h : Schedule D) (hf : Fits D) (hb : ∀ P, Kernel P → Exact D P → B P)
+    (hp : ∀ i, 0 < X i) (hw : ∀ i, 0 ≤ w i) :
+    EveryFlow X w ↔ EveryWalk X w B :=
+  ⟨fun he => he.walks B, fun he =>
+    (coded_iff h unit_schedule (unit_budget.mpr hf) (fun _ _ => 0) hp hw).mpr
+      fun P hP hE => he P hP (hb _ hP hE.exact)⟩
 
 theorem growth (h : Schedule D) (hf : Fits D) (hb : ∀ P, Kernel P → Exact D P → B P)
     (b : ℕ → ℕ) (hm : Monotone b) (hp : ∀ i, 0 < b i) :
@@ -85,6 +93,32 @@ theorem allowed_iff (h : Schedule D) :
 theorem root_iff (h : Schedule D) :
     (GrowthTest (RootFloor D) ↔ Fits D) ∧ (DensityTest (RootFloor D) ↔ Fits D) :=
   threshold h (fun _ _ he => (he.allowed h).floor) (fun _ _ he => he)
+
+/-- Exactly when can the residue of the positive numerator be specified
+independently on every prime step? Even the all-zero specification forces the
+strict budget. Each half of the theorem is a separate equivalence. -/
+theorem residue_threshold {W : ℕ → ℕ} (h : Schedule D) (hw : Schedule W) :
+    ((∀ z : Table, GrowthTest (Coded D W z)) ↔ Budget D W) ∧
+    ((∀ z : Table, DensityTest (Coded D W z)) ↔ Budget D W) := by
+  constructor
+  · constructor
+    · intro ht
+      by_contra hn
+      obtain ⟨b,hs,hp,hb,hu⟩ := ((minimum_cheap hn).counterexamples).1
+      exact hb ((ht (fun _ _ => 0) b hs hp).mpr
+        fun P hP hB => hu P hP (zero_minimum hB))
+    · intro hf z b hb hp
+      simpa only [EveryWalk,Converges,one_mul] using
+        (growth_flows hb.monotone hp).trans (coded_iff h hw hf z hp (fun _ => zero_le_one))
+  · constructor
+    · intro ht
+      by_contra hn
+      obtain ⟨n,hs,hp,hn',hu⟩ := ((minimum_cheap hn).counterexamples).2
+      exact hn' ((ht (fun _ _ => 0) n hs hp).mpr
+        fun P hP hB => hu P hP (zero_minimum hB))
+    · exact fun hf z n hn hp =>
+        (density_flows n hn hp).trans (coded_iff h hw hf z (dyadic_pos n)
+          (fun _ => Nat.cast_nonneg _))
 
 end PrimitiveGrowth.Flow.Caps
 
