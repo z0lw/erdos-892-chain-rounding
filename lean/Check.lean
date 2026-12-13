@@ -13,6 +13,7 @@ import Erdos892
 #check PrimitiveGrowth.Flow.Caps.growing_residues
 #check PrimitiveGrowth.Flow.Caps.linear_guarantee
 #check PrimitiveGrowth.Flow.Caps.guarantee_le
+#check PrimitiveGrowth.Flow.Caps.slack_not_attained
 #check PrimitiveGrowth.linear_rows
 #check PrimitiveGrowth.uniform_rounding
 #check PrimitiveGrowth.simultaneous_contract
@@ -937,3 +938,22 @@ import Erdos892
 /-- info: 'PrimitiveGrowth.Flow.Caps.guarantee_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms PrimitiveGrowth.Flow.Caps.guarantee_le
+
+/-- info: 'PrimitiveGrowth.Flow.Caps.constant_steps' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Caps.constant_steps
+/-- info: 'PrimitiveGrowth.Flow.Caps.flat_schedule' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Caps.flat_schedule
+/-- info: 'PrimitiveGrowth.Flow.Caps.flat_budget' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Caps.flat_budget
+/-- info: 'PrimitiveGrowth.Flow.Caps.hits_four' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Caps.hits_four
+/-- info: 'PrimitiveGrowth.Flow.Caps.flat_limit' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Caps.flat_limit
+/-- info: 'PrimitiveGrowth.Flow.Caps.slack_not_attained' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Flow.Caps.slack_not_attained

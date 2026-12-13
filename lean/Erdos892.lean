@@ -11,7 +11,7 @@ public import Erdos892.UniformRounding
 public import Erdos892.GridCombined
 public import Erdos892.GridExtension
 public import Erdos892.UnboundedResidues
-public import Erdos892.LinearSlack
+public import Erdos892.SlackExample
 
 /-!
 # Primitive sequences and simultaneous rounding
@@ -27,7 +27,8 @@ constructs one divergent table from finite certificates.
 which denominators and residue restrictions preserve both series tests.
 `Flow.Caps.growing_residues` allows unbounded alphabets.
 `Flow.Caps.linear_guarantee` and `Flow.Caps.guarantee_le` give the
-optimal dependence on the unused fraction up to an absolute constant. The local
+optimal dependence on the unused fraction up to an absolute constant.
+`Flow.Caps.slack_not_attained` rules out the full unused fraction. The local
 obstruction in the necessity proof is `Windows.thin`.
 `linear_rows` uses finite vectors with prime-ratio inequalities.
 `simultaneous_contract` and `simultaneous_expand` prove the all-density

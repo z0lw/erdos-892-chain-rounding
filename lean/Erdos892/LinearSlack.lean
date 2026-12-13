@@ -89,8 +89,8 @@ theorem linear_guarantee :
     (uniform_potential hd h hf (hh _ _ h hw hf) m)
     (sub_nonneg.mpr (hf.lt_one h Nat.one_pos).le)) (hp.hits_nonneg n)
 
-theorem concentrate (p : ℕ) (hp : p.Prime) :
-    ∃ P, Kernel P ∧ hits P p = 1 := by
+theorem constant_steps (p : ℕ) (hp : p.Prime) :
+    ∃ P, Kernel P ∧ ∀ a, 0 < a → P a (a*p) = 1 := by
   let P : EdgeMass := fun a n => if 0 < a then (if n = a*p then 1 else 0) else 0
   refine ⟨P,⟨?_,?_,?_⟩,?_⟩
   · intro a n
@@ -104,7 +104,12 @@ theorem concentrate (p : ℕ) (hp : p.Prime) :
     · rfl
   · intro a ha
     simpa only [P,ite_eq_left ha] using (hasSum_ite_eq (a*p) (1:ℝ))
-  · simp [prime_visit P hp,P]
+  · exact fun a ha => by simp [P,ha]
+
+theorem concentrate (p : ℕ) (hp : p.Prime) :
+    ∃ P, Kernel P ∧ hits P p = 1 := by
+  obtain ⟨P,hP,h⟩ := constant_steps p hp
+  exact ⟨P,hP,by rw [prime_visit P hp]; simpa only [one_mul] using h 1 Nat.one_pos⟩
 
 theorem room_upper (h : Schedule D) (hf : Budget D W) (hq : Kernel Q)
     (hc : Coded D W (fun _ _ => 0) Q) (i : ℕ) :
