@@ -6,7 +6,7 @@ public import Erdos892.Asymptotic
 public import Erdos892.Limits
 public import Erdos892.Allocation
 public import Erdos892.PeakCriterion
-public import Erdos892.LinearSolution
+public import Erdos892.LinearCombined
 
 /-!
 # Primitive sequences and simultaneous rounding

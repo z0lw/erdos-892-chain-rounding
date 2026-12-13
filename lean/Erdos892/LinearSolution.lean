@@ -1,7 +1,6 @@
 module
 
 public import Erdos892.ClipSharpness
-public import Erdos892.Statements
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
@@ -9,8 +8,8 @@ import Mathlib.Tactic.Ring
 # Linear solutions of the growth and density questions
 
 The first characterization uses finite vectors and the original input.
-The strict inequality version and the explicit three-part statement are
-included to make the endpoint conventions visible.
+The strict inequality version is included to make the endpoint convention
+visible. This module does not import the separate gcd proof.
 -/
 
 @[expose] public section
@@ -49,12 +48,12 @@ theorem unbounded_criterion (b : ℕ → ℕ) (hp : ∀ i, 0 < b i) :
   · rintro ⟨t,ht,f,z,hf,hq⟩
     obtain ⟨D,hD,hr⟩ := round_expand (1/t) (by positivity)
     obtain ⟨A,ha,hA⟩ := hr f z hf
-    refine majorant_of_reaches hD fun _ => ⟨hD,A,ha,fun i _ => ?_⟩
+    refine from_finite hD fun _ => ⟨A,ha,fun i _ => ?_⟩
     have h : ((i:ℝ)+1) ≤ (trunc A (D*b i)).card := by
       refine le_trans ?_ (hA _ (hp i))
       rw [one_div,← div_eq_inv_mul,le_div_iff₀ ht,mul_comm]
       exact hq i
-    exact_mod_cast h
+    exact h
 
 /-- Sharp comparison between the two numerical scores. -/
 theorem comparison (b : ℕ → ℕ) (hb : StrictMono b) (hp : ∀ i, 0 < b i) (l : ℕ) :
@@ -74,18 +73,6 @@ theorem linear_rows (b : ℕ → ℕ) (hp : ∀ i, 0 < b i) :
       ∀ i ≤ l, t * ((i:ℝ)+1) ≤ ∑ n ∈ Icc 1 (min (b i) (l+1)), entry f n := by
   simpa only [HasMajorant,IsPrimitiveSeq,GrowthLP.Rows,GrowthLP.Edges,and_assoc]
     using GrowthLP.fixed_rows hp
-
-/-- An alternative to erdos_892, with linear scores in both classifications.
-The middle part is precisely the attributed prior gcd theorem. -/
-theorem erdos_892_linear :
-    (∀ b : ℕ → ℕ, StrictMono b → (∀ i, 0 < b i) →
-      (HasMajorant b ↔ Uniform (GrowthLP.score b))) ∧
-    (∀ b : ℕ → ℕ, StrictMono b → (∀ i, 0 < b i) →
-      (∀ i j k, ¬ b i ∣ b j → ¬ b j ∣ b i → Nat.gcd (b i) (b j) ≠ b k) →
-      ∃ a : ℕ → ℕ, IsPrimitiveSeq a ∧ (∀ i, 1 < a i) ∧ ∀ i, a i ≤ 16384 * b i) ∧
-    (∀ n : ℕ → ℕ, StrictMono n →
-      (DenseAt (dyadic n) ↔ (∀ i, 0 < n i) ∧ Uniform (PeakLP.score (dyadic n)))) :=
-  ⟨fun b _ hp => GrowthLP.clipped_criterion b hp,gcd_case,PeakLP.dyadic_all⟩
 
 end PrimitiveGrowth
 

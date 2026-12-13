@@ -1,7 +1,6 @@
 module
 
 public import Erdos892.RoundAnchor
-public import Erdos892.Growth
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -185,16 +184,25 @@ theorem necessary (r : Sparse.Rounds Set.univ) (hp : ∀ i, 0 < b i)
     exact hq i
   exact le_level (by positivity) (by linarith) (clip_trial hu he)
 
+theorem from_finite {D : ℕ} (hD : 0 < D)
+    (h : ∀ l : ℕ, ∃ A : Set ℕ, Primitive A ∧
+      ∀ i ≤ l, (i:ℝ)+1 ≤ ((trunc A (D * b i)).card:ℝ)) : HasMajorant b := by
+  obtain ⟨A,ha,hA⟩ := compact (X := fun i => D * b i) (q := fun i => (i:ℝ)+1) h
+  have he (i : ℕ) : i+1 ≤ (trunc A (D*b i)).card := by
+    exact_mod_cast (show (i:ℝ)+1 ≤ ((trunc A (D*b i)).card:ℝ) from hA i)
+  obtain ⟨a,ha',hu⟩ := sequence_of_lower ha he
+  exact growth_iff_nat.mpr ⟨a,ha',D,hD,hu⟩
+
 theorem sufficient (r : Sparse.Rounds Set.univ) (hp : ∀ i, 0 < b i)
     (h : Often (score b)) : HasMajorant b := by
   obtain ⟨c,hc,h⟩ := h
   obtain ⟨D,hD,hr⟩ := r.expand (2/c) (by positivity)
-  refine majorant_of_reaches hD (fun l => ?_)
+  refine from_finite hD (fun l => ?_)
   obtain ⟨k,hk,hl⟩ := h l
   obtain ⟨t,ht,_,htrial⟩ := trial_of_level (R := Trial b k (k+1)) hc hl
   obtain ⟨f,z,hf,hq⟩ := trial_iff.mp htrial
   obtain ⟨A,ha,hA⟩ := hr f z hf
-  refine ⟨hD,A,ha,fun i hi => ?_⟩
+  refine ⟨A,ha,fun i hi => ?_⟩
   have hle := (hq i (hi.trans hk)).trans (mono_sum hf (min_le_left _ _))
   have hs : ((i:ℝ)+1) ≤ (trunc A (D * b i)).card := by
     refine le_trans ?_ (hA (b i) (hp i))
@@ -202,7 +210,7 @@ theorem sufficient (r : Sparse.Rounds Set.univ) (hp : ∀ i, 0 < b i)
     have hh := mul_le_mul_of_nonneg_right ht.le
       (show (0:ℝ) ≤ (i:ℝ)+1 by positivity)
     linarith
-  exact_mod_cast hs
+  exact hs
 
 theorem clipped_iff (r : Sparse.Rounds Set.univ) (hp : ∀ i, 0 < b i) :
     HasMajorant b ↔ Uniform (score b) :=

@@ -1,7 +1,6 @@
 module
 
-public import Erdos892.SparseClosure
-public import Erdos892.Horizon
+public import Erdos892.OddReserve
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
@@ -10,7 +9,7 @@ import Mathlib.Tactic.Ring
 
 Reserved primes already give a primitive set with sufficiently many
 members for the error at every scale, except for a bounded initial range.
-A squarefree encoding and two odd square labels make room for 2.
+Encoding powers of two separately makes room for the anchor 2.
 -/
 
 @[expose] public section
@@ -18,79 +17,6 @@ A squarefree encoding and two odd square labels make room for 2.
 open Finset
 
 namespace PrimitiveGrowth.Sparse
-
-def anchorCost : ℕ := 7 ^ 2 * 16384
-
-theorem anchorCost_pos : 0 < anchorCost := by decide
-
-theorem odd_code :
-    ∃ F : ℕ → ℕ,
-      (∀ n, 0 < n → 2 < F n ∧ ¬2 ∣ F n ∧ F n ≤ anchorCost * n) ∧
-      ∀ m n, 0 < m → 0 < n → F m ∣ F n → m ∣ n := by
-  obtain ⟨f,hf,hr⟩ := squarefree_encoding
-  have h : ∀ n : ℕ, ∃ a b : ℕ, 0 < n →
-      1 ≤ a ∧ a ≤ 2 ∧ PeakLP.usable b ∧ a*b = f n := by
-    intro n
-    by_cases hn : 0 < n
-    · obtain ⟨hl,_,hs⟩ := hf n hn
-      obtain ⟨a,b,ha⟩ := PeakLP.strip_two ((Nat.zero_le _).trans_lt hl) hs
-      exact ⟨a,b,fun _ => ha⟩
-    · exact ⟨1,1,fun h => (hn h).elim⟩
-  choose a b ha using h
-  let t (n : ℕ) := 3 + 2 * a n
-  have ht {n : ℕ} (hn : 0 < n) : 4 < t n ∧ t n ≤ 7 := by
-    obtain ⟨hl,hu,_⟩ := ha n hn
-    unfold t
-    omega
-  refine ⟨fun n => t n ^ 2 * b n,?_,?_⟩
-  · intro n hn
-    obtain ⟨hap,_,hb,he⟩ := ha n hn
-    obtain ⟨hl,hu⟩ := ht hn
-    have hbn := hb.1
-    refine ⟨?_,?_,?_⟩
-    · exact (show 2 < t n ^ 2 by nlinarith).trans_le (Nat.le_mul_of_pos_right _ hbn)
-    · intro hd
-      have hno : ¬2 ∣ t n := by unfold t;omega
-      exact hno (Nat.prime_two.dvd_of_dvd_pow ((Nat.prime_two.dvd_mul.mp hd).resolve_right hb.2.2))
-    · have hle : b n ≤ 16384 * n :=
-        (Nat.le_mul_of_pos_left _ hap).trans (he.le.trans (hf n hn).2.1)
-      rw [anchorCost,mul_assoc]
-      exact Nat.mul_le_mul (Nat.pow_le_pow_left hu _) hle
-  · intro m n hm hn hd
-    obtain ⟨_,_,_,hem⟩ := ha m hm
-    obtain ⟨_,_,hb,hen⟩ := ha n hn
-    have hm' : 0 < t m := Nat.zero_lt_of_lt (ht hm).1
-    have hn' : 0 < t n := Nat.zero_lt_of_lt (ht hn).1
-    have hte : t m = t n :=
-      (interval_labels 4).2 _ ⟨(ht hm).1,(ht hm).2.trans (by decide)⟩
-        _ ⟨(ht hn).1,(ht hn).2.trans (by decide)⟩ (square_label hm' hn' hb.2.1 hd)
-    have he : a m = a n := by unfold t at hte;omega
-    change t m ^ 2 * b m ∣ t n ^ 2 * b n at hd
-    rw [hte] at hd
-    apply hr m n hm hn
-    rw [← hem,← hen,he]
-    exact Nat.mul_dvd_mul_left _ ((Nat.mul_dvd_mul_iff_left (Nat.pow_pos hn')).mp hd)
-
-theorem anchor {A : Set ℕ} (h : Primitive A) :
-    ∃ B : Set ℕ, Primitive B ∧ 2 ∈ B ∧
-      ∀ x, (trunc A x).card ≤ (trunc B (anchorCost * x)).card := by
-  obtain ⟨F,hf,hr⟩ := odd_code
-  let B : Set ℕ := insert 2 (F '' A)
-  have hj {m n : ℕ} (hm : m ∈ A) (hn : n ∈ A) (hd : F m ∣ F n) : m = n :=
-    h.2 _ hm _ hn (hr _ _ (h.1 _ hm) (h.1 _ hn) hd)
-  have hB : Primitive B := by
-    constructor
-    · rintro _ (rfl|⟨n,hn,rfl⟩)
-      · decide
-      · exact Nat.zero_lt_of_lt (hf _ (h.1 _ hn)).1
-    · rintro _ (rfl|⟨m,hm,rfl⟩) _ (rfl|⟨n,hn,rfl⟩) hd
-      · rfl
-      · exact ((hf _ (h.1 _ hn)).2.1 hd).elim
-      · exact ((hf _ (h.1 _ hm)).1.not_ge (Nat.le_of_dvd (by decide) hd)).elim
-      · rw [hj hm hn hd]
-  refine ⟨B,hB,Or.inl rfl,card_of_map (f := F) hB ?_ ?_⟩
-  · exact fun n hn => ⟨Or.inr ⟨n,hn,rfl⟩,(hf _ (h.1 _ hn)).2.2⟩
-  · exact fun _ hm _ hn he => hj hm hn (dvd_of_eq he)
 
 theorem cap_grow (k s : ℕ) : cap (k+s) ≤ (16:ℝ)^s * cap k := by
   induction s with
@@ -162,8 +88,10 @@ theorem Rounds.contract (h : Rounds Set.univ) (D : ℕ) (hD : 0 < D) :
     ∃ c : ℝ, 0 < c ∧ ∀ f z : ℕ → ℝ, PeakLP.Plan f z →
       ∃ A : Set ℕ, Primitive A ∧ ∀ X : ℕ, 2 ≤ X →
         c * ∑ n ∈ Icc 1 (D*X), f n ≤ (trunc A X).card := by
-  let W := anchorCost * cost 4
-  have hw : 0 < W := Nat.mul_pos anchorCost_pos (cost_pos (by decide))
+  obtain ⟨J,hJ,hjoin⟩ := join_pair
+  obtain ⟨R,hR,hanchor⟩ := anchor
+  let W := R * J
+  have hw : 0 < W := Nat.mul_pos hR hJ
   let T := W * D
   have ht : 0 < T := Nat.mul_pos hw hD
   obtain ⟨b,hb,hr⟩ := h T ht
@@ -172,8 +100,8 @@ theorem Rounds.contract (h : Rounds Set.univ) (D : ℕ) (hD : 0 < D) :
   have hu : 0 < u := by unfold u;positivity
   refine ⟨1/u,one_div_pos.mpr hu,fun f z hp => ?_⟩
   obtain ⟨A,ha,hA⟩ := hr f z hp
-  obtain ⟨B,hB,h1,h2⟩ := merge ha primeSet_primitive
-  obtain ⟨S,hS,hs,h3⟩ := anchor hB
+  obtain ⟨B,hB,h1,h2⟩ := hjoin A primeSet ha primeSet_primitive
+  obtain ⟨S,hS,hs,h3⟩ := hanchor B hB
   refine ⟨S,hS,fun X hx => ?_⟩
   let y := D * X / T
   have he : W*y ≤ X := by
@@ -181,9 +109,9 @@ theorem Rounds.contract (h : Rounds Set.univ) (D : ℕ) (hD : 0 < D) :
     rw [Nat.mul_comm D, Nat.mul_div_mul_right _ _ hD]
     exact Nat.mul_div_le _ _
   have hsub := card_le_card (trunc_mono S he)
-  change (trunc S (anchorCost * cost 4 * y)).card ≤ (trunc S X).card at hsub
+  change (trunc S (R * J * y)).card ≤ (trunc S X).card at hsub
   rw [mul_assoc] at hsub
-  have hB' := (h3 (cost 4*y)).trans hsub
+  have hB' := (h3 (J*y)).trans hsub
   have hA' := (Nat.cast_le (α := ℝ)).mpr ((h1 y).trans hB')
   have hp' := (Nat.cast_le (α := ℝ)).mpr ((h2 y).trans hB')
   have hs' : (1:ℝ) ≤ (trunc S X).card := by
@@ -215,15 +143,16 @@ theorem Rounds.expand (h : Rounds Set.univ) (K : ℝ) (hK : 0 < K) :
   have hmp : (0:ℝ) < m := (div_pos hK hc).trans hm
   have hm' : 0 < m := by exact_mod_cast hmp
   have hle := ((div_lt_iff₀ hc).mp hm).le
-  refine ⟨cost (2*m)*2,Nat.mul_pos (cost_pos (by omega)) (by decide),fun f z hp => ?_⟩
+  obtain ⟨J,hJ,hrep⟩ := repeat_set m hm'
+  refine ⟨J*2,Nat.mul_pos hJ (by decide),fun f z hp => ?_⟩
   obtain ⟨A,ha,hA⟩ := hr f z hp
-  obtain ⟨B,hB,hb⟩ := amplify ha m
+  obtain ⟨B,hB,hb⟩ := hrep A ha
   refine ⟨B,hB,fun X hx => ?_⟩
   have hsum : ∑ n ∈ Icc 1 X, f n ≤ ∑ n ∈ Icc 1 (1 * (2*X)), f n :=
     sum_le_sum_of_subset_of_nonneg (Icc_subset_Icc_right (by omega))
       (fun _ hn _ => hp.nonneg (mem_Icc.mp hn).1)
   have hpos : 0 ≤ ∑ n ∈ Icc 1 X, f n := sum_nonneg fun _ hn => hp.nonneg (mem_Icc.mp hn).1
-  rw [mul_assoc (cost _)]
+  rw [mul_assoc J]
   calc
     _ ≤ ((m:ℝ) * c) * ∑ n ∈ Icc 1 X, f n := mul_le_mul_of_nonneg_right hle hpos
     _ ≤ (m:ℝ) * (trunc A (2*X)).card := by

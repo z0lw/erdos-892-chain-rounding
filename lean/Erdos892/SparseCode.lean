@@ -46,6 +46,7 @@ theorem split_off (hp : Reserve P) (n : ℕ) (hn : 0 < n) :
 structure Code (I : Set ℕ) (K : ℕ) (F : ℕ → ℕ → ℕ) : Prop where
   pos : 0 < K
   bound : ∀ i ∈ I, 0 < i → ∀ n, 0 < n → 0 < F i n ∧ F i n ≤ K * i * n
+  preserve : ∀ i ∈ I, 0 < i → ∀ n, 0 < n → ¬2 ∣ n → 2 < F i n ∧ ¬2 ∣ F i n
   reflect : ∀ i ∈ I, 0 < i → ∀ j ∈ I, 0 < j →
     ∀ m n, 0 < m → 0 < n → F i m ∣ F j n → i = j ∧ m ∣ n
 
@@ -61,13 +62,24 @@ theorem code_for (hi : Budget I C) :
     · exact ⟨1,1,fun h => (hn h).elim⟩
   choose m r f using hf
   let F (i n : ℕ) := q i (m n) * r n
-  refine ⟨K,F,hk,?_,?_⟩
+  refine ⟨K,F,hk,?_,?_,?_⟩
   · intro i hI hip n hn
     obtain ⟨hm,hr,he⟩ := f n hn
     obtain ⟨⟨k,hp'⟩,hu⟩ := hs i hI hip _ hm
     have hpos := (hp.window _ _ hp').2.1.pos
     refine ⟨Nat.mul_pos hpos hr.1,(Nat.mul_le_mul_right _ hu).trans_eq ?_⟩
     rw [← Nat.mul_assoc K i, Nat.mul_assoc,he]
+  · intro i hI hip n hn ho
+    obtain ⟨hm,hr,he⟩ := f n hn
+    obtain ⟨⟨k,hp'⟩,_⟩ := hs i hI hip _ hm
+    obtain ⟨hk0,hpr,hl,_⟩ := hp.window k _ hp'
+    have hq' : 2 < q i (m n) := lt_trans
+      ((by decide : 2 < 16^1).trans_le (Nat.pow_le_pow_right (by decide) hk0)) hl
+    have he' : ¬ 2 ∣ q i (m n) := fun hd =>
+      hq'.ne ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hpr).mp hd)
+    refine ⟨hq'.trans_le (Nat.le_mul_of_pos_right _ hr.1),fun hd => ho ?_⟩
+    rw [← he]
+    exact dvd_mul_of_dvd_right ((Nat.prime_two.dvd_mul.mp hd).resolve_left he') _
   · intro i hI hip j hJ hjp a b ha hb hd
     obtain ⟨hma,hra,hea⟩ := f a ha
     obtain ⟨hmb,hrb,heb⟩ := f b hb

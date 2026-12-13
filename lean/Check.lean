@@ -463,3 +463,27 @@ import Erdos892
 /-- info: 'PrimitiveGrowth.Sparse.Rounds.expand' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms PrimitiveGrowth.Sparse.Rounds.expand
+
+/-- info: 'PrimitiveGrowth.Sparse.primes_available' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Sparse.primes_available
+
+/-- info: 'PrimitiveGrowth.Sparse.odd_code' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Sparse.odd_code
+
+/-- info: 'PrimitiveGrowth.Sparse.anchor' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Sparse.anchor
+
+/-- info: 'PrimitiveGrowth.Sparse.finite_pack' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Sparse.finite_pack
+
+/-- info: 'PrimitiveGrowth.Sparse.repeat_set' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.Sparse.repeat_set
+
+/-- info: 'PrimitiveGrowth.GrowthLP.from_finite' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms PrimitiveGrowth.GrowthLP.from_finite
